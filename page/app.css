@@ -132,7 +132,7 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .lic{margin-top:7px;font-size:15px;line-height:1.38;padding-inline-start:26px;position:relative}.lic::before{content:"";position:absolute;inset-inline-start:0;top:2px;width:17px;height:17px;border-radius:50%;background:var(--a)}
 .lic::after{content:"";position:absolute;inset-inline-start:6px;top:4.5px;width:5px;height:9px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:rotate(42deg)}
 .lic.ask::before{background:var(--i);border-radius:2px}.lic.no::before{background:var(--bad);border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
-.lic.ask::after,.lic.no::after{border-width:0 0 0 2.5px;transform:none;inset-inline-start:7.5px;height:7px}
+.lic.ask::after,.lic.no::after{border:0;transform:none;inset-inline-start:7px;top:5px;width:3px;height:11px;background:linear-gradient(var(--sheet) 0 6px,transparent 6px 8px,var(--sheet) 8px)}
 .small{background:none;border:1px solid currentColor;border-radius:var(--r);padding:3px 11px;cursor:pointer;min-height:32px;font-size:15px}.fault+.small{margin-top:7px}
 .lic.wait::before{background:none;border:2px solid var(--edge)}.lic.wait::after{display:none}
 .lic button{display:block;margin-top:6px;background:none;border:1px solid var(--ink);border-radius:var(--r);padding:3px 11px;cursor:pointer}

@@ -279,7 +279,7 @@ const termLines = () => session.flatMap(([c, f]) => [[...PROMPT[V.prompt](), [''
 const LINE = () => innerWidth < 700 ? I('e0a0') + ' a != b => مرحبا' : I('e0a0') + ' if (a != b) => "مرحبا"';
 const sourceName = k => { const x = (MIX.src || from())[k]; return k === 's' && !x ? t('arabic.words') : x === ICONS.ours ? t('line.icons') : x?.name || '' };
 function labels(s) { // the first run of each source, with its place in cells
-  let x = 0; const seen = new Set(), out = []; for (const r of runs(s)) { const c = r.k === 'i' ? 1 : MIX.wait ? r.t.length : cells(r.t), lead = r.k === 'l' ? r.t.length - r.t.trimStart().length : 0; if (!seen.has(r.k) && r.t.trim() && !r.miss && !(r.k === 'a' && (!(MIX.src || from()).a || MIX.raw))) { seen.add(r.k); out.push({ k: r.k, at: x + lead, n: r.k === 'l' ? r.t.trim().length : c }) } x += c } return { out, n: x };
+  let x = 0; const seen = new Set(), out = []; for (const r of runs(s)) { const c = r.k === 'i' ? 1 : MIX.wait ? r.t.length : cells(r.t), lead = r.k === 'l' ? r.t.length - r.t.trimStart().length : 0; if (!seen.has(r.k) && r.t.trim() && !r.miss && !(MIX.raw && r.k !== 'l') && !(r.k === 'a' && !(MIX.src || from()).a)) { seen.add(r.k); out.push({ k: r.k, at: x + lead, n: r.k === 'l' ? r.t.trim().length : c }) } x += c } return { out, n: x };
 }
 function draw() {
   const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = MIX.fam === 'Wait' ? .6 : cx.measureText('n').width / 100 || .6;
@@ -417,7 +417,7 @@ async function take(fonts, role, licence, file, more = [], files = []) {
   msg(role, others.length ? t('pack.others', { font: name }) : role === 'letters' && main.variable ? t('pack.var', { font: name }) : '', others, true); change();
 }
 let role = 'letters'; $('#choices').addEventListener('click', e => { const o = e.target.closest('[data-own]')?.dataset.own; if (o) { role = o; $('#file').click() } if (e.target.id === 'allsigns') { const all = rows(), no = off(); S.off = all.some(k => no.has(k)) ? '' : all.join(' '); change() } if (e.target.id === 'other') {
-  const bad = s => s?.licence.answer === 'forbidden'; if (live.rights?.clash || L().slots.some(bad)) S.letters = 'jb'; if (live.rights?.clash) { S.italic = 'same'; S.signs = 'letters'; S.arabic = DEF.arabic; S.iconset = 'nerd' } change(); $('#name').focus() } });
+  const bad = s => s?.licence.answer === 'forbidden'; if (live.rights?.clash || L().slots.some(bad)) { S.letters = 'jb'; if (S.signs === 'drawn') S.signs = 'letters' } if (live.rights?.clash) { S.italic = 'same'; S.signs = 'letters'; S.arabic = DEF.arabic; S.iconset = 'nerd' } change(); $('#name').focus() } });
 $('#beforefile').onclick = () => { role = 'before'; $('#file').click() }; $('#retry').onclick = change; addEventListener('online', () => live.lost && change());
 // A font begins to load when the pointer comes near it, so the click finds it ready.
 $('#choices').addEventListener('pointerover', e => { const i = e.target.closest('label')?.querySelector('input[type=radio]'), p = i && ({ letters: LETTERS, italic: LETTERS, arabic: ARABIC }[i.name] || {})[i.value]; if (p && !p.fail && whole()) load(p) });
