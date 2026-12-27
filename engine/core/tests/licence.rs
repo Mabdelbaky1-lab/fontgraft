@@ -63,6 +63,7 @@ fn never_allowed_by_mistake() {
     let mit = "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction";
     let scripts = format!("Copyright 2024 Halberd Type.\n\nThe build scripts are licensed under the MIT License:\n\n{mit}");
     let code = format!("Copyright 2024 Halberd Type.\n\nThe font files belong to Halberd Type. All code in this folder is under the MIT License:\n\n{mit}");
+    let clause = format!("Copyright 2020 The Halberd Mono Project Authors\n\n\"Commons Clause\" License Condition v1.0\n\nThe grant of rights under the License will not include, and the License does not grant to you, the right to Sell the Software.\n\nMIT License\n\n{mit}");
     let cases: &[(&str, &[(&'static str, &str)], u16)] = &[
         ("submit", &[("licence", "All rights reserved. To use this font you must submit license requests to Halberd Type.")], 0),
         ("permit", &[("licence", "All rights reserved. We do not permit licence transfers.")], 0),
@@ -119,6 +120,12 @@ fn never_allowed_by_mistake() {
         ("a secret", &[("licence", "SIL Open Font License"), ("trademark", "Unpublished work. Confidential.")], 0),
         ("one more line in the free text", &[("copyright", "Copyright 2020 The Oasis Mono Project Authors"), ("text", &more)], 0),
         ("a harmless sentence without its licence", &[("licence", "MIT License. You may not offer or impose any additional or different terms, and pay for each computer.")], 0),
+        ("for some people only", &[("licence", "This font is available under the SIL Open Font License for non-profit use.")], 0),
+        ("to some people only", &[("licence", "This font is licensed under the MIT License to the staff of Halberd Type.")], 0),
+        ("free, but", &[("licence", "Licensed under the SIL Open Font License, but ask first.")], 0),
+        ("free, and a price", &[("licence", "License: OFL. Use in products requires payment.")], 0),
+        ("half of it sold", &[("licence", "Licensed under the SIL Open Font License. Bold and italic are commercial.")], 0),
+        ("a clause on top", &[("copyright", "Copyright 2020 The Halberd Mono Project Authors"), ("text", &clause)], 0),
         ("own use, from this tool", &[("licence", "For your own use only. The rights of Oasis are not clear."), ("text", &yours)], 0),
     ];
     let mut wrong = Vec::new();

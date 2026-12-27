@@ -77,7 +77,7 @@ const NEVER: &[&str] = &[
 const TURN: &[&str] = &["not", "nor", "never", "no longer", "unlike", "except", "will be", "would be", "instead", "like", "similar to", "based on", "based upon", "derived from", "formerly", "until", "other than", "replaces", "trial", "companion", "if"];
 /// Words of fonts that are sold or lent. Beside them a free licence is not believed without a person who looks.
 const SOLD: &[&str] = &["eula", "end user license", "end user licence", "end-user license", "end-user licence", "trial", "evaluation", "personal use", "non-commercial", "noncommercial", "commercial font", "commercial license", "commercial licence", "commercial version", "must be bought", "must be purchased", "other rights reserved", "license request", "license requests", "desktop license", "desktop licence", "one user", "per user",
-    "proprietary", "confidential", "unpublished", "unauthorized", "unauthorised", "shareware", "purchase", "purchased", "buy", "bought", "sold separately", "customer", "customers", "registered users", "licensee", "license agreement", "licence agreement", "internal use", "own use", "one project", "ask us", "ask me",
+    "proprietary", "confidential", "unpublished", "unauthorized", "unauthorised", "shareware", "purchase", "purchased", "buy", "bought", "sold separately", "customer", "customers", "registered users", "licensee", "license agreement", "licence agreement", "internal use", "own use", "one project", "ask us", "ask me", "ask first", "payment", "pay for", "paid version", "paid license", "paid licence", "subscription", "subscribers", "is commercial", "are commercial", "commons clause", "does not grant to you", "right to sell",
     "not be redistributed", "not redistribute", "not for redistribution", "no redistribution", "not be distributed", "not distribute", "not be shared", "not share", "does not apply", "do not apply", "not covered by", "not included in this license", "not included in this licence"];
 /// The same for the name of a font and its version: there these words mean that it is only a sample.
 const SAMPLE: &[&str] = &["demo", "tryout", "sample", "personal", "unlicensed"];
@@ -90,6 +90,8 @@ const EXCUSED: &[(&str, &str)] = &[
 ];
 /// "Is licensed under ...": only such words before the name of a licence grant something.
 const GIVES: &[&str] = &["licensed under", "licenced under", "released under", "distributed under", "available under", "published under", "provided under", "is under", "are under", "license:", "licence:", "licensed with"];
+/// After the name of the licence: words that take a part of it back, "for non-profit use", "to our customers", "but ...".
+const ONLY_FOR: &[&str] = &["for", "to", "but", "only", "provided", "unless", "when", "while", "as long as"];
 const GIVES_AWAY: &[&str] = &["is in", "are in", "released into", "released to", "dedicated to", "placed in", "placed into", "given to"];
 const NOT_THE_FONT: &[&str] = &["program", "programs", "tool", "tools", "editor", "hinting", "script", "scripts", "other", "others", "another", "some", "part", "parts", "portions", "icons", "documentation", "docs", "website", "site", "css", "examples", "tests",
     "the code", "all code", "this code", "our code", "the source code", "source of", "sources", "which", "whose", "made with", "made using", "built with", "created with", "generated with", "contains", "includes", "glyphs from", "letters from", "characters from", "signs from", "taken from"];
@@ -174,7 +176,7 @@ fn grants(s: &str, l: &Known) -> bool {
         // The name alone: after it only a version, an address or the word "licence".
         let rest: Vec<&str> = after.split_whitespace().map(|x| x.trim_matches(|c: char| !c.is_alphanumeric())).filter(|x| !x.is_empty()).collect();
         rest.len() <= 8 && rest.iter().all(|x| x.starts_with(|c: char| c.is_ascii_digit()) || x.contains('/') || ["version", "v1", "v2", "ofl", "mit", "license", "licence", "or", "later", "only"].contains(x) || x.starts_with("v1.") || x.starts_with("v2."))
-    }) || subjects(s, l).iter().any(|x| !any_word(x, NOT_THE_FONT) && (x.is_empty() || any_word(x, &["font", "fonts", "typeface", "typefaces", "family", "this", "it", "they", "copyright", "mono", "code"])))
+    }) || !around(s, l).any(|(_, after)| any_word(after, ONLY_FOR)) && subjects(s, l).iter().any(|x| !any_word(x, NOT_THE_FONT) && (x.is_empty() || any_word(x, &["font", "fonts", "typeface", "typefaces", "family", "this", "it", "they", "copyright", "mono", "code"])))
 }
 /// Is this a whole licence text, or a sentence that gives the font under this licence, or its own address? Returns the words that prove it.
 fn granted(t: &str, l: &Known) -> Option<String> {
