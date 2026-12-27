@@ -1,10 +1,10 @@
 //! What the engine promises, each promise with one test that attacks it. The fonts are made by tools/testfonts.py.
 use fontgraft_core::{api::Session, font::Font, json::Json, shape::{plain, row, swap, Rules}};
 use std::sync::Arc;
-/// A font of the project by its name: the test fonts, the fonts of the page, and what only lies in `stand-in/` (see page/fonts/fonts.json).
+/// A font of the project by its name: the test fonts and the fonts of the page. All of them are in Git, so the tests run everywhere.
 fn read(n: &str) -> Vec<u8> {
     let top = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
-    ["engine/families/fonts", "page/fonts/ibm-plex-sans-arabic", "page/fonts/source-code-pro", "page/fonts/readex-pro", "page/fonts/alyamama", "stand-in"].iter().find_map(|d| std::fs::read(format!("{top}/{d}/{n}")).ok()).unwrap_or_else(|| panic!("the font {n} is not here"))
+    ["engine/families/fonts", "page/fonts/jetbrains-mono", "page/fonts/fira-code", "page/fonts/kawkab-mono", "page/fonts/readex-pro", "page/fonts/alyamama"].iter().find_map(|d| std::fs::read(format!("{top}/{d}/{n}")).ok()).unwrap_or_else(|| panic!("the font {n} is not here"))
 }
 fn session(files: &[&str]) -> Session {
     let mut s = Session::default();
@@ -39,8 +39,8 @@ fn letters_alone_stay_byte_for_byte() {
 #[test]
 fn the_same_recipe_gives_the_same_bytes() {
     let r = "{\"name\":\"Palm\",\"letters\":{\"font\":1},\"arabic\":{\"font\":2},\"draw\":[\"lines\",\"prompt\"]}";
-    let one = mix(&mut session(&[L, "IBMPlexSansArabic-Regular.ttf"]), r, "bold").2;
-    assert!(one == mix(&mut session(&[L, "IBMPlexSansArabic-Regular.ttf"]), r, "bold").2);
+    let one = mix(&mut session(&[L, "KawkabMono-Regular.ttf"]), r, "bold").2;
+    assert!(one == mix(&mut session(&[L, "KawkabMono-Regular.ttf"]), r, "bold").2);
 }
 #[test]
 fn joined_signs_come_over_and_letters_do_not() {
@@ -70,7 +70,7 @@ fn single_rows_can_be_switched_off() {
 }
 #[test]
 fn drawn_rows_join_only_alone() {
-    let mut s = session(&["FiraMono-Regular.ttf"]);
+    let mut s = session(&["JetBrainsMono-Regular.ttf"]);
     let (f, j, _) = mix(&mut s, "{\"name\":\"Palm\",\"letters\":{\"font\":1},\"joined\":{\"from\":\"drawn\",\"rows\":[\"=>\",\"==\",\"!=\",\"<=\",\"-->\"]}}", "regular");
     for w in ["=>", "==", "!=", "<=", "-->"] {
         let (g, is) = row_of(&f, w);
@@ -100,9 +100,27 @@ fn zeros() {
     let lines = |s: &mut Session, z: &str| { let (f, _, _) = mix(s, &format!("{{\"name\":\"Palm\",\"letters\":{{\"font\":1,\"zero\":\"{z}\"}}}}"), "regular"); f.outline(f.glyph(48).unwrap() as usize).unwrap().ends.len() };
     assert_eq!((lines(&mut s, "plain"), lines(&mut s, "dot"), lines(&mut s, "slash")), (2, 3, 3));
 }
+/// In Fira Code the slash of the zero touches the ring and cuts the hole into two: the ring is closed again from its own outer line.
+#[test]
+fn a_zero_whose_slash_touches_the_ring() {
+    for file in ["FiraCode-Regular.ttf", "FiraCode-Bold.ttf"] {
+        let mut s = session(&[file]);
+        let old = Font::open(Arc::new(read(file)), 0).unwrap();
+        let shape = |f: &Font| f.outline(f.glyph(48).unwrap() as usize).unwrap();
+        for (how, lines) in [("plain", 2), ("dot", 3), ("slash", 3)] {
+            let (f, j, _) = mix(&mut s, &format!("{{\"name\":\"Palm\",\"letters\":{{\"font\":1,\"zero\":\"{how}\"}}}}"), "regular");
+            assert!(!j.get("made").get("notes").write().contains("zero_not_possible"));
+            let (o, before) = (shape(&f), shape(&old));
+            assert_eq!((o.ends.len(), o.bounds()), (lines, before.bounds()), "{file} {how}");
+            // The hole reaches exactly as far as the two pieces did, so the ring keeps its thickness.
+            let edges = |o: &fontgraft_core::outline::Outline, skip: usize| { let mut l: Vec<_> = o.lines().map(|l| l.iter().fold([1e9f32, 1e9, -1e9, -1e9], |b, p| [b[0].min(p.x), b[1].min(p.y), b[2].max(p.x), b[3].max(p.y)])).collect(); l.sort_by(|a, b| ((b[2] - b[0]) * (b[3] - b[1])).total_cmp(&((a[2] - a[0]) * (a[3] - a[1])))); l[1..3 - skip].iter().fold([1e9f32, 1e9, -1e9, -1e9], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[2]), b[3].max(p[3])]) };
+            for (a, b) in edges(&o, 1).iter().zip(edges(&before, 0)) { assert!((a - b).abs() <= 1.0, "{file} {how} {a} {b}"); }
+        }
+    }
+}
 #[test]
 fn arabic_joins_from_edge_to_edge() {
-    let mut s = session(&[L, "IBMPlexSansArabic-Regular.ttf", "ReemKufi-VF.ttf", "readex-arabic.ttf", "alyamama-arabic.ttf", "aref-ruqaa-arabic.ttf"]);
+    let mut s = session(&[L, "KawkabMono-Regular.ttf", "ReemKufi-VF.ttf", "readex-arabic.ttf", "alyamama-arabic.ttf", "aref-ruqaa-arabic.ttf"]);
     for (font, wide) in [(2, "one"), (2, "auto"), (3, "one"), (4, "two"), (5, "auto")] {
         let (f, _, _) = mix(&mut s, &format!("{{\"name\":\"Palm\",\"letters\":{{\"font\":1}},\"arabic\":{{\"font\":{font},\"cells\":\"{wide}\"}}}}"), "regular");
         let r = Rules::read(&f).unwrap();
@@ -135,7 +153,7 @@ fn arabic_joins_from_edge_to_edge() {
 }
 #[test]
 fn arrows_do_not_work_inside_arabic() {
-    let mut s = session(&[L, "IBMPlexSansArabic-Regular.ttf"]);
+    let mut s = session(&[L, "KawkabMono-Regular.ttf"]);
     let (f, _, _) = mix(&mut s, "{\"name\":\"Palm\",\"letters\":{\"font\":1},\"arabic\":{\"font\":2}}", "regular");
     let r = Rules::read(&f).unwrap();
     assert!(r.swap.of(&[*b"arab"], &[*b"calt"]).is_empty() && !r.swap.of(&[*b"latn"], &[*b"calt"]).is_empty());
@@ -205,7 +223,7 @@ fn a_line_never_starts_beside_the_curve() {
 /// U+0301 and all its relatives take no cell, in every style, also when a style comes from another font. Every other sign has the same number of cells in all styles.
 #[test]
 fn accents_take_no_cell_and_widths_are_the_same_in_all_styles() {
-    for files in [&["SourceCodePro-Regular.ttf", "SourceCodePro-It.ttf"][..], &["FiraMono-Regular.ttf", "SourceCodePro-It.ttf"], &[L, "SourceCodePro-It.ttf"]] {
+    for files in [&["JetBrainsMono-Regular.ttf", "JetBrainsMono-Italic.ttf"][..], &["FiraCode-Regular.ttf", "JetBrainsMono-Italic.ttf"], &[L, "JetBrainsMono-Italic.ttf"]] {
         let mut s = session(files);
         let r = "{\"name\":\"Tern\",\"letters\":{\"font\":[1,null,2]}}";
         let (a, b) = (mix(&mut s, r, "regular").0, mix(&mut s, r, "italic").0);
@@ -229,7 +247,7 @@ fn unclear_rights_give_no_free_licence() {
         s.input = quiet;
         let a = s.ask(&format!("{{\"do\":\"open\",\"licence\":\"{licence}\"}}"));
         assert_eq!(a.contains("\"answer\":\"not_clear\""), !clear, "{a}");
-        s.input = read("IBMPlexSansArabic-Regular.ttf");
+        s.input = read("readex-arabic.ttf");
         s.ask("{\"do\":\"open\"}");
         let r = "{\"name\":\"Tern\",\"letters\":{\"font\":1},\"arabic\":{\"font\":2}}";
         assert_eq!(s.ask(&format!("{{\"do\":\"make\",\"recipe\":{r}}}")).contains("\"stopped\":\"not_clear\""), !clear);
@@ -242,7 +260,7 @@ fn unclear_rights_give_no_free_licence() {
         assert_eq!((list.contains(own), list.contains("passed on, but not sold")), (!clear, clear));
         assert_eq!(s.files.iter().any(|f| f.0 == "OFL.txt"), clear);
         assert_eq!(j.get("rights").get("licence").str(), Some(if clear { "OFL" } else { "" }));
-        assert!(font.name(0).unwrap().contains("IBM Corp"), "no owner is dropped");
+        assert!(font.name(0).unwrap().contains("Readex Pro Project Authors"), "no owner is dropped");
         assert!(s.files.iter().any(|f| f.0.starts_with("licences/") || f.0 == "OFL.txt"));
     }
 }

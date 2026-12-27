@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 const HELP: &str = "fontgraft builds a coding font out of parts of several fonts.
 
-  fontgraft look FONT [LICENCE.txt]        what is in a font, and what its licence allows
+  fontgraft look FONT [LICENCE.txt]        what is in a font, and what its licence allows (of a collection: one line for each font)
   fontgraft make RECIPE.json [FOLDER]      builds all styles, with the licences, into FOLDER (or the name of the font)
   fontgraft mix RECIPE.json OUT.ttf [STYLE]   only one style: regular, bold, italic, bolditalic
   fontgraft ask RECIPE.json QUESTION.json  the raw question of the page, for tests
@@ -14,8 +14,16 @@ const HELP: &str = "fontgraft builds a coding font out of parts of several fonts
 A recipe is the same text that the page saves. Its list \"fonts\" names the files:
   { \"fonts\": [\"Letters-Regular.ttf\", { \"file\": \"Icons.ttf\", \"licence\": \"LICENSE.txt\" }],
     \"name\": \"Palm Mono\", \"letters\": { \"font\": [1] }, \"groups\": [{ \"font\": 2, \"icons\": \"mono\" }] }
+A font out of a collection: { \"file\": \"All.ttc\", \"index\": 2 }, counted from 0.
 Add \"checked\": true when a licence is not clear and you have read it yourself.";
 
+/// The list of the page: words that makers keep for themselves and do not write into their fonts.
+const KEPT: &str = include_str!("../../../page/fonts/fonts.json");
+fn start() -> Session {
+    let mut s = Session::default();
+    s.ask(&format!("{{\"do\":\"kept\",\"list\":{}}}", Json::read(KEPT).unwrap_or(Json::Null).get("reserved").write()));
+    s
+}
 fn open(s: &mut Session, path: &Path, licence: Option<&Path>, index: usize) -> Result<String, String> {
     s.input = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = match licence { Some(l) => std::fs::read_to_string(l).map_err(|e| format!("{}: {e}", l.display()))?, None => String::new() };
@@ -35,9 +43,15 @@ fn recipe(s: &mut Session, path: &str) -> Result<(String, Json), String> {
     Ok((text, j))
 }
 fn run(a: &[String]) -> Result<bool, String> {
-    let mut s = Session::default();
+    let mut s = start();
     match (a.first().map(|x| x.as_str()), a.len()) {
-        (Some("look"), 2..=3) => println!("{}", open(&mut s, Path::new(&a[1]), a.get(2).map(Path::new), 0)?),
+        (Some("look"), 2..=3) => {
+            let ask = |s: &mut Session, i: usize| open(s, Path::new(&a[1]), a.get(2).map(Path::new), i);
+            let first = ask(&mut s, 0)?;
+            let n = Json::read(&first).and_then(|j| j.get("fonts_in_file").uint()).unwrap_or(1);
+            println!("{first}");
+            for i in 1..n { println!("{}", ask(&mut s, i).unwrap_or_else(|e| e)); }
+        }
         (Some("make"), 2..=3) => {
             let (text, j) = recipe(&mut s, &a[1])?;
             let r = s.ask(&format!("{{\"do\":\"make\",\"checked\":{},\"recipe\":{text}}}", j.get("checked").yes()));

@@ -157,7 +157,7 @@ fn widths_with_a_slip_of_one_unit() {
     let a = s.ask("{\"do\":\"mix\",\"recipe\":{\"name\":\"Palm\",\"letters\":{\"font\":1}}}");
     let new = Font::open(Arc::new(s.files[0].1.clone()), 0).unwrap();
     for c in 0x21..0x7F { assert_eq!(new.adv(new.glyph(c).unwrap() as usize), 600.0); }
-    assert!(a.contains("odd_widths"), "{a}");
+    assert!(a.contains("\"code\":\"odd_widths\",\"count\":3,\"signs\":\";Wa\""), "{a}");
     assert!(open(&mut s, with(40), "").get("cell").is_null(), "but this one is no coding font");
 }
 /// The words that a maker keeps and writes only on his own site: the list of the page, for page and command line.

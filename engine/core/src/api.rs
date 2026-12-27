@@ -291,8 +291,17 @@ impl Session {
             bold, italic,
             copyright: lines(0).join("\n"),
             trademark: lines(7).join("\n"),
-            licence: rights.own_use().unwrap_or_else(|| lines(13).join("\n\n")),
-            address: if rights.private.is_some() { String::new() } else { lines(14).into_iter().next().unwrap_or_default() },
+            licence: rights.own_use().unwrap_or_else(|| {
+                let mut v = lines(13);
+                // The whole is under the OFL as soon as one part is, also when no part says it in this place.
+                if rights.result == "OFL" && !v.iter().any(|s| s.contains("Open Font Licen")) { v.insert(0, "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org".into()); }
+                v.join("\n\n")
+            }),
+            address: if rights.private.is_some() { String::new() } else {
+                let v = lines(14);
+                let ofl = |s: &&String| s.contains("openfontlicense.org") || s.contains("scripts.sil.org/OFL");
+                if rights.result == "OFL" { v.iter().find(ofl).cloned().unwrap_or_else(|| "https://openfontlicense.org".into()) } else { v.into_iter().next().unwrap_or_default() }
+            },
             about: format!("A changed version, made from parts of: {made}. Sizes and positions were changed."),
             version: "1.000".into(),
         }

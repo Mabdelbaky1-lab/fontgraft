@@ -247,7 +247,16 @@ pub fn zero(z: &Outline, how: char, pen: f32) -> Option<Outline> {
     if l.len() < 2 {
         return None;
     }
-    let (o, i) = (l[0].1, l[1].1);
+    let o = l[0].1;
+    // A slash that touches the ring cuts the hole into two pieces, one above and one below, about as large as each other (Fira Code).
+    // Then the hole is made new: the outer line of the zero, as far in as the two pieces reach.
+    let mut hole = l[1].2.to_vec();
+    let mut i = l[1].1;
+    if l.len() == 3 && l[1].0 * l[2].0 > 0.0 && l[2].0.abs() > l[1].0.abs() * 0.5 && l[1].1.h() < o.h() * 0.75 {
+        i = i.with(l[2].1);
+        hole = l[0].2.iter().rev().map(|p| Pt { x: i.x0 + (p.x - o.x0) * i.w() / o.w().max(1.0), y: i.y0 + (p.y - o.y0) * i.h() / o.h().max(1.0), on: p.on }).collect();
+        l.truncate(2);
+    }
     // The hole must be one piece in the middle, about as high as the sign itself; a slash that touches its edges cuts it into pieces.
     let inside = |a: Bounds, b: Bounds| a.x0 >= b.x0 && a.x1 <= b.x1 && a.y0 >= b.y0 && a.y1 <= b.y1;
     let middle = |a: f32, b: f32, c: f32, d: f32| ((a + b) - (c + d)).abs() < o.w() * 0.12;
@@ -255,8 +264,8 @@ pub fn zero(z: &Outline, how: char, pen: f32) -> Option<Outline> {
         return None;
     }
     let mut out = Outline::default();
-    for x in &l[..2] {
-        out.p.extend_from_slice(x.2);
+    for x in [l[0].2, &hole] {
+        out.p.extend_from_slice(x);
         out.close();
     }
     let mut more = Outline::default();
