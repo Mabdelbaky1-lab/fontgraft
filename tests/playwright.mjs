@@ -1,4 +1,4 @@
-// The same hands as tests/chrome.mjs, through Playwright: for Firefox, WebKit, Chromium and Edge. PLAYWRIGHT and CHANNEL are only for trying it on one computer.
+// The same hands as tests/chrome.mjs, through Playwright: for Firefox, WebKit, Chromium and Edge. LIVE=1: the real address in the real network. PLAYWRIGHT and CHANNEL are only for trying it on one computer.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { answer, base, fileOf, root, sleep } from './site.mjs';
 const pw = createRequire(process.env.PLAYWRIGHT || root + '/tests/github/package.json')('playwright'), kind = process.env.BROWSER;
 export async function start(run, { w, h, scale, dark, motion }) {
@@ -6,7 +6,7 @@ export async function start(run, { w, h, scale, dark, motion }) {
   const b = await (kind === 'msedge' ? pw.chromium : pw[kind]).launch({ channel: kind === 'msedge' ? 'msedge' : process.env.CHANNEL });
   try {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion ? 'no-preference' : 'reduce', acceptDownloads: true, locale: 'en-US' }), page = await c.newPage();
-    await c.route('**/*', r => { const u = r.request().url(), a = answer(u); if (!u.startsWith(base)) { net.push(u); return r.abort() } ours.push(u); return r.fulfill({ status: a.status, contentType: a.type, body: a.body }) });
+    await c.route('**/*', r => { const u = r.request().url(), a = answer(u); if (!u.startsWith(base)) { net.push(u); return r.abort() } ours.push(u); if (process.env.LIVE) return r.continue(); return r.fulfill({ status: a.status, contentType: a.type, body: a.body }) });
     page.on('console', m => log.push('LOG ' + m.text())); page.on('pageerror', e => log.push('EXC ' + e.stack)); page.on('download', d => got.push(d));
     const js = e => page.evaluate(e), key = (k, shift) => page.keyboard.press((shift ? 'Shift+' : '') + (k === ' ' ? 'Space' : k));
     const drop = async (files, s, at) => { // a browser takes no files from a test by itself, so the page gets the same three events that a hand makes

@@ -7,7 +7,7 @@ const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=u
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 // The file behind an address, or null when the address is not ours or there is no such file
 export function fileOf(url) {
-  const u = new URL(url); if (u.origin + u.pathname.slice(0, 12) !== base) return null; const p = path.resolve(dist, decodeURIComponent(u.pathname.slice(12)) || 'index.html');
+  const u = new URL(url); if (u.origin + u.pathname.slice(0, 11) !== base) return null; const p = path.resolve(dist, decodeURIComponent(u.pathname.slice(11)) || 'index.html');
   return p.startsWith(dist + path.sep) && fs.existsSync(p) && fs.statSync(p).isFile() ? p : null;
 }
 export const answer = url => { const p = fileOf(url); return p ? { status: 200, type: TYPE[p.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(p) } : { status: 404, type: TYPE.txt, body: Buffer.from('not here') } };
