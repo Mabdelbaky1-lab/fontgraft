@@ -6,7 +6,7 @@ import path from 'node:path'; import { base, disk, root, sleep } from './site.mj
 export { base, disk, root, sleep }; export const kind = process.env.BROWSER || 'chrome', slow = +(process.env.SLOW || 1);
 const { start } = await import(kind === 'chrome' ? './chrome.mjs' : './playwright.mjs');
 export const browser = (run, { w = 1440, h = 900, scale = 1, mobile = false, dark = false, motion = false } = {}) => start(async b => {
-  const js = b.js, until = async (e, ms = 8000 * slow) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await js(e)) return true; await sleep(40) } throw new Error('never true: ' + e) };
+  const js = b.js, until = async (e, ms = 8000 * slow) => { for (const t = Date.now(); Date.now() - t < ms;) { try { if (await js(e)) return true } catch (x) { if (!/context|navigat/i.test(x.message)) throw x } await sleep(40) } throw new Error('never true: ' + e) };
   const settle = async () => { await sleep(60); await until('!busy&&!again'); await sleep(60) };
   const at = async s => { const r = await js(`(()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e)return null;e.scrollIntoView({block:'center'});const r=(e.type==='radio'||e.type==='checkbox'?e.parentElement:e).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`); if (!r) throw new Error('not there: ' + s); return r };
   const click = async s => { await b.mouse(...(Array.isArray(s) ? s : await at(s))); await settle() }, type = async s => { await b.insert(s); await settle() };
