@@ -184,7 +184,7 @@ err.nosigns,“{font}” has no joined signs that can be taken over.,لا توج
 err.noletters,“{font}” has no letters for code.,لا توجد في ”{font}“ حروف للبرمجة.,message at the letters
 err.forbidpart,"The licence inside “{font}” forbids changes, so nothing is taken from it.",تمنع رخصة ”{font}“ التعديل، فلن يؤخذ منه شيء.,message at a part
 pack.others,{font} is in use. Also in this file:,يُستعمل الآن {font}. وفي الملف أيضًا:,message; a .zip with several families
-pack.var,“{font}” holds many weights in one file. Choose yours with the slider.,يضم ”{font}“ أوزانًا كثيرة في ملف واحد. اختر ما يناسبك بالمنزلق.,note at the letters
+pack.var,“{font}” holds many weights in one file. Choose yours with the slider.,يضم ”{font}“ أوزانًا كثيرة في ملف واحد. اختر ما يناسبك من شريط الوزن.,note at the letters
 note.arabic_over_line,Some Arabic signs reach out of the line and may be cut. At {line} they have room.,بعض العلامات العربية يتجاوز حدود السطر وقد يُقطع. ارتفاع السطر {line} يكفيها.,note; Arabic
 note.useline,Use {line},استعمل {line},button in the note above
 note.arabic_squeezed,Pressed to fit one cell: {letters},حروف ضُغطت لتسعها خانة واحدة: {letters},note; Arabic
@@ -224,3 +224,13 @@ get.wtpath,"Settings › Defaults › Appearance › Font face, then choose:",�
 get.wtjson,"Or in settings.json. This goes inside “profiles”, “defaults”:",أو في settings.json، داخل ”profiles“ ثم ”defaults“:,window; Windows Terminal; second way
 note.letters_pressed,The letters of this font have different widths and are pressed into cells.,عرض حروف هذا الخط غير متساوٍ، فضُغطت لتدخل في الخانات.,note; letters; only with the command line
 note.no_such_drawing,The tool has no drawing for {row}.,لا يوجد لدى الأداة رسم للرمز {row}.,note; joined signs; only with the command line
+part.size,{n} MB,{n} ميغابايت,size of a part that is not loaded yet; also behind the page without internet
+lic.wait,The licences are read as soon as every part is here.,تُقرأ الرخص بعد اكتمال تحميل الأجزاء.,licence line while a part is on its way
+view.beforefile,Your font as “before”,اختر خطك السابق للمقارنة,button beside the switch Compare; opens a file
+keep.offline,Save this page to use it without the internet,احفظ هذه الصفحة لاستعمالها دون إنترنت,"end of the choices; link, the size stands behind it"
+keep.source,The program is free and open (MIT):,البرنامج مجاني ومفتوح المصدر (MIT):,end of the choices; the address follows
+weight.label,Weight,الوزن,"letters and Arabic; slider, only for a font with many weights"
+weight.say,"Regular {regular}, bold {bold}",العادي {regular}، والعريض {bold},read aloud for the weight slider
+get.loading,Loading {font}…,جارٍ تحميل {font}…,main button and licence line while a part is on its way
+err.part,{font} could not be loaded. Check your connection.,تعذّر تحميل {font}. تحقّق من اتصالك بالإنترنت.,message above the button; the last mix stays
+err.again,Try again,أعد المحاولة,button under the message above
