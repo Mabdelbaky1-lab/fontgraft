@@ -1,7 +1,10 @@
-// Pictures of the finished page.   node tests/pictures.mjs readme: the four of the README, into docs/pictures     node tests/pictures.mjs: every state for a look, into .tmp/pictures
+// Pictures of the finished page.   node tests/pictures.mjs readme: the coloured line of the README, into docs/pictures     node tests/pictures.mjs: every state for a look, into .tmp/pictures
 import { browser, root } from './browser.mjs'; import fs from 'node:fs'; fs.mkdirSync(root + '/.tmp/pictures', { recursive: true }); const F = n => root + '/.tmp/files/' + n, set = (p, id, v) => p.js(`$("${id}").value=${JSON.stringify(v)};$("${id}").dispatchEvent(new Event("change",{bubbles:true}))`);
 const one = (o, f) => browser(async p => { try { await f(p) } catch (e) { console.log(e.stack) } if (p.log.length) console.log(p.log.join('\n')) }, o);
-if (process.argv[2] === 'readme') { for (const l of ['en', 'ar']) for (const dark of [false, true]) await one({ dark, h: 860 }, async p => { await p.open('?fresh&lang=' + l); await p.shot(`docs/pictures/computer-${l}-${dark ? 'dark' : 'light'}.png`) }); process.exit() }
+if (process.argv[2] === 'readme') { const out = root + '/docs/pictures/'; fs.mkdirSync(out, { recursive: true });
+  for (const l of ['en', 'ar']) {
+    await one({}, async p => { // the line that people share: four makers in one font, saved with the button of the page
+      await p.open(`?fresh&lang=${l}#letters=fira&name=Orchard+Mono`); await p.settle(); await p.drop([root + '/page/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf'], '#drop [data-role=signs]'); await p.click('#save'); fs.copyFileSync(await p.downloaded('.png'), `${out}line-${l}.png`) }); } process.exit() }
 await one({}, async p => { await p.open('?fresh&lang=en'); await p.shot('.tmp/pictures/01-computer-en.png'); await p.click('input[name=arabic][value=kawkab]'); await p.js('$(".parts").scrollTop=0'); await p.shot('.tmp/kawkab-en.png'); await p.click('input[name=arabic][value=plex]'); await p.click('#sources'); await p.shot('.tmp/pictures/09-by-source.png'); await p.click('#sources'); await p.click('#compare'); await p.shot('.tmp/pictures/10-compare.png'); await p.click('#compare');
   await p.js('$("#known").open=true;$("#licall").open=true'); await p.shot('.tmp/open.png'); await set(p, '#prompt', 'icons'); await set(p, '#sample', 'sql'); await set(p, '#theme', 'day'); await p.js('$("#known").open=false;$("#licall").open=false;$(".parts").scrollTop=1e4'); await p.shot('.tmp/pictures/11-day-sql.png');
   await p.js('over(true)'); await p.shot('.tmp/drop.png') });

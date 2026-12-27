@@ -79,7 +79,7 @@ const parts = {
     eq('Arabic: no English sentence is left', await p.js('$$("[data-t]").filter(e=>e.textContent===TEXTS.en[e.dataset.t]&&TEXTS.en[e.dataset.t]!==TEXTS.ar[e.dataset.t]).map(e=>e.dataset.t)'), []);
   },
   async steps(p) { // how much is loaded, packed as a server sends it
-    if (!steps) return console.log('     the page is still one file: nothing to measure'); const sum = L => Math.round([...new Set(L)].reduce((s, u) => s + packed(u), 0) / 1000);
+    if (!steps) return console.log('     the page is still one file: nothing to measure'); if (!['chrome', 'chromium', 'msedge'].includes(kind)) return console.log('     the files are the same in every browser: measured in Chrome'); const sum = L => Math.round([...new Set(L)].reduce((s, u) => s + packed(u), 0) / 1000);
     await p.goto(base + '?fresh&lang=en'); await p.js(`(()=>{const d=document.documentElement,see=()=>{if(d.dataset.ready==='1'&&!window.FIRST)window.FIRST=[location.href,...performance.getEntriesByType('resource').map(e=>e.name)]};new MutationObserver(see).observe(d,{attributes:true});see()})()`); await p.until('window.FIRST', 20000 * slow);
     const first = sum((await p.js('FIRST')).filter(u => u.startsWith(base))); ok('first picture: at most 1,000 KB', first > 100 && first <= 1000, first + ' KB'); await p.settle(); const all = sum(p.ours); ok('the whole start mix: at most 3,600 KB', all <= 3600, all + ' KB, ' + new Set(p.ours).size + ' files'); const n = p.ours.length; await p.click(radio('letters', 'fira')); ok('another font is loaded only when it is chosen', p.ours.length > n, p.ours.slice(n).map(u => u.split('/').pop()).join(' ')); eq('nothing went to another address', p.net, []);
   },
