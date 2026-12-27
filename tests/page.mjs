@@ -66,6 +66,7 @@ const parts = {
   async phone(p) {
     for (const l of ['en', 'ar']) { await p.size(375, 812, true); await p.open('?fresh&lang=' + l); const y = s => p.js(`(()=>{const r=document.querySelector(${JSON.stringify(s)}).getBoundingClientRect();return r.height?Math.round(r.top+scrollY):-1})()`);
       const a = [await y('.top p'), await y('#line'), await y('#share3'), await y('#save2'), await y('#letters')]; ok(l + ': what it is, the picture and the link on the first screen; first choice before 700', a.every(v => v > 0) && a[2] < 500 && a[4] < 700, a.join(' ')); ok(l + ': the editor stands below the choices', await y('#edit') > await y('#get'), await y('#edit')); eq(l + ': nothing to the side', await p.js('document.documentElement.scrollWidth'), 375);
+      eq(l + ': the two buttons for the size stand side by side, inside the page', await p.js('(()=>{const[a,b]=["#smaller","#larger"].map(s=>$(s).getBoundingClientRect());return[a.top===b.top,Math.abs(a.right-b.left)<2||Math.abs(b.right-a.left)<2,a.left>=0&&b.left>=0]})()'), [true, true, true]);
       await p.click('#compare'); ok(l + ': compare works there', await p.js('$$(".cmp").length===2&&$("#cut").getBoundingClientRect().height>100')); await p.click('#compare') }
     await p.size(1440, 900); await p.sleep(300); ok('turned to a wide window: tools and editor are back in their place', await p.js('$("#stage").contains($("#tools"))&&$("#panes").contains($("#edit"))&&$("#stage2").hidden'));
   },

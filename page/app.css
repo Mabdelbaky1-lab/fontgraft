@@ -50,7 +50,7 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .sw input{appearance:none;width:34px;height:20px;margin:0;border:2px solid var(--dim);border-radius:10px;position:relative;cursor:pointer;flex:none}
 .sw input::after{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;width:12px;height:12px;border-radius:50%;background:var(--dim)}
 .sw input:checked{background:var(--tx);border-color:var(--tx)}.sw input:checked::after{inset-inline-start:16px;background:var(--bg)}
-.sq{width:32px;height:30px;border:1px solid var(--rule);background:none;border-radius:var(--r);cursor:pointer;font-size:13px;line-height:1}.sq.big{font-size:19px;margin-inline-start:-19px;border-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}.sq:not(.big){border-start-end-radius:0;border-end-end-radius:0}
+.sq{width:32px;height:30px;border:1px solid var(--rule);background:none;border-radius:var(--r);cursor:pointer;font-size:13px;line-height:1}.pair{display:inline-flex}.sq.big{font-size:19px;border-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}.sq:not(.big){border-start-end-radius:0;border-end-end-radius:0}
 .sq:hover,.sel select:hover{background:var(--bg)}
 .sel select{appearance:none;background:transparent;border:1px solid var(--rule);border-radius:var(--r);height:30px;padding:0 28px 0 10px;cursor:pointer;font-size:15px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 14px) 12px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) calc(100% - 9px) 12px/6px 6px no-repeat}
 [dir=rtl] .sel select,.sel select:dir(rtl){padding:0 10px 0 28px;background-position:9px 12px,14px 12px}
