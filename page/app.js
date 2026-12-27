@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const Q = new URLSearchParams(location.search); // ?fresh ?lang= ?look= ?theme= ?sample= ?program= ?prompt= : for tests and pictures
 
 /* ---- the parts that are inside ---- */
-const part = (name, raw, files, licence, more) => ({ name, raw, files, licence, slots: null, ...more });
+const part = (name, raw, files, licence, more) => ({ name, raw, files, licence, slots: null, full: false, ...more });
 const LETTERS = {
   jb: part('JetBrains Mono', 'RawJB', ['JetBrainsMono-Regular', 'JetBrainsMono-Bold', 'JetBrainsMono-Italic', 'JetBrainsMono-BoldItalic'], 'JetBrains'),
   fira: part('Fira Code', 'RawFira', ['FiraCode-Regular', 'FiraCode-Bold'], 'FiraCode'),
@@ -11,8 +11,8 @@ const LETTERS = {
 };
 const ARABIC = {
   kawkab: part('Kawkab Mono', 'RawKawkab', ['KawkabMono-Regular', 'KawkabMono-Bold'], 'Kawkab', { code: true }),
-  plex: part('Plex Sans Arabic', 'RawPlex', ['IBMPlexSansArabic-Regular', 'IBMPlexSansArabic-SemiBold'], 'IBM-Plex'), readex: part('Readex Pro', 'RawReadex', ['readex-arabic'], 'Readex-Pro'),
-  aly: part('Alyamama', 'RawAly', ['alyamama-arabic'], 'Alyamama'), reem: part('Reem Kufi', 'RawReem', ['reem-kufi-arabic'], 'Reem-Kufi'),
+  plex: part('Plex Sans Arabic', 'RawPlex', ['IBMPlexSansArabic-Regular', 'IBMPlexSansArabic-SemiBold'], 'IBM-Plex'), readex: part('Readex Pro', 'RawReadex', ['readex-arabic'], 'Readex-Pro', { wide: true }),
+  aly: part('Alyamama', 'RawAly', ['alyamama-arabic'], 'Alyamama', { wide: true }), reem: part('Reem Kufi', 'RawReem', ['reem-kufi-arabic'], 'Reem-Kufi', { wide: true }),
 };
 const ICONS = { nerd: part('Nerd Fonts', '', ['SymbolsNerdFontMono-Regular'], 'Nerd'), ours: part('Fontgraft Icons', '', ['fontgraft-icons'], 'Fontgraft-Icons') };
 const SIGNSET = part('', '', []); // stands for "drawn by the tool"
@@ -20,7 +20,7 @@ const SIGNSET = part('', '', []); // stands for "drawn by the tool"
 const DRAWN = ['=>', '->', '!=', '==', '>=', '<=', '|>', '<-', '!==', '===', '<=>', '::', ':=', '||', '-->', '<--', '<->', '==>', '<==', '<-->', '<==>', '<|'];
 
 /* ---- choices ---- */
-const DEF = { letters: 'jb', italic: 'same', icons: 'one', iconset: 'nerd', signs: 'letters', off: '', arabic: 'plex', fit: 'one', asize: 1, zero: 'font', pick: '', lh: 1.6, name: 'Orchard Mono' };
+const DEF = { letters: 'jb', italic: 'same', icons: 'one', iconset: 'nerd', signs: 'letters', off: '', arabic: 'plex', fit: 'one', asize: 1, wght: 400, awght: 400, zero: 'font', pick: '', lh: 1.6, name: 'Orchard Mono' };
 const VIEW = { prompt: 'blocks', promptText: '', program: 'every', sample: '', code: '', theme: 'night', size: 17, look: '', lang: '', ownFile: '' };
 const FRESH = Q.has('fresh');
 let S = { ...DEF }, V = { ...VIEW }, OWN = {}, live = { sources: false, compare: false, cut: 50, mine: false, fault: '', old: false, rights: null }, store = true;
@@ -41,63 +41,101 @@ function legal() {
   if (S.italic !== 'same') S.italic = fallback(LETTERS, S.italic, 'italic', 'same'); if (S.italic === S.letters && S.italic !== 'own') S.italic = 'same';
   if (!['one', 'big', 'none'].includes(S.icons)) S.icons = 'one'; S.iconset = fallback(ICONS, S.iconset, 'icons', 'nerd'); if (!['one', 'auto', 'two'].includes(S.fit)) S.fit = 'one'; if (!['font', 'slash', 'dot', 'plain'].includes(S.zero)) S.zero = 'font';
   if (!(S.signs === 'own' && OWN.signs) && !(S.signs === 'letters' && L().slots?.[0]?.joined.length)) S.signs = L().slots || S.signs !== 'letters' ? 'drawn' : S.signs;
-  S.lh = clamp(S.lh, 1, 1.9); S.asize = clamp(S.asize, .8, 1.25); V.size = clamp(Math.round(V.size), 11, 34); if (!['night', 'grey', 'day'].includes(V.theme)) V.theme = 'night'; if (!['blocks', 'icons', 'plain', 'own'].includes(V.prompt)) V.prompt = 'blocks'; if (!has(PROGRAM, V.program)) V.program = 'every';
+  S.lh = clamp(S.lh, 1, 1.9); S.asize = clamp(S.asize, .8, 1.25); S.wght = clamp(Math.round(S.wght), 1, 1000); S.awght = clamp(Math.round(S.awght), 1, 1000); V.size = clamp(Math.round(V.size), 11, 34); if (!['night', 'grey', 'day'].includes(V.theme)) V.theme = 'night'; if (!['blocks', 'icons', 'plain', 'own'].includes(V.prompt)) V.prompt = 'blocks'; if (!has(PROGRAM, V.program)) V.program = 'every';
 }
 const words0 = s => s.split(' ').filter(Boolean), off = () => new Set(words0(S.off)), picks = () => words0(S.pick);
 const lang = () => V.lang === 'ar' || V.lang === 'en' ? V.lang : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
 const t = (k, o = {}) => (TEXTS[lang()][k] ?? TEXTS.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? ''), comma = () => lang() === 'ar' ? '، ' : ', ';
 const L = () => S.letters === 'own' ? OWN.letters : LETTERS[S.letters], A = () => S.arabic === 'none' ? null : S.arabic === 'own' ? OWN.arabic : ARABIC[S.arabic], IT = () => S.italic === 'same' ? null : S.italic === 'own' ? OWN.italic : LETTERS[S.italic], G = () => S.signs === 'own' ? OWN.signs : S.signs === 'letters' ? L() : SIGNSET;
-const IC = () => S.iconset === 'own' ? OWN.icons : ICONS[S.iconset];
-const rows = () => { if (S.signs === 'drawn') return DRAWN; const l = G().slots?.[0]?.joined || []; return [...DRAWN.filter(x => l.includes(x)), ...l.filter(x => !DRAWN.includes(x))] }; // the best known ones first
+const IC = () => S.iconset === 'own' ? OWN.icons : ICONS[S.iconset], IU = () => IC().slots ? IC() : ICONS.ours; // until the large set is loaded, our own icons stand in its place, and the page says so
+const inUse = () => [L(), A(), IT(), S.signs === 'own' ? G() : null, S.icons === 'none' ? null : IC()].filter(Boolean), whole = () => inUse().every(p => p.full);
+const rows = () => { if (S.signs === 'drawn' || !G().slots) return DRAWN; const l = G().slots[0]?.joined || []; return [...DRAWN.filter(x => l.includes(x)), ...l.filter(x => !DRAWN.includes(x))] }; // the best known ones first
 
-/* ---- the engine: opens parts, mixes, writes ---- */
-let engine = null;
-const raw = id => Uint8Array.from(atob(document.getElementById(id).textContent), c => c.charCodeAt(0));
-const face = async (fam, bytes, bold, italic, wide) => { const f = new FontFace(fam, bytes, { weight: wide ? '100 900' : bold ? '700' : '400', style: italic ? 'italic' : 'normal' }); await f.load(); document.fonts.add(f); return f };
-async function load(p) { // a part that is inside: opened when it is needed for the first time
-  return p.wait ??= (async () => { const out = []; for (const f of p.files) out.push(await engine.open(new File([raw('f-' + f)], f + '.ttf'), document.getElementById('l-' + p.licence).textContent)); p.slots = [out[0], out[1] || null, out[2] || null, out[3] || null] })();
+/* ---- the engine and the parts: each is loaded when it is needed ---- */
+let engine = null, starting = null;
+const GIVEN = new Map(), given = (id, s) => GIVEN.set(id, s), coming = new Map(); // every script of a part calls given()
+// A part lies inside the page (the one file) or is a script beside it, from the same address.
+function script(id) {
+  const e = document.getElementById(id); if (e) return Promise.resolve(e.textContent);
+  if (!coming.has(id)) coming.set(id, new Promise((ok, no) => { const s = document.createElement('script'), end = () => { s.remove(); coming.delete(id) }; s.onload = () => { end(); ok(GIVEN.get(id)); GIVEN.delete(id) }; s.onerror = () => { end(); no('net') }; s.src = `parts/${id}.js?v=${PARTS[id][0]}`; document.head.append(s) }));
+  return coming.get(id);
 }
+const TERMS = new Map(), terms = id => TERMS.get(id) || script('l-' + id).then(s => (TERMS.set(id, s), s)); // licence texts, unchanged
+const bytesOf = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u };
+const tooOld = () => { live.old = true; $('#old').hidden = false; return 'old' };
+const unzipped = async s => { if (!window.DecompressionStream) throw tooOld(); return new Uint8Array(await new Response(new Blob([bytesOf(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()) };
+const begin = () => starting ??= (async () => {
+  try { if (PARTS) await script('engine'); const e = startEngine(await unzipped(FONTGRAFT_PACKED), FONTGRAFT_WORKER, KEPT), a = await e.ask({ do: 'close', font: 0 }); if (['browser', 'engine_stopped'].includes(a.answer.error?.code)) throw 'old'; engine = e }
+  catch (e) { starting = null; if (e === 'net' || e === 'old') throw e; throw tooOld() }
+})();
+const face = async (fam, bytes, bold, italic, wide) => { const f = new FontFace(fam, bytes, { weight: wide ? '100 900' : bold ? '700' : '400', style: italic ? 'italic' : 'normal' }); await f.load(); document.fonts.add(f); return f };
+async function style(p, i) {
+  const [b, licence] = await Promise.all([script('f-' + p.files[i]).then(unzipped), terms(p.licence)]);
+  if (p.raw) { await face(p.raw, b, i & 1, i > 1, p.wide).catch(() => 0); if (!i && (MIX.wait || live.old) && p === L()) { MIX.fam = p.raw; draw() } } // the letters stand there before the engine does
+  await begin(); return engine.open(new File([b], p.files[i] + '.ttf'), licence);
+}
+let rung = false, ring = null; const nudge = () => { rung = true; ring?.() }, nudged = () => rung ? null : new Promise(ok => ring = () => { ring = null; ok() });
+// head: the upright letters, enough for a first picture. tail: the other styles, asked for when the picture stands.
+const failed = (p, e, k) => { if (e !== 'net' && e !== 'old') console.error(e); p.fail = e; p[k] = null };
+const head = p => p.head ??= style(p, 0).then(f => { p.slots = [f, null, null, null]; p.full = p.files.length < 2 }).catch(e => failed(p, e, 'head')).finally(nudge);
+const tail = p => p.full ? null : p.tail ??= Promise.all(p.files.slice(1).map((_, i) => style(p, i + 1))).then(r => { p.slots = [p.slots[0], r[0] || null, r[1] || null, r[2] || null]; p.full = true }).catch(e => failed(p, e, 'tail')).finally(nudge);
+const load = async p => { await head(p); if (p.slots) await tail(p) };
+
 const ids = p => p.slots.map(s => s ? s.font : null), trimmed = v => { v = [...v]; while (v.length > 1 && v.at(-1) === null) v.pop(); return v };
+const axis = p => (p?.slots?.[0] || p?.slots?.[2])?.variable?.axes.find(a => a.tag === 'wght'), BOLDER = 300;
+// The four places of a part. A font with many weights is cut at the chosen weight, and 300 above it for bold. At 400 the engine does that by itself.
+function places(p, w) {
+  const l = ids(p); if (w === 400) return l; const at = (i, w) => { const a = p.slots[i]?.variable?.axes.find(a => a.tag === 'wght'); return a && { font: p.slots[i].font, at: { wght: clamp(w, a.min, a.max) } } };
+  return l.map((x, i) => i & 1 ? at(i, w + BOLDER) || x || at(i - 1, w + BOLDER) || null : at(i, w) || x);
+}
 const PRIVATE = 'E000-F8FF,F0000-10FFFD';
 function recipe() {
-  const l = ids(L()), it = IT(); if (it) { const o = ids(it); l[2] = o[2] ?? o[0]; l[3] = o[3] ?? null }
+  const own = places(L(), S.wght), l = [...own], it = IT(); if (it) { const o = places(it, S.wght); l[2] = o[2] ?? o[0]; l[3] = o[3] ?? null }
   const no = off(), on = rows().filter(r => !no.has(r)), r = { name: S.name.trim(), line: S.lh, letters: { font: trimmed(l), choices: picks() }, draw: ['lines', 'blocks', 'braille'], groups: [] };
   if (S.zero !== 'font') r.letters.zero = S.zero;
-  r.joined = !on.length ? { from: 'none' } : S.signs === 'drawn' ? { from: 'drawn', rows: on } : { from: S.signs === 'own' ? trimmed(ids(G())) : it ? trimmed(ids(L())) : 'letters', without: rows().filter(x => no.has(x)) };
-  if (A()) r.arabic = { font: trimmed(ids(A())), cells: S.fit, scale: S.asize };
-  if (S.icons !== 'none') { const icons = S.icons === 'one' ? 'mono' : 'normal'; r.draw.unshift('prompt'); r.groups.push({ font: IC().slots[0].font, icons, chars: PRIVATE + (S.iconset === 'ours' ? ',2713,2717,276F,279C' : ',23FB-23FE,2B58,2665,26A1,2630') }) }
+  r.joined = !on.length ? { from: 'none' } : S.signs === 'drawn' ? { from: 'drawn', rows: on } : { from: S.signs === 'own' ? trimmed(ids(G())) : it ? trimmed(own) : 'letters', without: rows().filter(x => no.has(x)) };
+  if (A()) r.arabic = { font: trimmed(places(A(), S.awght)), cells: S.fit, scale: S.asize };
+  if (S.icons !== 'none') { const icons = S.icons === 'one' ? 'mono' : 'normal', i = IU(); r.draw.unshift('prompt'); r.groups.push({ font: i.slots[0].font, icons, chars: PRIVATE + (i === ICONS.ours ? ',2713,2717,276F,279C' : ',23FB-23FE,2B58,2665,26A1,2630') }) }
   return r;
 }
 // What stands on the page: the four finished styles as fonts of this browser. MIX.fam changes with every new mix, so an old letter can never stay.
-let MIX = { fam: 'RawJB', faces: [], made: [], notes: [] }, count = 0, busy = false, again = false;
+// wait: nothing is built yet. part: something is still being loaded. quick: only the signs on the page are inside, the whole font comes right after it.
+let MIX = { fam: 'Wait', faces: [], made: [], notes: [], wait: true }, count = 0, busy = false, again = false;
 const STYLE4 = ['regular', 'bold', 'italic', 'bolditalic'];
-async function publish(files, made, fault = '') {
-  const fam = 'Mix' + ++count, faces = []; try { for (let i = 0; i < files.length; i++) faces.push(await face(fam, files[i], i & 1, i > 1)) } catch { faces.forEach(f => document.fonts.delete(f)); live.fault = t('err.refused'); return verdict() }
-  const old = MIX.faces; MIX = { fam, faces, made, notes: gather(made) }; live.fault = fault; draw(); parts(); old.forEach(f => document.fonts.delete(f));
+const from = () => ({ l: L(), a: A(), s: S.signs === 'drawn' ? null : G(), i: S.icons === 'none' ? null : IU() });
+async function publish(files, made, how = {}) {
+  const fam = 'Mix' + ++count, faces = []; try { faces.push(...await Promise.all(files.map((f, i) => face(fam, f, i & 1, i > 1)))) } catch { live.fault = t('err.refused'); return verdict() }
+  const old = MIX.faces, first = MIX.wait; MIX = { fam, faces, made: how.quick ? MIX.made : made, notes: how.quick ? MIX.notes : how.part ? [] : gather(made), src: from(), ...how }; live.fault = ''; live.lost = null; draw(); if (!how.quick) parts(); old.forEach(f => document.fonts.delete(f)); if (first) { performance.mark('first picture'); arrive() }
 }
-function untouched() { const old = MIX.faces; MIX = { fam: L().raw, faces: [], made: [], notes: [], raw: true }; live.fault = ''; draw(); parts(); old.forEach(f => document.fonts.delete(f)) } // forbidden: the unchanged font, nothing is built
+function untouched() { const old = MIX.faces; MIX = { fam: L().raw, faces: [], made: [], notes: [], raw: true, src: from() }; live.fault = ''; draw(); parts(); old.forEach(f => document.fonts.delete(f)) } // forbidden: the unchanged font, nothing is built
 const gather = made => { const seen = new Map(); for (const m of made) for (const n of m.notes) { if (n.code === 'arabic_over_line' && n.above + n.below < 2) continue; // less than a fifth of a point: nobody sees it
     if (n.code === 'odd_widths' && !L().own) continue; // the fonts that lie inside the page were looked at: a rare sign or two
     const k = n.code + (n.row || n.tag || ''); if (!seen.has(k) || (n.line || 0) > (seen.get(k).line || 0)) seen.set(k, n) } if (new Set(made.map(m => m.characters)).size > 1) seen.set('fewer', { code: 'fewer' }); return [...seen.values()] };
 const faultText = e => ['memory'].includes(e.code) ? t('err.memory') : e.code === 'engine_stopped' || e.code === 'browser' ? t('err.engine') : e.code === 'too_many_glyphs' ? t('err.toomany') : t('err.notmade', { code: e.code });
-async function mix() {
-  if (!engine) return; if (busy) { again = true; return } busy = true;
-  try {
-    do {
-      again = false; await Promise.all([L(), A(), IT(), S.icons === 'none' ? null : IC()].filter(p => p && !p.slots).map(load)); legal();
-      if (L().slots.some(s => s?.licence.answer === 'forbidden')) { untouched(); continue }
-      const r = recipe(), files = [], made = []; let bad = null;
-      for (const s of STYLE4) { const v = await engine.view(r, s); if (v.answer.error || v.answer.stopped) { bad = v.answer.error || { code: v.answer.stopped }; break } files.push(v.files[0]); made.push(v.answer.made) }
-      if (bad) { live.fault = faultText(bad); live.code = bad; verdict() } else await publish(files, made);
-    } while (again);
-  } catch (e) { console.error(e); live.fault = t('err.engine'); verdict() } finally { busy = false }
+const onPage = () => [...new Set([LINE(), JSON.stringify([termLines(), PROMPT[V.prompt]()]), $('#termin').value, code(), I('f07b')].join(''))].filter(c => c > '\u2190').join('');
+async function mix() { // one at a time; a newer question ends the waiting of the older one
+  if (busy) { again = true; nudge(); return } busy = true;
+  try { do { again = false; await turn() } while (again) } catch (e) { console.error(e); live.fault = t('err.engine'); verdict() } finally { busy = false }
+}
+async function turn() {
+  rung = false; legal(); const icons = S.icons === 'none' ? null : IC(), text = inUse().filter(p => p !== icons), stand = icons && !icons.slots ? [ICONS.ours] : [];
+  for (const p of [...text, ...stand]) if (!p.slots) head(p);
+  if (live.old) return verdict(); const lost = [...inUse(), ...stand].find(p => p.fail); if (lost) { live.lost = lost; live.fault = t('err.part', { font: lost.name }); return verdict() }
+  if (![...text, ...stand].every(p => p.slots)) { verdict(); await nudged(); again = true; return }
+  legal(); if (L().slots.some(s => s?.licence.answer === 'forbidden')) return untouched();
+  const styles = text.every(p => p.full) ? STYLE4 : ['regular'], part = !whole(), r = recipe();
+  const build = async only => { const files = [], made = []; for (const s of styles) { const v = await engine.view(r, s, only), bad = v.answer.error || v.answer.stopped && { code: v.answer.stopped }; if (bad) { live.fault = faultText(bad); live.code = bad; verdict(); return } files.push(v.files[0]); made.push(v.answer.made) } return [files, made] };
+  if (icons && IU().slots[0].glyphs > 2000) { const q = await build(onPage()); if (!q) return; await publish(...q, { quick: true, part: MIX.part }); if (again) return }
+  const m = await build(); if (!m) return; await publish(...m, { part });
+  const d = document.documentElement.dataset; d.ready = 1; if (styles.length > 1) d.step ??= 2; if (!part) { d.step = 3; return }
+  text.forEach(tail); if (stand.length && styles.length > 1) head(icons); await nudged(); again = true; // the picture stands: now the other styles, and after them the large icon set
 }
 
 /* ---- the text: runs of one kind of sign. The font does the rest. ---- */
 const inside = (list, c) => list.some(([a, z]) => c >= a && c <= z), codes = s => s ? s.split(',').map(x => { const [a, z] = x.split('-'); return [parseInt(a, 16), parseInt(z || a, 16)] }) : [];
 let ICON = [], MISS = () => false, BEFORE = [];
 function cover() { // which private signs the mix has
-  const own = codes(L().slots?.[0]?.private); ICON = S.icons === 'none' || MIX.raw ? [] : [...codes(IC().slots?.[0]?.private), [0xE0A0, 0xE0A0], [0xE0A2, 0xE0A2], [0xE0B0, 0xE0BF], ...(S.iconset === 'ours' ? [[0x2713, 0x2713], [0x2717, 0x2717], [0x276F, 0x276F], [0x279C, 0x279C]] : [])]; MISS = c => !inside(ICON, c) && !inside(own, c); BEFORE = OWN.before ? codes(OWN.before.private) : own;
+  const X = MIX.src || from(), own = codes(X.l.slots?.[0]?.private); ICON = !X.i || MIX.raw || MIX.wait ? [] : [...codes(X.i.slots?.[0]?.private), [0xE0A0, 0xE0A0], [0xE0A2, 0xE0A2], [0xE0B0, 0xE0BF], ...(X.i === ICONS.ours ? [[0x2713, 0x2713], [0x2717, 0x2717], [0x276F, 0x276F], [0x279C, 0x279C]] : [])]; MISS = c => !MIX.wait && !inside(ICON, c) && !inside(own, c); BEFORE = OWN.before ? codes(OWN.before.private) : own;
 }
 const isPrivate = c => c >= 0xE000 && c <= 0xF8FF || c >= 0xF0000, AR = /[\u0600-\u06ff\u200c]+(?:[ \d.,:/%-]*[\u0600-\u06ff\u200c]+)*/g;
 function runs(text, o = {}) {
@@ -112,7 +150,7 @@ function runs(text, o = {}) {
 }
 // A program without right-to-left puts letter after letter from the left, and none of them joins.
 const wrong = s => [...s].map((c, i) => (i && !/[\u064b-\u0652\u0670]/.test(c) ? '\u200c' : '') + c).join('');
-const html = (text, o = {}) => runs(text, o).map(r => r.k === 'i' && r.miss ? '<span class="miss"> </span>' : r.k === 'a' && o.ltr ? `<bdo dir="ltr" class="g-a">${esc(wrong(r.t))}</bdo>` : `<span class="g-${r.k}">${esc(r.t)}</span>`).join('');
+const html = (text, o = {}) => runs(text, o).map(r => r.k === 'i' && r.miss ? '<span class="miss"> </span>' : r.k === 'a' && o.ltr ? `<bdo dir="ltr" class="g-a">${esc(wrong(r.t))}</bdo>` : `<span class="g-${r.k}"${MIX.wait && r.k !== 'l' && !o.before ? ` style="--n:${r.t.replace(/[\u064b-\u0652\u0670]/g, '').length}"` : ''}>${esc(r.t)}</span>`).join('');
 const now = {}, was = { before: true }, inTerm = () => ({ ltr: !PROGRAM[V.program].order });
 const cx = document.createElement('canvas').getContext('2d'); let CELL = .6;
 const cells = s => { cx.font = `100px "${MIX.fam}"`; return Math.round(cx.measureText(s).width / 100 / CELL) };
@@ -239,13 +277,13 @@ const termLines = () => session.flatMap(([c, f]) => [[...PROMPT[V.prompt](), [''
 
 /* ---- drawing the page ---- */
 const LINE = () => innerWidth < 700 ? I('e0a0') + ' a != b => مرحبا' : I('e0a0') + ' if (a != b) => "مرحبا"';
-const sourceName = k => k === 'l' ? L().name : k === 'a' ? A()?.name || '' : k === 's' ? S.signs === 'drawn' ? t('arabic.words') : G().name : S.iconset === 'ours' ? t('line.icons') : IC().name;
+const sourceName = k => { const x = (MIX.src || from())[k]; return k === 's' && !x ? t('arabic.words') : x === ICONS.ours ? t('line.icons') : x?.name || '' };
 function labels(s) { // the first run of each source, with its place in cells
-  let x = 0; const seen = new Set(), out = []; for (const r of runs(s)) { const c = r.k === 'i' ? 1 : cells(r.t), lead = r.k === 'l' ? r.t.length - r.t.trimStart().length : 0; if (!seen.has(r.k) && r.t.trim() && !r.miss && !(r.k === 'a' && (!A() || MIX.raw))) { seen.add(r.k); out.push({ k: r.k, at: x + lead, n: r.k === 'l' ? r.t.trim().length : c }) } x += c } return { out, n: x };
+  let x = 0; const seen = new Set(), out = []; for (const r of runs(s)) { const c = r.k === 'i' ? 1 : MIX.wait ? r.t.length : cells(r.t), lead = r.k === 'l' ? r.t.length - r.t.trimStart().length : 0; if (!seen.has(r.k) && r.t.trim() && !r.miss && !(r.k === 'a' && (!(MIX.src || from()).a || MIX.raw))) { seen.add(r.k); out.push({ k: r.k, at: x + lead, n: r.k === 'l' ? r.t.trim().length : c }) } x += c } return { out, n: x };
 }
 function draw() {
-  const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = cx.measureText('n').width / 100 || .6;
-  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme }
+  const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = MIX.fam === 'Wait' ? .6 : cx.measureText('n').width / 100 || .6;
+  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait; $('#save').disabled = $('#save2').disabled = !!MIX.wait; // no picture of a font that is not built
   const s = LINE(), { out, n } = labels(s), room = $('.line').clientWidth - (innerWidth < 700 ? 28 : 48), big = Math.min(66, Math.floor(room / (n * CELL)));
   $('#stage').style.setProperty('--big', big + 'px'); $('#stage').style.setProperty('--cwbig', big * CELL + 'px'); $('#line').innerHTML = html(s);
   $('#legend').innerHTML = out.map(o => `<span class="g-${o.k}" style="left:${o.at * big * CELL}px;min-width:${o.n * big * CELL - 4}px">${esc(sourceName(o.k))}</span>`).join('');
@@ -262,35 +300,42 @@ function draw() {
   $$('.was').forEach(e => e.style.fontFamily = `${OWN.before?.raw || L().raw},monospace`); $$('.panes').forEach(e => { e.classList.toggle('cmp', live.compare); e.classList.toggle('src', live.sources) }); $('#cut').hidden = !live.compare; cut();
   // cells beside the choices
   const one = (el, s, no) => { $(el).innerHTML = no ? '' : `<span class="mix">${esc(s)}</span>`; $(el).classList.toggle('off', !!no) }; const no = off(), sg = rows().find(s => s.length === 2 && !no.has(s));
-  one('.c-l', 'a'); one('.c-i', S.iconset === 'own' && MISS(0xF07B) ? String.fromCodePoint(codes(IC().slots[0].private)[0]?.[0] || 0xF07B) : I('f07b'), S.icons === 'none'); one('.c-s', sg || '=>', !sg); one('.c-a', 'ع', !A()); one('.c-d', '0'); $('#alike').textContent = '0O 1lI B8 S5 a g';
+  one('.c-l', 'a'); one('.c-i', S.iconset === 'own' && MISS(0xF07B) ? String.fromCodePoint(codes(IU().slots?.[0]?.private)[0]?.[0] || 0xF07B) : I('f07b'), S.icons === 'none'); one('.c-s', sg || '=>', !sg); one('.c-a', 'ع', !A()); one('.c-d', '0'); $('#alike').textContent = '0O 1lI B8 S5 a g';
 }
 function cut() { if (!live.compare) return; const p = $('#panes'), w = p.clientWidth, x = w * live.cut / 100, c = $('#cut'); c.style.left = x + 'px'; c.setAttribute('aria-valuenow', Math.round(live.cut)); c.setAttribute('aria-valuetext', t('view.cutlabel', { n: Math.round(live.cut) }));
   $$('.was').forEach(e => { const sc = e.closest('.scroll'); e.style.clipPath = `inset(0 calc(100% - ${x + sc.scrollLeft}px) 0 0)` }) }
 
 /* ---- the choices ---- */
 const chip = (group, val, label, on) => `<label><input type="radio" name="${group}" value="${esc(String(val))}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+const drawn = (id, s) => { const n = NAMES[id]; return n ? `<svg class="name" viewBox="0 -160 ${n[0]} 208" style="width:${n[0] / 200}em" aria-hidden="true"><path d="${n[1]}"/></svg><span class="vh">${esc(s)}</span>` : esc(s) }, word = p => { const n = NAMES[p.files[0]]; return `<svg class="name word" viewBox="0 -160 ${n[0]} 240" style="width:${n[0] / 200}em" aria-hidden="true"><path d="${n[1]}"/></svg>` };
 const lat = (f, s, more = '') => `<bdi style="font-family:${f}${more}">${esc(s)}</bdi>`, put = (id, h) => { const e = $(id); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h } else e.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i => i.checked = i.defaultChecked) };
+const weight = (id, a, w) => { const e = $(id); $(id + 'box').hidden = !a; if (!a) return; e.min = a.min; e.max = a.max; e.value = w; const x = clamp(w, a.min, a.max), b = clamp(w + BOLDER, a.min, a.max); $(id + 'out').textContent = x + ' · ' + b; e.setAttribute('aria-valuetext', t('weight.say', { regular: x, bold: b })) };
+// A font can bring more than a hundred joined signs: they are one stop for the Tab key, the arrow keys walk inside.
+const rove = () => { for (const g of ['#signs', '#picks']) { const all = [...$(g).querySelectorAll('input')], on = all.find(i => i === document.activeElement) || all.find(i => (i.dataset.sign || i.dataset.pick) === live[g]) || all[0]; for (const i of all) i.tabIndex = i === on ? 0 : -1; if (on) live[g] = on.dataset.sign || on.dataset.pick } };
+for (const g of ['#signs', '#picks']) { $(g).addEventListener('focusin', rove); $(g).addEventListener('keydown', e => {
+  const all = [...$(g).querySelectorAll('input')], i = all.indexOf(e.target), on = document.dir === 'rtl' ? -1 : 1; if (i < 0) return; const row = d => { const r = e.target.getBoundingClientRect(), m = r.left + r.width / 2, L = all.map(x => [x, x.getBoundingClientRect()]).filter(([, q]) => d > 0 ? q.top > r.top + 4 : q.top < r.top - 4), y = L.length && (d > 0 ? L[0] : L.at(-1))[1].top; return all.indexOf(L.filter(([, q]) => Math.abs(q.top - y) < 4).sort((a, b) => Math.abs(a[1].left + a[1].width / 2 - m) - Math.abs(b[1].left + b[1].width / 2 - m))[0]?.[0]) };
+  const to = { ArrowRight: () => i + on, ArrowLeft: () => i - on, ArrowDown: () => row(1), ArrowUp: () => row(-1), Home: () => 0, End: () => all.length - 1 }[e.key]?.(); if (to === undefined) return; e.preventDefault(); all[to]?.focus() }) }
 const ownButton = r => `<button type="button" data-own="${r}">${t('part.own')}</button>`;
 function parts() {
   const ae = document.activeElement, q = v => CSS.escape(v), keep = ae?.name && ae.type === 'radio' ? `[name="${ae.name}"]:checked` : ae?.dataset?.sign ? `[data-sign="${q(ae.dataset.sign)}"]` : ae?.id === 'allsigns' ? '#allsigns' : ae?.dataset?.pick ? `[data-pick="${ae.dataset.pick}"]` : ae?.dataset?.own ? `[data-own="${ae.dataset.own}"]` : null;
-  put('#letters', Object.entries(LETTERS).map(([k, f]) => chip('letters', k, lat(f.raw, f.name), S.letters === k)).join('') + (OWN.letters ? chip('letters', 'own', lat(OWN.letters.raw, OWN.letters.name), S.letters === 'own') : '') + ownButton('letters'));
-  const slots = L().slots, own = slots ? slots[2] || slots[3] : L().files?.[2];
-  put('#italic', `<b>${t('letters.italic')}</b>` + chip('italic', 'same', t(own ? 'letters.same' : 'letters.slant'), S.italic === 'same') + Object.entries(LETTERS).filter(([k, f]) => k !== S.letters && f.files[2]).map(([k, f]) => chip('italic', k, lat(f.raw, f.name, ';font-style:italic'), S.italic === k)).join('') + (OWN.italic ? chip('italic', 'own', lat(OWN.italic.raw, OWN.italic.name, ';font-style:italic'), S.italic === 'own') : '') + ownButton('italic'));
-  $('#iconset').hidden = S.icons === 'none'; put('#iconset', chip('iconset', 'nerd', 'Nerd Fonts', S.iconset === 'nerd') + chip('iconset', 'ours', t('icons.ours', { n: 31 }), S.iconset === 'ours') + (OWN.icons ? chip('iconset', 'own', `<bdi>${esc(OWN.icons.name)}</bdi>`, S.iconset === 'own') : ''));
+  put('#letters', Object.entries(LETTERS).map(([k, f]) => chip('letters', k, drawn(f.files[0], f.name), S.letters === k)).join('') + (OWN.letters ? chip('letters', 'own', lat(OWN.letters.raw, OWN.letters.name), S.letters === 'own') : '') + ownButton('letters'));
+  const slots = L().slots, own = L().own ? slots[2] || slots[3] : L().files[2];
+  put('#italic', `<b>${t('letters.italic')}</b>` + chip('italic', 'same', t(own ? 'letters.same' : 'letters.slant'), S.italic === 'same') + Object.entries(LETTERS).filter(([k, f]) => k !== S.letters && f.files[2]).map(([k, f]) => chip('italic', k, drawn(f.files[2], f.name), S.italic === k)).join('') + (OWN.italic ? chip('italic', 'own', lat(OWN.italic.raw, OWN.italic.name, ';font-style:italic'), S.italic === 'own') : '') + ownButton('italic'));
+  $('#iconset').hidden = S.icons === 'none'; put('#iconset', chip('iconset', 'nerd', 'Nerd Fonts' + (PARTS && !ICONS.nerd.head ? ` <small>${t('part.size', { n: Math.round(PARTS['f-' + ICONS.nerd.files[0]][2] / 1e6) })}</small>` : ''), S.iconset === 'nerd') + chip('iconset', 'ours', t('icons.ours', { n: 31 }), S.iconset === 'ours') + (OWN.icons ? chip('iconset', 'own', `<bdi>${esc(OWN.icons.name)}</bdi>`, S.iconset === 'own') : ''));
   put('#icons', chip('icons', 'one', t('icons.one'), S.icons === 'one') + chip('icons', 'big', t('icons.big'), S.icons === 'big') + chip('icons', 'none', t('part.none'), S.icons === 'none') + ownButton('icons')); $('#iconhint').textContent = [S.icons === 'big' ? t('icons.bighint') : '', S.icons !== 'none' && S.iconset === 'nerd' ? t('icons.nerdhint') : ''].filter(Boolean).join(' ');
-  put('#signfrom', chip('signs', 'drawn', t('signs.drawn'), S.signs === 'drawn') + (slots?.[0]?.joined.length ? chip('signs', 'letters', t('signs.letters'), S.signs === 'letters') : '') + (OWN.signs ? chip('signs', 'own', lat(OWN.signs.raw, OWN.signs.name), S.signs === 'own') : '') + ownButton('signs'));
+  put('#signfrom', chip('signs', 'drawn', t('signs.drawn'), S.signs === 'drawn') + (!slots || slots[0].joined.length ? chip('signs', 'letters', t('signs.letters'), S.signs === 'letters') : '') + (OWN.signs ? chip('signs', 'own', lat(OWN.signs.raw, OWN.signs.name), S.signs === 'own') : '') + ownButton('signs'));
   const no = off(), all = rows(); put('#signs', all.map(k => `<label><input type="checkbox" data-sign="${esc(k)}" aria-label="${esc(k)}"${no.has(k) ? '' : ' checked'}><span dir="ltr" class="mix">${esc(k)}</span></label>`).join('') + `<button type="button" id="allsigns">${t(all.some(k => no.has(k)) ? 'signs.all' : 'signs.none')}</button>`);
   $('#signhint').textContent = S.signs === 'drawn' ? t('signs.hint') : t('signs.fonthint', { n: all.length, font: G().name });
-  put('#arabic', Object.entries(ARABIC).map(([k, f]) => chip('arabic', k, esc(f.name), S.arabic === k)).join('') + (OWN.arabic ? chip('arabic', 'own', `<bdi>${esc(OWN.arabic.name)}</bdi>`, S.arabic === 'own') : '') + chip('arabic', 'none', t('part.none'), S.arabic === 'none') + ownButton('arabic'));
-  $('#fit').hidden = $('#asizebox').hidden = !A(); put('#fit', ['one', 'auto', 'two'].map(k => chip('fit', k, t('arabic.' + k), S.fit === k)).join('')); $('#asize').value = S.asize; $('#asizeout').textContent = Math.round(S.asize * 100) + '%';
+  put('#arabic', Object.entries(ARABIC).map(([k, f]) => chip('arabic', k, word(f) + esc(f.name), S.arabic === k)).join('') + (OWN.arabic ? chip('arabic', 'own', `<bdi>${esc(OWN.arabic.name)}</bdi>`, S.arabic === 'own') : '') + chip('arabic', 'none', t('part.none'), S.arabic === 'none') + ownButton('arabic'));
+  $('#fit').hidden = $('#asizebox').hidden = !A(); put('#fit', ['one', 'auto', 'two'].map(k => chip('fit', k, t('arabic.' + k), S.fit === k)).join('')); $('#asize').value = S.asize; $('#asizeout').textContent = Math.round(S.asize * 100) + '%'; weight('#wght', axis(L()) || axis(IT()), S.wght); weight('#awght', axis(A()), S.awght);
   $('#fithint').textContent = !A() ? '' : [t('arabic.' + S.fit + 'hint'), t('arabic.warn'), A().code || A().own ? '' : t('arabic.missing')].filter(Boolean).join(' ');
-  const ar = MIX.notes.find(n => n.code === 'arabic_over_line'), up = ar && Math.min(1.9, Math.ceil(ar.line * 20 - 1e-6) / 20); $('#arline').innerHTML = ''; if (ar && A() && up > S.lh) { $('#arline').append(t('note.arabic_over_line', { line: up }) + ' '); const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = t('note.useline', { line: up }); b.onclick = () => { S.lh = up; change(); $('#height').focus() }; $('#arline').append(b) }
+  const ar = MIX.notes.find(n => n.code === 'arabic_over_line'), up = ar && Math.min(1.9, Math.ceil(ar.line * 20 - 1e-6) / 20); const upkey = ar && A() && up > S.lh ? lang() + up : ''; if ($('#arline').dataset.h !== upkey) { $('#arline').dataset.h = upkey; $('#arline').innerHTML = ''; if (upkey) { $('#arline').append(t('note.arabic_over_line', { line: up }) + ' '); const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = t('note.useline', { line: up }); b.onclick = () => { S.lh = up; change(); $('#height').focus() }; $('#arline').append(b) } }
   put('#zero', `<b>${t('detail.zero')}</b>` + ['font', 'slash', 'dot', 'plain'].map(k => chip('zero', k, t('detail.zero.' + k), S.zero === k)).join(''));
   const C = (slots?.[0]?.choices || []).filter(c => c.signs).sort((a, b) => (b.tag === 'zero') - (a.tag === 'zero')).slice(0, 40), P = picks(); $('#variants').hidden = !C.length; put('#picks', C.map(c => `<label><input type="checkbox" data-pick="${esc(c.tag)}" aria-label="${esc(c.name || c.tag)}"${P.includes(c.tag) ? ' checked' : ''}><span dir="ltr" title="${esc(c.name || c.tag)}" style="font-family:${L().raw};font-feature-settings:'${esc(c.tag)}'">${esc([...c.signs].filter(x => /[!-~]/.test(x)).slice(0, 4).join('') || [...c.signs].slice(0, 2).join(''))}</span></label>`).join(''));
   $('#zerohint').textContent = MIX.notes.some(n => n.code === 'zero_not_possible') ? t('note.zero_not_possible') : '';
   $('#height').value = S.lh; $('#heightout').textContent = S.lh.toFixed(2); if (document.activeElement !== $('#name')) $('#name').value = S.name;
-  $('#prompt').value = V.prompt; const pr = PROGRAM[V.program]; $('#program').innerHTML = Object.entries(PROGRAM).map(([k, p]) => `<option value="${k}">${p.name || t('view.every')}</option>`).join(''); $('#program').value = V.program; $('#proghint').textContent = [pr.order ? '' : t('view.noorder'), pr.join ? '' : t(pr.def ? 'view.nojoindefault' : 'view.nojoin')].filter(Boolean).join(' '); $('#promptown').hidden = V.prompt !== 'own'; if (document.activeElement !== $('#promptown')) $('#promptown').value = V.promptText; $('#sample').value = sampleKey(); $('#theme').value = V.theme; $('#sources').checked = live.sources; $('#compare').checked = live.compare;
-  if (keep && !document.contains(ae)) $(keep)?.focus(); verdict();
+  $('#prompt').value = V.prompt; const pr = PROGRAM[V.program]; $('#program').innerHTML = Object.entries(PROGRAM).map(([k, p]) => `<option value="${k}">${p.name || t('view.every')}</option>`).join(''); $('#program').value = V.program; $('#proghint').textContent = [pr.order ? '' : t('view.noorder'), pr.join ? '' : t(pr.def ? 'view.nojoindefault' : 'view.nojoin')].filter(Boolean).join(' '); $('#promptown').hidden = V.prompt !== 'own'; if (document.activeElement !== $('#promptown')) $('#promptown').value = V.promptText; $('#sample').value = sampleKey(); $('#theme').value = V.theme; $('#sources').checked = live.sources; $('#compare').checked = live.compare; $('#beforefile').hidden = !live.compare;
+  if (keep && !document.contains(ae)) $(keep)?.focus(); rove(); verdict();
 }
 
 /* ---- name, licence and button: one place decides whether a download is possible ---- */
@@ -307,27 +352,28 @@ const noteText = n => { const v = { ...n, styles: MIX.made.filter(m => m.notes.s
 const own = fonts => t('lic.private', { font: fonts.join(comma()) }); // the same sentence as in the font and in the list of the download
 // One sentence for each font whose rights are not clear: a text of another font, a licence with conditions, or nothing at all.
 const unclear = P => { const n = f => [...new Set(P.filter(f).map(p => p.family))], none = n(p => p.licence.place !== 'other_text' && !p.licence.name), out = none.length ? [t('lic.unknown', { font: none.join(comma()) })] : []; for (const f of n(p => p.licence.place === 'other_text' || p.licence.name)) { const l = P.find(p => p.family === f).licence; out.push(l.place === 'other_text' ? t('lic.othertext', { font: f, line: l.proof.slice(0, 160) }) : t('lic.check', { font: f, licence: l.name })) } return out.join(' ') };
-let asked = 0;
+let asked = 0; const say = (e, s) => { if (e.textContent !== s) e.textContent = s }; // the same words again would be read aloud again
 async function verdict() {
-  const me = ++asked, ready = engine && L().slots && (!A() || A().slots) && (!IT() || IT().slots) && (S.icons === 'none' || IC().slots); const r = ready ? (await engine.rights(recipe())).answer : null; if (me !== asked) return; const R = r && !r.error ? r : null; live.rights = R;
-  const nf = R ? nameFault(S.name, R) : '', h = $('#namehint'), w = R?.parts.flatMap(p => p.licence.reserved)[0]; h.textContent = nf || (w ? t('name.why', { word: w }) : t('name.whyplain')); h.classList.toggle('bad', !!nf); $('#name').setAttribute('aria-invalid', !!nf);
+  const me = ++asked, ready = engine && whole(), late = inUse().find(p => !p.full); const r = ready ? (await engine.rights(recipe())).answer : null; if (me !== asked) return; const R = r && !r.error ? r : null; live.rights = R;
+  const nf = R ? nameFault(S.name, R) : '', h = $('#namehint'), w = R?.parts.flatMap(p => p.licence.reserved)[0]; say(h, nf || (w ? t('name.why', { word: w }) : t('name.whyplain'))); h.classList.toggle('bad', !!nf); $('#name').setAttribute('aria-invalid', !!nf);
   const no = R?.answer === 'forbidden' ? R.parts.find(p => p.licence.answer === 'forbidden') : null, cl = !no && R?.clash, ask = !no && !cl && R?.answer === 'not_clear' ? [...new Set(R.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))] : null, box = $('#lic');
-  box.className = 'lic' + (no || cl ? ' no' : ask ? ' ask' : ''); const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : t('get.wait'); if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
+  box.className = 'lic' + (!R ? ' wait' : no || cl ? ' no' : ask ? ' ask' : ''); // the green mark stands only behind a proof
+  const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : live.lost || live.old ? '' : t('lic.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
   const seen = new Set(); $('#licparts').innerHTML = (R?.parts || []).filter(p => !seen.has(p.family) && seen.add(p.family)).map(p => `<p><b><bdi>${esc(p.family)}</bdi></b>: ${esc(p.licence.answer === 'forbidden' ? t('lic.forbid') : p.licence.name === 'OFL' ? 'SIL Open Font License 1.1' : p.licence.name || t('lic.none'))}${p.licence.proof ? `<q dir="auto">${esc(p.licence.proof.slice(0, 220))}</q>` : ''}${p.full_text ? '' : `<br>${t('lic.fulltext')}`}</p>`).join('') + (S.signs === 'drawn' ? `<p><b>${t('part.signs')}</b>: ${t('lic.drawn')}</p>` : '') + `<p>${ask ? esc(own(ask)) + ' ' : no || cl ? '' : (R?.licence === 'OFL' ? t('lic.nosell') + ' ' : '') + t('lic.keep') + ' '}${t('lic.advice')}</p>`;
-  const notes = MIX.raw || live.fault ? [] : MIX.notes; $('#known').hidden = !notes.length; $('#known summary').textContent = notes.length === 1 ? t('known.one') : t('known.title', { n: notes.length }); $('#knownlist').innerHTML = notes.map(n => `<li>${esc(noteText(n))}</li>`).join('');
-  $('#fault').textContent = live.fault; const g = $('#get'); g.textContent = live.making ? t('get.wait') : t('get.button'); g.disabled = !!(!R || nf || no || cl || ask && !live.mine || live.old || live.fault || live.making || MIX.raw || !MIX.made.length);
+  const notes = MIX.raw || MIX.part || live.fault ? [] : MIX.notes; $('#known').hidden = !notes.length; $('#known summary').textContent = notes.length === 1 ? t('known.one') : t('known.title', { n: notes.length }); $('#knownlist').innerHTML = notes.map(n => `<li>${esc(noteText(n))}</li>`).join('');
+  say($('#fault'), live.fault); $('#retry').hidden = !live.lost; const g = $('#get'); say(g, live.making ? t('get.wait') : late && !live.lost && !live.old ? t('get.loading', { font: late.name }) : t('get.button')); g.disabled = !!(!R || nf || no || cl || ask && !live.mine || live.old || live.fault || live.making || MIX.part || MIX.raw || !MIX.made.length);
   const by = c => MIX.made.filter(m => m.notes.some(n => n.code === c)).map(m => t('get.' + m.style)).join(comma()), a = by('italic_is_made'), b = by('bold_is_made'); $('#getnote').textContent = no || live.fault ? '' : [a && t('get.note', { styles: a }), b && t('get.notebold', { styles: b })].filter(Boolean).join(' ');
   $('#keep').textContent = store ? t('keep.text') : t('keep.nostore'); $('#again').textContent = V.ownFile && !Object.keys(OWN).length ? t('keep.again', { file: V.ownFile }) : '';
 }
 function words() {
-  const l = lang(), h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = t('app.title');
+  const l = lang(), h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; delete h.dataset.hold; document.title = t('app.title');
   $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.tLabel))); $$('[data-t-place]').forEach(e => e.placeholder = t(e.dataset.tPlace)); $$('[data-dir]').forEach(e => e.dir = h.dir); $('#lang').lang = l === 'ar' ? 'en' : 'ar';
   h.dataset.look = V.look || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
 }
 // On a phone the choices come right after the terminal. The editor and the tools for looking stand below them.
 const small = matchMedia('(max-width:900px)');
 function place() { const s = small.matches; if (s) { $('#stage2').prepend($('#tools')); $('#panes2').append($('#edit'), $('#cut')) } else { $('#stage').insertBefore($('#tools'), $('#panes')); $('#panes').append($('#edit'), $('#cut')) } $('#stage2').hidden = !s }
-const change = () => { legal(); save(); parts(); mix() };
+const change = () => { for (const p of [...Object.values(LETTERS), ...Object.values(ARABIC), ...Object.values(ICONS)]) p.fail = null; live.lost = null; legal(); save(); parts(); mix() };
 let tt; const toast = s => { $('#toast').textContent = s; clearTimeout(tt); tt = setTimeout(() => $('#toast').textContent = '', 6000) };
 
 /* ---- own files ---- */
@@ -336,7 +382,7 @@ const msg = (role, text, buttons = [], soft) => { const e = $(`#p-${BOX[role]} .
 let ownN = 0;
 async function drop(files, role, want) {
   files = [...files]; if (!files.length) return; const first = files[0].name, at = role === 'auto' ? 'letters' : role; let d;
-  if (!engine) return; toast(t('get.wait'));
+  toast(t('get.wait')); try { await begin() } catch { return toast('') }
   try { d = await readDropped(files, want) } catch (e) { toast(''); if (role === 'before' && e === 'woff2') return before(files[0]); return msg(at, t(typeof e === 'string' ? 'err.' + e : 'err.damaged', { file: first })) }
   toast('');
   if (!d.fonts.length) { if (d.licence && live.last) { const l = live.last; await take(l.fonts, l.role, d.licence, l.file, l.more, l.files); const o = OWN[live.last.role]; return o?.slots.some(s => s?.licence.place === 'other_text') ? null : toast(t('lic.added', { font: o?.name || '' })) } return msg(at, t('err.notfont', { file: first })) }
@@ -365,13 +411,16 @@ async function take(fonts, role, licence, file, more = [], files = []) {
     if (role !== 'letters' && list.some(s => s.licence.answer === 'forbidden')) return refuse('err.forbidpart');
   }
   const raw = 'Own' + ++ownN; for (let i = 0; i < 4; i++) if (slots[i]?.bytes0) await face(raw, slots[i].bytes0, i & 1, i > 1, !!slots[i].variable).catch(() => 0); // only for the small samples: the browser may refuse a file that the engine can read
-  const o = OWN[role] = { own: true, name, raw, slots, file, private: main.private }; live.last = { fonts, role, file, more, files }; live.mine = false; if (role !== 'before') V.ownFile = file;
-  if (role === 'before') live.compare = true; else if (role === 'letters') { S.letters = 'own'; S.pick = ''; S.zero = 'font'; S.signs = main.joined.length ? 'letters' : 'drawn' } else if (role === 'icons') { S.iconset = 'own'; if (S.icons === 'none') S.icons = 'one' } else S[role] = 'own';
+  const o = OWN[role] = { own: true, full: true, name, raw, slots, file, private: main.private }; live.last = { fonts, role, file, more, files }; live.mine = false; if (role !== 'before') V.ownFile = file;
+  if (role === 'before') live.compare = true; else if (role === 'letters') { S.letters = 'own'; S.wght = 400; S.pick = ''; S.zero = 'font'; S.signs = main.joined.length ? 'letters' : 'drawn' } else if (role === 'icons') { S.iconset = 'own'; if (S.icons === 'none') S.icons = 'one' } else { S[role] = 'own'; if (role === 'arabic') S.awght = 400 }
   const others = more.slice(0, 5).map(n => [n, () => { msg(role, ''); drop(files, role, n) }]);
   msg(role, others.length ? t('pack.others', { font: name }) : role === 'letters' && main.variable ? t('pack.var', { font: name }) : '', others, true); change();
 }
 let role = 'letters'; $('#choices').addEventListener('click', e => { const o = e.target.closest('[data-own]')?.dataset.own; if (o) { role = o; $('#file').click() } if (e.target.id === 'allsigns') { const all = rows(), no = off(); S.off = all.some(k => no.has(k)) ? '' : all.join(' '); change() } if (e.target.id === 'other') {
   const bad = s => s?.licence.answer === 'forbidden'; if (live.rights?.clash || L().slots.some(bad)) S.letters = 'jb'; if (live.rights?.clash) { S.italic = 'same'; S.signs = 'letters'; S.arabic = DEF.arabic; S.iconset = 'nerd' } change(); $('#name').focus() } });
+$('#beforefile').onclick = () => { role = 'before'; $('#file').click() }; $('#retry').onclick = change; addEventListener('online', () => live.lost && change());
+// A font begins to load when the pointer comes near it, so the click finds it ready.
+$('#choices').addEventListener('pointerover', e => { const i = e.target.closest('label')?.querySelector('input[type=radio]'), p = i && ({ letters: LETTERS, italic: LETTERS, arabic: ARABIC }[i.name] || {})[i.value]; if (p && !p.fail && whole()) load(p) });
 $('#lic').addEventListener('change', e => { if (e.target.id === 'mine') { live.mine = e.target.checked; verdict() } });
 $('#file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; drop(fs, role) };
 const over = on => $('#drop').hidden = !on; addEventListener('dragover', e => { e.preventDefault(); if (![...e.dataTransfer.types].includes('Files')) return; over(true); $$('#drop b').forEach(b => b.classList.toggle('over', b === e.target)) }); addEventListener('dragleave', e => { if (!e.relatedTarget) over(false) });
@@ -379,9 +428,11 @@ addEventListener('drop', e => { e.preventDefault(); over(false); drop(e.dataTran
 
 /* ---- everything that a person can do ---- */
 $('#choices').addEventListener('submit', e => e.preventDefault());
-$('#choices').addEventListener('change', e => { const x = e.target; if (x.type === 'radio') { const old = S[x.name]; S[x.name] = x.value; msg({ iconset: 'icons', fit: 'arabic', zero: 'letters' }[x.name] || x.name, ''); if (x.name === 'letters' && old !== x.value) { S.pick = ''; const l = old === 'own' ? OWN.letters : LETTERS[old]; if (S.signs === 'drawn' && !l?.slots?.[0]?.joined.length) S.signs = 'letters' } change() } else if (x.dataset.sign) { const o = off(); x.checked ? o.delete(x.dataset.sign) : o.add(x.dataset.sign); S.off = [...o].join(' '); change() } else if (x.dataset.pick) { const p = new Set(picks()); x.checked ? p.add(x.dataset.pick) : p.delete(x.dataset.pick); S.pick = [...p].join(' '); change() } });
-$('#height').oninput = e => { S.lh = +e.target.value; change() }; $('#asize').oninput = e => { S.asize = +e.target.value; change() }; $('#name').oninput = e => { S.name = e.target.value; save(); verdict() };
-$('#sources').onchange = e => { live.sources = e.target.checked; draw() }; $('#compare').onchange = e => { live.compare = e.target.checked; draw() };
+$('#choices').addEventListener('change', e => { const x = e.target; if (x.type === 'radio') { const old = S[x.name]; S[x.name] = x.value; msg({ iconset: 'icons', fit: 'arabic', zero: 'letters' }[x.name] || x.name, ''); if (x.name === 'arabic') S.awght = 400; if (x.name === 'letters' && old !== x.value) { S.pick = ''; S.wght = 400; const l = old === 'own' ? OWN.letters : LETTERS[old]; if (S.signs === 'drawn' && !l?.slots?.[0]?.joined.length) S.signs = 'letters' } change() } else if (x.dataset.sign) { const o = off(); x.checked ? o.delete(x.dataset.sign) : o.add(x.dataset.sign); S.off = [...o].join(' '); change() } else if (x.dataset.pick) { const p = new Set(picks()); x.checked ? p.add(x.dataset.pick) : p.delete(x.dataset.pick); S.pick = [...p].join(' '); change() } });
+$('#height').oninput = e => { S.lh = +e.target.value; change() }; $('#wght').oninput = e => { S.wght = +e.target.value; change() }; $('#awght').oninput = e => { S.awght = +e.target.value; change() }; $('#asize').oninput = e => { S.asize = +e.target.value; change() }; $('#name').oninput = e => { S.name = e.target.value; save(); verdict() };
+$('#sources').onchange = e => { live.sources = e.target.checked; draw() }; $('#compare').onchange = e => { live.compare = e.target.checked; $('#beforefile').hidden = !live.compare; draw() };
+// A click on a piece of the big line, or on its name, goes to the place where it is chosen.
+$('.line').addEventListener('click', e => { const k = e.target.closest('[class^=g-]')?.className[2], p = { l: 'letters', i: 'icons', s: 'signs', a: 'arabic' }[k]; if (!p) return; const x = $(`#p-${p}`); x.scrollIntoView({ block: small.matches ? 'center' : 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); x.querySelector('input:checked')?.focus({ preventScroll: true }) });
 $('#smaller').onclick = () => { V.size = Math.max(11, V.size - 1); draw(); save() }; $('#larger').onclick = () => { V.size = Math.min(34, V.size + 1); draw(); save() };
 const see = () => { legal(); save(); draw(); parts() };
 $('#theme').onchange = e => { V.theme = e.target.value; see() }; $('#program').onchange = e => { V.program = e.target.value; if (!has(PROGRAM, V.program)) V.program = 'every'; if (!PROGRAM[V.program].order && !session.some(([c]) => c === 'git log')) command('git log'); see(); $('#termscroll').scrollTop = 1e6 }; $('#prompt').onchange = e => { V.prompt = e.target.value; see(); if (V.prompt === 'own') $('#promptown').focus() }; $('#promptown').oninput = e => { V.promptText = e.target.value; draw(); save() };
@@ -413,7 +464,7 @@ $('#get').onclick = async () => {
   live.making = true; verdict(); const r = recipe(), a = await engine.make(r, live.mine); live.making = false;
   if (a.answer.error || a.answer.stopped) { live.fault = faultText(a.answer.error || { code: a.answer.stopped }); return verdict() } // the same check again, inside the engine: a pressed button alone is not enough
   try { for (let i = 1; i <= a.answer.made.length; i++) await new FontFace('Check', a.files[i]).load() } catch { live.fault = t('err.refused'); return verdict() } // the finished files, read by this browser before they are given away
-  give(a.files[0], a.answer.zip, 'application/zip'); done = { name: r.name, made: a.answer.made, zip: a.answer.zip, own: a.answer.rights.answer === 'not_clear' ? own([...new Set(a.answer.rights.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))]) : '' }; verdict(); box(); $('#dlg').showModal();
+  give(a.files[0], a.answer.zip, 'application/zip'); done = { name: r.name, made: a.answer.made, zip: a.answer.zip, own: a.answer.rights.answer === 'not_clear' ? own([...new Set(a.answer.rights.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))]) : '' }; await verdict(); box(); $('#get').focus({ preventScroll: true }); $('#dlg').showModal(); // the button was closed while the font was built: it gets the focus back, so the window can return it
 };
 $('#shut').onclick = () => $('#dlg').close(); $('#dlg').onclick = e => { if (e.target.id === 'dlg') e.target.close() };
 $('#dlg').addEventListener('change', e => { const g = e.target.name; if (g === 'os') os = e.target.value; if (g === 'ed') ed = e.target.value; box(); $(`#dlg [name=${g}]:checked`).focus() });
@@ -435,13 +486,9 @@ $('#save2').onclick = $('#save').onclick = () => { const file = (S.name.trim().t
 
 /* ---- start ---- */
 addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)); change() } }); // a link pasted into a page that is open already
-(async () => {
-  place(); small.addEventListener('change', () => { place(); draw() }); legal(); words(); start(); const tooOld = () => { live.old = true; $('#old').hidden = false };
-  await Promise.all([...document.fonts].map(f => f.load().catch(() => 0)));
-  for (const [f, bold, italic] of [...Object.values(LETTERS), ...Object.values(ARABIC)].flatMap(p => p.files.map((f, i) => [[p.raw, f], i & 1, i > 1]))) await face(f[0], raw('f-' + f[1]), bold, italic, /^(readex|alyamama|reem)/.test(f[1])).catch(() => 0);
-  draw(); parts();
-  try { engine = startEngine(FONTGRAFT_MODULE, FONTGRAFT_WORKER); await engine.ask({ do: 'close', font: 0 }) } catch (e) { engine = null; tooOld(); return verdict() }
-  await mix(); document.documentElement.dataset.ready = 1;
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { const P = $$('.panes'); P.forEach(e => e.classList.add('src', 'settle')); setTimeout(() => P.forEach(e => e.classList.toggle('src', live.sources)), 1500); setTimeout(() => P.forEach(e => e.classList.remove('settle')), 2600) } // the one movement: the colours of the sources turn into the colours of the code
-  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw() } }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', words);
-})();
+function arrive() { // the one movement: the colours of the sources turn into the colours of the code
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const P = $$('.panes'); P.forEach(e => e.classList.add('src', 'settle')); setTimeout(() => P.forEach(e => e.classList.toggle('src', live.sources)), 1500); setTimeout(() => P.forEach(e => e.classList.remove('settle')), 2600);
+}
+place(); small.addEventListener('change', () => { place(); draw() }); legal(); words(); start(); if (PARTS) $('#offlinesize').textContent = t('part.size', { n: Math.round(PARTS.fontgraft[1] / 1e6) });
+draw(); parts(); document.fonts.ready.then(() => MIX.wait && draw()); mix();
+{ let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw() } }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', words) }

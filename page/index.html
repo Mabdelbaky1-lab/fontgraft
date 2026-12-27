@@ -8,7 +8,13 @@
 <meta name="referrer" content="no-referrer">
 <script>@FIRST@</script>
 <title>Fontgraft: build your own coding font</title>
-<link rel="icon" href="@SIGN@" type="image/svg+xml">
+<meta name="description" content="Mix your own coding font in the browser: letters, italic, icons, joined signs and Arabic from different free fonts. See it live in a terminal and an editor, then download four styles. Nothing is uploaded.">
+<meta name="theme-color" content="#E3EBF0">
+<!--web--><link rel="canonical" href="@ADDRESS@">
+<meta property="og:type" content="website"><meta property="og:url" content="@ADDRESS@"><meta property="og:site_name" content="Fontgraft">
+<meta property="og:title" content="Fontgraft · غرسة: build your own coding font"><meta property="og:description" content="Letters from one font, italic from another, icons, joined signs, Arabic. Live in a terminal and an editor. Nothing is uploaded.">
+<meta property="og:image" content="@ADDRESS@share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="One line of code in a mixed font. Every sign has the colour of the font that it comes from."><meta name="twitter:card" content="summary_large_image">
+<!--/web--><link rel="icon" href="@SIGN@" type="image/svg+xml">
 <style>@CSS@</style>
 </head>
 <body>
@@ -32,6 +38,7 @@
     <div class="tools" id="tools" data-dir>
       <label class="sw"><input type="checkbox" id="sources"><span data-t="view.sources"></span></label>
       <label class="sw"><input type="checkbox" id="compare"><span data-t="view.compare"></span></label>
+      <button type="button" id="beforefile" class="small" hidden data-t="view.beforefile"></button>
       <span class="gap"></span>
       <button type="button" id="save" data-t="line.save"></button>
       <button type="button" id="smaller" class="sq" data-t-label="view.smaller"><span aria-hidden="true">A</span></button><button type="button" id="larger" class="sq big" data-t-label="view.larger"><span aria-hidden="true">A</span></button>
@@ -45,7 +52,7 @@
           <input id="promptown" class="mix" dir="ltr" type="text" autocomplete="off" spellcheck="false" hidden data-t-label="view.paste" data-t-place="view.paste"></div>
         <p class="hint" id="promptmiss" data-dir hidden></p>
         <div class="scroll" id="termscroll"><div class="stack"><div class="now"><pre id="termout" class="mix" aria-hidden="true"></pre><div class="typed"><pre id="termline" class="mix" aria-hidden="true"></pre><input id="termin" class="mix" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-label="view.command"></div></div><pre class="was" aria-hidden="true"></pre></div></div>
-        <p class="vh" role="log" id="termlog"></p>
+        <p class="vh" role="log" id="termlog" data-t-label="view.terminal"></p>
       </section>
       <section class="pane edit" id="edit">
         <div class="head" data-dir><h2 data-t="view.editor"></h2>
@@ -58,19 +65,23 @@
 
   <form class="rail" id="choices" tabindex="-1">
     <div class="parts">
-      <section class="part" id="p-letters"><div class="cell c-l" aria-hidden="true"></div><div><h2 id="h-letters" data-t="part.letters"></h2><div class="case" role="radiogroup" aria-labelledby="h-letters" id="letters"></div><div class="case it" role="radiogroup" data-t-label="letters.italic" id="italic"></div><p class="hint"><span data-t="part.ownhint"></span> <span data-t="letters.missing"></span></p><div class="msg" role="status"></div></div></section>
+      <section class="part" id="p-letters"><div class="cell c-l" aria-hidden="true"></div><div><h2 id="h-letters" data-t="part.letters"></h2><div class="case" role="radiogroup" aria-labelledby="h-letters" id="letters"></div><div class="case it" role="radiogroup" data-t-label="letters.italic" id="italic"></div>
+        <label class="range" id="wghtbox" hidden><span data-t="weight.label"></span><input type="range" id="wght" step="10"><output id="wghtout" for="wght" dir="ltr"></output></label><p class="hint"><span data-t="part.ownhint"></span> <span data-t="letters.missing"></span></p><div class="msg" role="status"></div></div></section>
       <section class="part" id="p-icons"><div class="cell c-i" aria-hidden="true"></div><div><h2 id="h-icons" data-t="part.icons"></h2><div class="case" role="radiogroup" aria-labelledby="h-icons" id="icons"></div><div class="case" role="radiogroup" aria-labelledby="h-icons" id="iconset" hidden></div><p class="hint" id="iconhint"></p><div class="msg" role="status"></div></div></section>
-      <section class="part" id="p-signs"><div class="cell wide c-s" aria-hidden="true"></div><div><h2 id="h-signs" data-t="part.signs"></h2><div class="case" role="radiogroup" data-t-label="signs.from" id="signfrom"></div><div class="case" role="group" aria-labelledby="h-signs" id="signs"></div><p class="hint" id="signhint"></p><div class="msg" role="status"></div></div></section>
+      <section class="part" id="p-signs"><div class="cell wide c-s" aria-hidden="true"></div><div><h2 id="h-signs" data-t="part.signs"></h2><div class="case" role="radiogroup" data-t-label="signs.from" id="signfrom"></div><div class="case" role="toolbar" aria-labelledby="h-signs" aria-describedby="signhint" id="signs"></div><p class="hint" id="signhint"></p><div class="msg" role="status"></div></div></section>
       <section class="part" id="p-arabic"><div class="cell c-a" aria-hidden="true"></div><div><h2 id="h-arabic" data-t="part.arabic"></h2><div class="case" role="radiogroup" aria-labelledby="h-arabic" id="arabic"></div>
         <div class="case two" role="radiogroup" data-t-label="arabic.cells" id="fit"></div>
-        <label class="range" id="asizebox"><span data-t="arabic.size"></span><input type="range" id="asize" min="0.8" max="1.25" step="0.05"><output id="asizeout" for="asize"></output></label><p class="hint strong" id="arline" role="status"></p><p class="hint" id="fithint"></p><div class="msg" role="status"></div></div></section>
+        <label class="range" id="asizebox"><span data-t="arabic.size"></span><input type="range" id="asize" min="0.8" max="1.25" step="0.05"><output id="asizeout" for="asize"></output></label>
+        <label class="range" id="awghtbox" hidden><span data-t="weight.label"></span><input type="range" id="awght" step="10"><output id="awghtout" for="awght" dir="ltr"></output></label><p class="hint strong" id="arline" role="status"></p><p class="hint" id="fithint"></p><div class="msg" role="status"></div></div></section>
       <section class="part" id="p-details"><div class="cell c-d" aria-hidden="true"></div><div><h2 data-t="part.details"></h2><p class="alike mix" id="alike" aria-hidden="true"></p>
-        <div class="case it" role="radiogroup" data-t-label="detail.zero" id="zero"></div><p class="hint strong" id="zerohint" role="status"></p><div id="variants" hidden><h3 data-t="detail.variants"></h3><div class="case" role="group" data-t-label="detail.variants" id="picks"></div></div>
+        <div class="case it" role="radiogroup" data-t-label="detail.zero" id="zero"></div><p class="hint strong" id="zerohint" role="status"></p><div id="variants" hidden><h3 data-t="detail.variants"></h3><div class="case" role="toolbar" data-t-label="detail.variants" id="picks"></div></div>
         <label class="range"><span data-t="detail.height"></span><input type="range" id="height" min="1" max="1.9" step="0.05"><output id="heightout" for="height"></output></label></div></section>
       <div class="end"><p class="hint" id="again"></p>
       <button type="button" id="reset" class="link" data-t="keep.reset"></button>
       <span id="sure" hidden><span data-t="keep.sure"></span> <button type="button" id="yes" class="link" data-t="keep.yes"></button> <button type="button" id="no" class="link" data-t="keep.no"></button></span>
-      <p class="hint proto" data-t="trial.note"></p></div>
+      <p class="hint proto" data-t="trial.note"></p>
+      <!--web--><p class="hint"><a href="fontgraft.html" download="fontgraft.html"><span data-t="keep.offline"></span></a> (<span id="offlinesize"></span>)</p>
+      <!--/web--><p class="hint"><span data-t="keep.source"></span> <bdi dir="ltr">github.com/Mabdelbaky1-lab/fontgraft</bdi></p></div>
     </div>
     <div class="finish">
       <div class="nm"><label for="name" data-t="name.label"></label>
@@ -79,7 +90,7 @@
       <div class="lic" id="lic" role="status"></div>
       <details id="licall"><summary data-t="lic.show"></summary><div id="licparts"></div></details>
       <details id="known" hidden><summary></summary><ul id="knownlist"></ul></details>
-      <p class="fault" id="fault" role="status"></p>
+      <p class="fault" id="fault" role="status"></p><button type="button" id="retry" class="small" hidden data-t="err.again"></button>
       <p class="hint phone" data-t="get.phone"></p>
       <button type="button" id="share2" class="main phone" data-t="top.share"></button>
       <button type="button" id="get" class="main"></button>

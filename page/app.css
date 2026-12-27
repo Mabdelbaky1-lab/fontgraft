@@ -9,7 +9,7 @@
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--ground);color:var(--ink);font:440 16px/1.45 Aly,serif;display:flex;flex-direction:column}
 :lang(ar) body,html[lang=ar] body{line-height:1.6}
-[hidden]{display:none!important}
+[hidden]{display:none!important}[data-hold] [data-t]{visibility:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,p,pre,ul{margin:0;padding:0}
 :focus-visible{outline:3px solid var(--focus,#1565D8);outline-offset:2px}
@@ -41,7 +41,7 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
  background:linear-gradient(90deg,var(--rule) 1px,transparent 1px) 0 0/var(--cwbig) 100% repeat-x;border-inline-end:1px solid var(--rule);width:max-content}
 #legend{position:relative;height:30px;font-size:15px;line-height:20px}
 #legend span{position:absolute;top:5px;white-space:nowrap;padding-top:5px;border-top:3px solid currentColor}
-#save{background:none;border:1px solid var(--rule);border-radius:var(--r);height:30px;padding:0 12px;cursor:pointer}#save:hover{background:var(--bg)}
+#save{background:none;border:1px solid var(--rule);border-radius:var(--r);height:30px;padding:0 12px;cursor:pointer}#save:hover{background:var(--bg)}:is(#save,#save2):disabled{opacity:.5;cursor:default}
 #legend .low{top:31px;padding:0;border:0}#legend .low::before{content:"";position:absolute;top:-26px;left:0;right:0;border-top:3px solid;max-width:var(--cwbig)}#legend.deep{height:58px}
 .g-l{color:var(--tx)}.g-i{color:var(--gi)}.g-s{color:var(--gs)}.g-a{color:var(--ga)}
 .tools{display:flex;align-items:center;gap:6px 18px;padding:7px 24px;background:var(--bar);border-bottom:1px solid var(--rule);font-size:15px;flex-wrap:wrap}
@@ -89,6 +89,12 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .panes:not(.src) :is(.g-l,.g-i,.g-s,.g-a){color:inherit}
 .src .e1 .g-i{color:var(--blk)!important}.src .e2 .g-i{color:var(--blk2)!important}
 .settle :is(span,svg){transition:color .9s ease}
+/* While the parts are on their way, the cells that they will fill stand in the colour of their source. all: nothing is there yet. parts: the letters are. */
+[data-wait] .stage .mix :is(.g-a,.g-i),[data-wait=all] .stage .mix .g-s{display:inline-block;width:calc(var(--n)*1ch);height:.95em;line-height:1;vertical-align:-.12em;overflow:hidden;color:transparent!important;white-space:pre;border-radius:2px;opacity:.32}
+[data-wait] .stage .mix .g-i{background:var(--gi)}[data-wait] .stage .mix .g-a{background:var(--ga)}[data-wait=all] .stage .mix .g-s{background:var(--gs)}
+[data-wait=all] .stage .mix .g-l{color:transparent!important;background:var(--tx);opacity:.14;border-radius:2px}
+[data-wait] :is(.c-i,.c-a) span,[data-wait=all] :is(.cell,#signs,.alike,.nums) .mix,[data-wait=all] :is(.alike,#nums,#signs){visibility:hidden}
+.line [class^=g-]{cursor:pointer}
 
 /* the choices: a type case, each part with the cell that it fills */
 .rail{display:flex;flex-direction:column;min-height:0;outline:0}
@@ -111,7 +117,9 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .it{align-items:center}.it b{flex:none;font-weight:600;font-size:15px;margin-inline-end:10px}
 #signs{max-height:180px;overflow:auto;padding-bottom:3px;scrollbar-width:thin}#signs label{flex:0 1 auto;min-width:44px}#signs span{padding:0 7px;font-size:18px;color:var(--soft);border-color:var(--edge)}#signs input:not(:checked)+span{opacity:.55}#signs input:checked+span{background:var(--sheet);color:var(--s);box-shadow:inset 0 -3px var(--s)}
 .case+.case{margin-top:7px}
-.case bdi{font-size:14px}
+.case bdi{font-size:14px}.case small{font-size:13px;opacity:.8}
+/* names in their own letters, drawn once while the page is built */
+.name{height:1.04em;font-size:14.5px;fill:currentColor;overflow:visible;flex:none}.name.word{height:1.2em;font-size:17px}
 .hint{color:var(--soft);font-size:14.5px;line-height:1.38;margin-top:6px}html[lang=ar] .hint{line-height:1.55}
 .msg:not(:empty){margin-top:9px;background:var(--badbg);color:var(--ink);padding:9px 11px;font-size:15px;line-height:1.38;border-radius:var(--r)}.msg.soft:not(:empty){background:var(--warnbg)}
 .msg button{display:inline-block;margin:7px 0 0;margin-inline-end:8px;background:var(--sheet);border:1px solid var(--ink);border-radius:var(--r);padding:3px 11px;cursor:pointer;min-height:32px}
@@ -125,8 +133,11 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .lic::after{content:"";position:absolute;inset-inline-start:6px;top:4.5px;width:5px;height:9px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:rotate(42deg)}
 .lic.ask::before{background:var(--i);border-radius:2px}.lic.no::before{background:var(--bad);border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 .lic.ask::after,.lic.no::after{border-width:0 0 0 2.5px;transform:none;inset-inline-start:7.5px;height:7px}
+.small{background:none;border:1px solid currentColor;border-radius:var(--r);padding:3px 11px;cursor:pointer;min-height:32px;font-size:15px}.fault+.small{margin-top:7px}
+.lic.wait::before{background:none;border:2px solid var(--edge)}.lic.wait::after{display:none}
 .lic button{display:block;margin-top:6px;background:none;border:1px solid var(--ink);border-radius:var(--r);padding:3px 11px;cursor:pointer}
 .lic label{display:flex;gap:8px;margin-top:6px;align-items:start}.lic input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--ink)}
+.hint a{color:inherit;text-underline-offset:3px}
 details{margin-top:3px;font-size:15px}summary{cursor:pointer;color:var(--soft);padding:3px 0}
 #licparts p{margin:3px 0;font-size:14.5px;line-height:1.38}
 .main{display:block;width:100%;min-height:48px;margin-top:7px;background:var(--go);color:var(--goink);border:0;border-radius:var(--r);font-size:19px;font-weight:700;cursor:pointer}
