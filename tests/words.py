@@ -23,7 +23,7 @@ def parts(t):
     return {'headings': len(re.findall(r'^#+ ', t, re.M)), 'points': len(re.findall(r'^- ', t, re.M)), 'pictures': len(re.findall(r'<img|!\[', t)),
             'commands': [re.sub(r'\s*#.*', '', l) for c in code for l in c.splitlines() if l.strip()],
             'programs': sorted({w for w in ('Windows Terminal', 'Ghostty', 'Zed', 'Alacritty', 'GNOME Terminal', 'VS Code', 'iTerm2', 'Rust', 'Node', 'Python 3', 'Chrome', 'Edge', 'Firefox', 'Safari', 'MIT', 'RECIPE.json', 'JetBrains Mono', 'Fira Code', 'Kawkab Mono', 'Nerd Fonts') if w in t}),
-            'links': sorted(set(x for x in links(t) if x not in ('README.md', 'README.ar.md') and not x.startswith('docs/pictures/'))), 'numbers': sorted(set(re.findall(r'\d[\d,.]*\d', re.sub(r'<[^>]*>|```.*?```', '', t, flags=re.S))))}
+            'links': sorted(set(x for x in links(t) if x not in ('README.md', 'README.ar.md') and not x.startswith('docs/'))), 'numbers': sorted(set(re.findall(r'\d[\d,.]*\d', re.sub(r'<[^>]*>|```.*?```', '', t, flags=re.S))))}
 def links(t): return re.findall(r'\]\(([^)\s]+)\)', t) + re.findall(r'(?:href|src|srcset)="([^"]+)"', t)
 A, B = parts(read('README.md')), parts(read('README.ar.md'))
 for k in A:

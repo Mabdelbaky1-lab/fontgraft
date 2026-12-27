@@ -17,7 +17,7 @@ async function film(l) {
     await say(3); await press('input[name=letters][value=fira]'); await take(1000);
     await say(4); await press('input[data-sign="!="]'); await take(700); await press('input[data-sign="!="]'); await take(500);
     await hand([860, 420]); await p.js('$("#sample").value="ar";$("#sample").dispatchEvent(new Event("change",{bubbles:true}))'); await say(5); await take(2000);
-    await say(6); await hand('#name'); await p.js('$("#name").focus();$("#name").select()'); for (const c of 'Palm Harbour') { await p.insert(c); await sleep(60); await take(70) } await take(400); await hand('#get'); await p.click('#get'); await p.until('$("#dlg").open'); await p.js(`$('#dlg').append($('#film'))`); await take(1700);
+    await say(6); await hand('#name'); await p.js('$("#name").focus();$("#name").select()'); for (const c of 'Palm Harbour') { await p.insert(c); await sleep(60); await take(70) } await take(400); await hand('#get'); await p.click('#get'); await p.until('$("#dlg").open'); await p.js(`$('#dlg').append($('#film'));$('#film p').style.cssText='top:auto;bottom:14px;left:0;right:0;margin:0 auto'`); await take(1700);
     await p.js(`{const s=$('#film section');s.style.display='grid';s.innerHTML='<svg class="sign" viewBox="0 0 16 16"><use href="#sg"/></svg><span></span><b></b><i dir="ltr">mabdelbaky1-lab.github.io/fontgraft</i>';s.querySelector('span').textContent=t('app.name');s.querySelector('b').textContent=${JSON.stringify(SAY[l][7])};$('#film p').textContent='';$('#film>svg').style.display='none'}`); await take(2200);
     if (p.log.length) throw new Error(p.log.join(' | '));
   }, { w: W, h: H, scale: 1.5 });
