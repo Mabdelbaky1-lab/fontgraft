@@ -1,8 +1,9 @@
-"""Makes the files that the page test drops: fonts with invented names and licences, damaged ones, .zip and .woff. Letters: free fonts (OFL)."""
+"""Makes the files that the page test drops: fonts with invented names and licences, damaged ones, .zip and .woff.
+The letters come from fonts of the project that reserve no name (JetBrains Mono without its joined signs, Reem Kufi). Everything lies in .tmp/files and is never part of the project."""
 import os, sys, struct, zlib, zipfile
-here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here+'/../engine/tools'); places = [here+'/../'+d+'/' for d in ('engine/families/fonts', 'page/fonts/ibm-plex-sans-arabic', 'page/fonts/source-code-pro', 'stand-in')]
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here+'/../engine/tools'); places = [here+'/../'+d+'/' for d in ('engine/families/fonts', 'page/fonts/jetbrains-mono', 'page/fonts/reem-kufi')]
 from sfnt import tables, R
-out = here+'/../.tmp/files/'; os.makedirs(out, exist_ok=True); rd = lambda n: open(next((d+n for d in places if os.path.exists(d+n)), n), 'rb').read(); OFL = rd('OFL-Fira.txt').decode()
+out = here+'/../.tmp/files/'; os.makedirs(out, exist_ok=True); rd = lambda n: open(next((d+n for d in places if os.path.exists(d+n)), n), 'rb').read(); OFL = rd('OFL.txt').decode()
 def write(T):
     n = len(T); k = 0
     while 2 << k <= n: k += 1
@@ -21,10 +22,10 @@ def woff(data):
     for t in sorted(T): d = T[t]; z = zlib.compress(d); z = z if len(z) < len(d) else d; h += t.encode()+struct.pack('>IIII', at+len(body), len(z), len(d), 0); body += z+b'\0'*(-len(z) % 4)
     return struct.pack('>4sIIHHIHHIIIII', b'wOFF', 0x10000, at+len(body), n, 0, 12+16*n+sum(len(d)+3 & ~3 for d in T.values()), 1, 0, 0, 0, 0, 0, 0)+h+body
 def put(n, d): open(out+n, 'wb').write(d)
-ofl = 'This Font Software is licensed under the SIL Open Font License, Version 1.1.'; reg, bold, it = rd('FiraMono-Regular.ttf'), rd('FiraMono-Medium.ttf'), rd('SourceCodePro-It.ttf')
+ofl = 'This Font Software is licensed under the SIL Open Font License, Version 1.1.'; plain = lambda n: write({t: d for t, d in tables(rd(n)).items() if t != 'GSUB'}); reg, bold, it, arabic = [plain('JetBrainsMono-%s.ttf' % s) for s in ('Regular', 'Bold', 'Italic')]+[rd('reem-kufi-arabic.ttf')]
 put('HalberdMono-Regular.ttf', named(reg, 'Halberd Mono', licence=ofl, copyright='Copyright 2026 The Halberd people, with Reserved Font Name "Halberd".')); put('HalberdMono-Bold.ttf', named(bold, 'Halberd Mono', 'Bold', ofl, weight=700))
-put('ShopMono.ttf', named(reg, 'Shop Mono', licence='You may not modify, adapt or translate this font.')); put('QuietMono.ttf', named(reg, 'Quiet Mono')); put('UbuntuKind.ttf', named(rd('IBMPlexSansArabic-Regular.ttf'), 'Lantern Kufi', licence='Licensed under the Ubuntu Font Licence, Version 1.0'))
-put('ShopArabic.ttf', named(rd('IBMPlexSansArabic-Regular.ttf'), 'Shop Arabic', licence='You may not modify this font.')); put('LanternSans.ttf', named(rd('IBMPlexSansArabic-Regular.ttf'), 'Lantern Sans', licence=ofl))
+put('ShopMono.ttf', named(reg, 'Shop Mono', licence='You may not modify, adapt or translate this font.')); put('QuietMono.ttf', named(reg, 'Quiet Mono')); put('UbuntuKind.ttf', named(arabic, 'Lantern Kufi', licence='Licensed under the Ubuntu Font Licence, Version 1.0'))
+put('ShopArabic.ttf', named(arabic, 'Shop Arabic', licence='You may not modify this font.')); put('LanternSans.ttf', named(arabic, 'Lantern Sans', licence=ofl))
 put('Halberd.woff', woff(open(out+'HalberdMono-Regular.ttf', 'rb').read())); put('short.ttf', reg[:60000]); put('holiday.jpg', b'\xff\xd8\xff\xe0'+os.urandom(5000)); put('web.woff2', open(here+'/../page/fonts/alyamama/alyamama-latin.woff2', 'rb').read()); put('OFL.txt', OFL.encode())
 for n in ['test-letters-regular.ttf', 'test-letters-bold.ttf', 'test-letters.otf', 'test-letters-variable.ttf', 'test-icons.ttf', 'test-joins.ttf', 'aref-ruqaa-arabic.ttf']: put(n, rd(n))
 with zipfile.ZipFile(out+'Halberd-1.0.zip', 'w', zipfile.ZIP_DEFLATED) as z:
