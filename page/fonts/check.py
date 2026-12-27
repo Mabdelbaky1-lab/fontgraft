@@ -65,6 +65,7 @@ def files():
         if have - listed: bad.append('icons that belong to no set: ' + ' '.join('%X' % c for c in sorted(have - listed)[:20]))
     for s in SETS:
         if not s['home'].startswith('https://') or not s['licence']: bad.append(f"icon set {s['name']}: no licence or address")
+        if os.path.exists(here + s['text']) and (blob(data(here + s['text'])) != s['git_blob_sha1'] or len(data(here + s['text'])) != s['bytes']): bad.append(f"icon set {s['name']}: its text has another checksum or size than in the list")
         if not os.path.exists(here + s['text']) and s['text'] not in [m['file'] for m in MISS]: bad.append(f"icon set {s['name']}: its text is neither here nor in the list of what is missing")
     if data(here + LIC['Nerd']['file']) != sets.make(L, sets.get).encode(): bad.append('icon-sets.txt is old: python3 -I page/fonts/nerd-fonts/icon-sets.py')
     # Nothing lies here that the list does not know.
