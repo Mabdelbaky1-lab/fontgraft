@@ -148,13 +148,13 @@ Apple M5, with other programs running at the same time.
 - `only` leaves out icons and other signs that the text does not need. Use it above 10,000 signs, else it changes little.
 - Four styles and the .zip: 43 ms, with 27,000 signs 361 ms. Opening a font: 1 to 7 ms.
 - Memory of the module: 11 to 14 MB; with 27,000 signs 163 MB (simple allocator of the proof).
-- Module: 1.14 MB, 360 KB packed. As one script file: 1.52 MB.
+- Module (28 December, trial): 1.34 MB, 426 KB packed. As one script file: 1.80 MB. Start mix in Node: checking the rights 1 ms, then nothing; one style with 12,000 icons 28 ms, only the signs of a text 4 ms; four styles and the .zip 157 ms, 130 MB.
 
 ## 6. The web module
 
 `web/build.sh` holds the one switch, `MODULE`:
 - **`trial`** (today): 64-bit memory, made by a detour (`web/build-trial.sh`, only on a Mac). Works in Chrome 159 and in the script engine of Safari (M). **Not for the public:** older browsers cannot run it.
-- **`real`**: 32-bit memory, for every browser of today. Not run yet: the Rust part is missing. With it go `web/build-trial.sh`, `web/src/bare.rs`, `tools/retarget.c` and `tools/base.c`.
+- **`real`**: 32-bit memory, for every browser of today. Not run yet: the Rust part is missing. After the switch: `web/try.mjs 20000` (size, times, memory, damaged fonts, and what happens when memory is full), then `../check.sh`. With it go `web/build-trial.sh`, `web/src/bare.rs`, `tools/retarget.c` and `tools/base.c`.
 
 | Needed | Version | Address | Size | Licence |
 |---|---|---|---|---|
@@ -176,7 +176,9 @@ No crate, no npm package. The table in `icons.rs` follows the public description
 | Web module against command line, in Node and in the script engine of Safari | 38 files each | byte for byte the same |
 | Random mixes | 8,000 | 6,225 fonts, the rest refused with a reason, 0 stops |
 | Damaged fonts, with a stop at every overflow of a number | 60,000 | 40,597 fonts, 0 stops, slowest 30 ms |
-| Tests in Rust | 22: 6 for licences, 16 for mixes | good |
+| Tests in Rust | 40: 10 for licences (60 texts that must never be allowed), 13 for fonts as people drop them, 17 for mixes | good |
+| The licence reader against all fonts of one Mac | 773 fonts, only their words | 162 allowed, all of them really OFL; no other one |
+| The module itself (`web/try.mjs`) | 1,000 damaged fonts at every check | 0 stops |
 | "Nothing is sent" | the module imports no function; no request in Chrome, `connect-src 'none'` | good |
 
 **Faults that the proofs found, all repaired:** a stop with a font whose cell is nearly 0; three kinds of single wrong bytes for which Chrome refuses a whole font; a wrong box around a glyph; Arabic letters with other widths in bold than in regular; a font wrongly called free because it is "based upon" a free one; the web module asked for a function from outside.
