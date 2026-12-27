@@ -238,3 +238,17 @@ fn the_fonts_of_the_page() {
     }
     assert!(seen > 10);
 }
+/// Texts that somebody cut, mixed and filled with signs of all lengths: any answer is good, but never a stop.
+#[test]
+fn torn_texts_never_stop_the_reader() {
+    let words = ["Copyright ", "copyright ©", "©", "(c)", "with Reserved Font Name ", "RFN", "\"", "\u{201C}", "\u{201D}", "'", "<", ">", "not containing either the words \"", "is a", ". ", "\n", "\n\n", "# ", "==== A ==== E000-F8FF ====\n", "==== ", " ====", "Licence: MIT", "licensed under the ", "MIT", "OFL", "SIL Open Font License", "GPL", "public domain", "خط", "é", "ﬁ", "\u{1F600}", "İ", "ß", "n't change", "no part ", "St. ", "2.0", ";", ",", " and ", " or ", " ", "Halberd", "all rights reserved", "https://", "you may not", "You may not use this file except in compliance with the License", "n\u{2019}t", "modify"];
+    let mut x = 7u32;
+    let mut next = |n: usize| { x ^= x << 13; x ^= x >> 17; x ^= x << 5; x as usize % n };
+    for _ in 0..20000 {
+        let mut text = |n: usize| (0..n).map(|_| words[next(words.len())]).collect::<String>();
+        let t = vec![("licence", text(9)), ("copyright", text(9)), ("text", text(25)), ("name", text(3))];
+        read(&t, 0, &t[3].1);
+        let (head, all) = fontgraft_core::licence::sets(&t[2].1);
+        assert_eq!(head.to_string() + &all.iter().map(|s| s.text).collect::<String>(), t[2].1, "cutting a text into its parts loses nothing");
+    }
+}

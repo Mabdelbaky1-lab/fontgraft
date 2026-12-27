@@ -54,7 +54,7 @@ target/release/fontgraft make families/full.json OUT
 |---|---|
 | `allowed` | OFL without reserved name, Apache, MIT, BSD, CC0, CC BY, M+, WTFPL. Only when the licence is really **given**: its whole text, or a sentence such as "licensed under the ...", or its name alone, or exactly its own address. A name somewhere in the text is not enough. Whole words only |
 | `allowed_with_new_name` | OFL with reserved name, Bitstream Vera, Ubuntu, GUST |
-| `not_clear` | nothing found; "based on" a free licence; GPL, IPA, NC, SA; a free licence and a "no" in the same font; a word of a sold font (EULA, trial, personal use ...); a licence text beside the font that names neither its owner nor the font (`place` is `other_text`); a line about a reserved name that cannot be read; two licences that exclude each other |
+| `not_clear` | nothing found; "based on" a free licence; GPL, IPA, NC, SA, also for a part of the font; a free licence and a "no" in any record of the names or in the notice of an OTF; the free licence of a tool, a script, the source or another font; a word of a sold font (EULA, trial, personal use, purchase ...), also in the name of the font (`place` is `name`); a licence text beside the font that does not belong to it (`other_text`); a line about a reserved name that cannot be read; two licences that exclude each other; Bitstream Vera together with a licence that wants the whole |
 | `forbidden` | "may not modify" and 20 similar phrases, CC ND; or the embedding field says "restricted" and no free licence is there |
 
 - `forbidden`: no view, no download. `not_clear`: view yes, download only with `checked: true`.
@@ -62,14 +62,18 @@ target/release/fontgraft make families/full.json OUT
 - Copyright, trademark, licence lines of all parts are kept. The result carries the strictest embedding right.
 - `not_clear` and made with `checked`: the result gets **no** free licence. Name 13, WHAT-IS-INSIDE.txt and `rights.licence` (empty) say the same, name 14 is empty, there is no OFL.txt for the whole. The lines of the free parts stay in `licences/` and in the list.
 - Accents (U+0300 to U+036F and the like) take no cell in every style; their points in GPOS move along. Every other sign takes its number of cells from the first style.
-- Limits: reserved names that stand only in a licence file are known only if the page gives that text to `open`. The page needs its own list for the fonts that it offers (R: Plex).
+- **A text belongs to a font** when one of its owners names the font, or keeps a word that the font has in its name, or is the owner of the font. The last one is not enough when he speaks of another font, or when the font says "all rights reserved": large firms give one font away and sell the next.
+- **Reserved names** come from the font, from the text beside it, from the licence itself (Vera, Ubuntu), and from the list `reserved` in `page/fonts/fonts.json`. The question `kept` gives this list to the engine; the command line has it inside. Its patterns: letters, `^`, `\b`, `( | )`, `?`. A test is red when a line uses anything else.
+- **A licence text can have parts**, one for each icon set: a line `==== Codicons 0.0.45 ==== EA60-EC84 ====` (or `all`) begins one. Each part is read by itself and the strictest answer counts. Into a mix go only the parts whose signs it really takes; owners and reserved names too. `RECIPE.json` with the shorter text gives the same result.
+- Fonts of one family with the same licence text share one file in `licences/`.
+- A font from the patcher of Nerd Fonts, dropped without a text: `WHAT-IS-INSIDE.txt` says that its icons have owners of their own, and where they are named.
 
 ## 3. Interface for the page
 
 `web/build.sh` makes one script file (`target/web/engine.js`). No address is loaded, so `connect-src 'none'` can stay. Needed in the policy: `script-src ... 'wasm-unsafe-eval'`, `worker-src blob:`.
 
 ```js
-const engine = startEngine(FONTGRAFT_MODULE, FONTGRAFT_WORKER);
+const engine = startEngine(FONTGRAFT_MODULE, FONTGRAFT_WORKER, kept);   // kept: the list "reserved" of fonts.json, or nothing
 const font   = await engine.open(file, licenceText);          // File or Blob; index as third value for collections
 const v      = await engine.view(recipe, 'regular', text);    // v.files[0]: ArrayBuffer for new FontFace(name, buffer). null: a newer question came
 const m      = await engine.make(recipe, checked);            // m.files[0]: the .zip; m.answer.stopped: why not
@@ -84,10 +88,10 @@ Every answer: `{ answer, files, ms, memory }`; only `open` gives the answer itse
   "weight": 400, "bold": false, "italic": false, "outlines": "ttf|otf", "variable": null, "glyphs": 0, "characters": 0, "rules_ok": true,
   "counts": { "latin": 0, "arabic": 0, "cyrillic": 0, "greek": 0, "lines": 0, "asian": 0, "icons": 0 },
   "arabic": "yes|none|no_forms|not_level", "joined": ["=>"], "choices": [{ "tag": "ss01", "name": "", "signs": "ag" }],
-  "licence": { "answer": "", "name": "OFL", "proof": "", "place": "licence|copyright|address|trademark|description|text|other_text|embedding", "reserved": [],
+  "licence": { "answer": "", "name": "OFL", "proof": "", "place": "licence|copyright|address|trademark|description|name|text|other_text|embedding", "reserved": [],
                "embedding": { "value": 0, "word": "free|restricted|print_only|editable" } } }
 ```
-`cell` is null when the font is not a coding font. `variable`: `{ "axes": [{tag,min,default,max}], "named": [{name,at}] }`.
+`cell` is null when the font is not a coding font; a slip of rounding (0.3 % of the cell) is repaired and noted as `odd_widths`. `variable`: `{ "axes": [{tag,min,default,max}], "named": [{name,at}] }`.
 
 **Recipe.** Everything except `letters.font` may be missing. A font is its number, `{ "font": 3, "at": { "wght": 350 } }`, or a list [regular, bold, italic, bold italic] with `null` for what is missing.
 ```json
@@ -114,7 +118,7 @@ Every answer: `{ answer, files, ms, memory }`; only `open` gives the answer itse
 |---|---|
 | `stopped` | forbidden, not_clear, name_missing, name_too_long (27), name_letters, name_is_style, name_reserved |
 | `error` | not_a_font, web_font, damaged, unsupported, not_fixed, letters_missing, no_such_font, too_many_glyphs, too_many_rules, own_result_damaged, bad_question; from the worker: memory, engine_stopped, browser |
-| `notes` | arabic_over_line (`line`: the height that would be enough), arabic_squeezed, arabic_not_possible (`why`: no_arabic, no_forms, letters_not_level, layout_damaged), arabic_lost, bold_is_made, italic_is_made, joined_not_bold, joined_not_fixed, joined_none, joined_too_tangled, joined_rules_damaged, joined_other_thickness (`percent`), joined_odd_widths, joined_stays, joined_also_off, rows_differ, row_changes_width, no_such_drawing, no_such_choice, zero_not_possible, letters_resized, letters_pressed, odd_widths, lines_have_gaps, otf_becomes_ttf, rules_damaged, broken_glyphs |
+| `notes` | arabic_over_line (`line`: the height that would be enough), arabic_squeezed, arabic_not_possible (`why`: no_arabic, no_forms, letters_not_level, layout_damaged), arabic_lost, bold_is_made, italic_is_made, joined_not_bold, joined_not_fixed, joined_none, joined_too_tangled, joined_rules_damaged, joined_other_thickness (`percent`), joined_odd_widths, joined_stays, joined_also_off, rows_differ, row_changes_width, no_such_drawing, no_such_choice, zero_not_possible, letters_resized, letters_pressed, odd_widths (`count`, `signs`: up to 12 of them), lines_have_gaps, otf_becomes_ttf, rules_damaged, broken_glyphs |
 
 **Rules added to the contract**
 - `open` also gives `private`: the private code points as text, `E0A0-E0A2,F015`.
@@ -122,7 +126,8 @@ Every answer: `{ answer, files, ms, memory }`; only `open` gives the answer itse
 - With an italic from another font the page passes `joined.from` as the list of the upright font. Else the italic would bring its own signs.
 - The page never builds a name, a licence sentence or a decision by itself. It shows `rights` and `notes`. Only exception: the reserved words. Their only home is `page/fonts/fonts.json`.
 - Every code of `stopped`, `error`, `notes` has a text in `page/texts.csv`.
-- A new version of the engine must give the same bytes for the fixed recipes, or the change is written down.
+- A new version of the engine must give the same bytes for the five fixed recipes (`families/checksums.txt`, `tools/fixed.py`), or the change is written down.
+- A font out of a collection stands in the recipe as `{ "file": "All.ttc", "index": 2 }`, counted from 0.
 
 ## 4. What to keep between two mixes
 

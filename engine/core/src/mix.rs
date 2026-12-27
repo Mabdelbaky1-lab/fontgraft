@@ -296,7 +296,7 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
     if let (Some(first), false) = (j.first, force) {
         if let Some(w) = first.cell() {
             let mut fit: BTreeMap<u16, f32> = BTreeMap::new();
-            for (ch, g) in &b.cmap {
+            for (ch, g) in b.cmap.iter().filter(|x| !basic.contains(x.1)) {
                 let Some(o) = first.glyph(*ch) else { continue };
                 let (now, want) = (b.glyphs[*g as usize].adv as f32 / cell, round(first.adv(o as usize) / w));
                 if now >= 1.0 && want >= 1.0 && now != want.min(16.0) && !combining(*ch) { fit.insert(*g, want.min(16.0)); }

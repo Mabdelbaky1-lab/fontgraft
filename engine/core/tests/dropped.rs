@@ -160,6 +160,20 @@ fn widths_with_a_slip_of_one_unit() {
     assert!(a.contains("\"code\":\"odd_widths\",\"count\":3,\"signs\":\";Wa\""), "{a}");
     assert!(open(&mut s, with(40), "").get("cell").is_null(), "but this one is no coding font");
 }
+/// A space that is two cells wide in the file: one cell in every style.
+#[test]
+fn a_space_with_a_wrong_width() {
+    let g = Font::open(Arc::new(read(L)), 0).unwrap().glyph(32).unwrap() as usize * 4;
+    let mut t = tables(&read(L));
+    t.get_mut(b"hmtx").unwrap()[g..g + 2].copy_from_slice(&1200u16.to_be_bytes());
+    let mut s = Session::default();
+    open(&mut s, pack(&t, 0), "");
+    for style in ["regular", "bold", "italic"] {
+        s.ask(&format!("{{\"do\":\"mix\",\"style\":\"{style}\",\"recipe\":{{\"name\":\"Palm\",\"letters\":{{\"font\":1}}}}}}"));
+        let f = Font::open(Arc::new(s.files[0].1.clone()), 0).unwrap();
+        assert_eq!(f.adv(f.glyph(32).unwrap() as usize), 600.0, "{style}");
+    }
+}
 /// The words that a maker keeps and writes only on his own site: the list of the page, for page and command line.
 #[test]
 fn the_list_of_kept_names() {
