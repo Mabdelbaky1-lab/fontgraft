@@ -1,4 +1,13 @@
-Nerd Fonts, The MIT License (MIT)
+The icons come from several sets. Each part below belongs to one of them: who made it, under which licence, and the full text.
+Many icons show marks of companies. The licences cover the drawings, not the marks.
+
+==== Symbols Nerd Font Mono 3.5.1 ==== all ====
+Made by: Ryan L McIntyre
+Licence: MIT
+From: https://github.com/ryanoasis/nerd-fonts
+Changed: size and position of the icons.
+
+The MIT License (MIT)
 
 Copyright (c) 2014 Ryan L McIntyre
 
@@ -20,20 +29,106 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The icons come from these sets. Their sizes and positions were changed. Read on 27 December 2026 in the list of Nerd Fonts 3.5.1.
+==== Nerd Fonts, own signs 3.5.1 ==== 276C-2771,E5FA-E6BB,EE00-EE0B ====
+Made by: Ryan L McIntyre
+Licence: MIT and OFL-1.1
+From: https://github.com/ryanoasis/nerd-fonts
+Changed: size and position of the icons.
 
-Codicons 0.0.45: Microsoft, CC BY 4.0, https://github.com/microsoft/vscode-codicons
-Font Awesome 6.5.1: Fonticons, Inc., drawings CC BY 4.0, font SIL Open Font License 1.1, with Reserved Font Name "Font Awesome", https://fontawesome.com
-Material Design Icons: Pictogrammers, Apache License 2.0, https://pictogrammers.com
-Octicons 18.3.0: GitHub Inc., MIT, https://github.com/primer/octicons
-Devicons 2.17.0: MIT, https://github.com/devicons/devicon
-Font Logos 1.4.0: Unlicense, https://github.com/lukas-w/font-logos
-Font Awesome Extension 0.0.3: MIT, https://github.com/AndreLZGava/font-awesome-extension
-Weather Icons 2.0.10: Erik Flowers, SIL Open Font License 1.1, https://github.com/erikflowers/weather-icons
-Pomicons 1.001: SIL Open Font License 1.1, with Reserved Font Name "Pomicons"
-Powerline Extra Symbols 1.200 and Powerline Symbols: MIT
-Seti UI 0.8.1: MIT, https://github.com/jesseweed/seti-ui
-IEC Power Symbols: MIT, https://github.com/jloughry/Unicode
+THE FULL TEXT IS NOT HERE YET (nerd-fonts-LICENSE.txt). Do not pass a font with these icons on before it is.
 
-Many icons show marks of companies. The licences cover the drawings, not the marks.
-First version: the full texts of the single sets are not here yet. Before you pass a font on, take them from the addresses above.
+==== IEC Power Symbols February 2015 ==== 23FB-23FE,2B58 ====
+Licence: MIT
+From: https://github.com/jloughry/Unicode
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (iec-power-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Octicons 18.3.0 ==== 2665,26A1,F400-F533 ====
+Made by: GitHub Inc.
+Licence: MIT
+From: https://github.com/primer/octicons
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (octicons-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Pomicons 1.001 ==== E000-E00A ====
+Licence: OFL-1.1, with Reserved Font Name "Pomicons"
+From: https://github.com/gabrielelana/pomicons
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (pomicons-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Powerline Symbols 2013 ==== E0A0-E0A2,E0B0-E0B3 ====
+Licence: MIT
+From: https://github.com/powerline/powerline
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (powerline-symbols-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Powerline Extra Symbols 1.200 ==== 2630,E0A3,E0B4-E0C8,E0CA,E0CC-E0D7 ====
+Licence: MIT
+From: https://github.com/ryanoasis/powerline-extra-symbols
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (powerline-extra-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Font Awesome Extension 0.0.3 ==== E200-E2A9 ====
+Licence: MIT
+From: https://github.com/AndreLZGava/font-awesome-extension
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (font-awesome-extension-LICENCE.txt). Do not pass a font with these icons on before it is.
+
+==== Weather Icons 2.0.10 ==== E300-E3E3 ====
+Made by: Erik Flowers
+Licence: OFL-1.1
+From: https://github.com/erikflowers/weather-icons
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (weather-icons-OFL.txt). Do not pass a font with these icons on before it is.
+
+==== Seti UI 0.8.1 ==== E5FA-E6BB ====
+Licence: MIT
+From: https://github.com/jesseweed/seti-ui
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (seti-ui-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Devicons 2.17.0 ==== E700-E958 ====
+Licence: MIT
+From: https://github.com/devicons/devicon
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (devicons-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Codicons 0.0.45 ==== EA60-EC84 ====
+Made by: Microsoft
+Licence: CC-BY-4.0
+From: https://github.com/microsoft/vscode-codicons
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (codicons-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Font Awesome 6.5.1 ==== ED00-EDFF,EE0C-EFCF,F000-F2FF ====
+Made by: Fonticons, Inc.
+Licence: CC-BY-4.0 (drawings) and OFL-1.1 (font), with Reserved Font Name "Font Awesome"
+From: https://fontawesome.com
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (font-awesome-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Font Logos 1.4.0 ==== F300-F385 ====
+Licence: Unlicense
+From: https://github.com/lukas-w/font-logos
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (font-logos-LICENSE.txt). Do not pass a font with these icons on before it is.
+
+==== Material Design Icons October 2022 ==== F0001-F1AF0 ====
+Made by: Pictogrammers
+Licence: Apache-2.0
+From: https://pictogrammers.com
+Changed: size and position of the icons.
+
+THE FULL TEXT IS NOT HERE YET (materialdesign-LICENSE.txt). Do not pass a font with these icons on before it is.
