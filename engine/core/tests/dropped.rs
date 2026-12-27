@@ -206,6 +206,10 @@ fn patterns_of_the_list() {
     // Every line of the list must be understood, or a name would slip through.
     let list = Json::read(&std::fs::read_to_string(format!("{}/../../page/fonts/fonts.json", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap();
     for x in list.get("reserved").list() { assert!(known(x.get("family").str().unwrap()), "{}", x.write()); }
+    // Patched fonts carry other names, and the word of the maker stays kept.
+    for (family, word) in [("BlexMono Nerd Font", "Plex"), ("SauceCodePro Nerd Font Mono", "Source"), ("CaskaydiaCove Nerd Font", "Cascadia Code"), ("MonaspiceNe Nerd Font", "Neon"), ("IntoneMono Nerd Font", "Intel")] {
+        assert!(list.get("reserved").list().iter().any(|x| fits(x.get("family").str().unwrap(), family) && x.get("words").list().iter().any(|w| w.str() == Some(word))), "{family} keeps {word}");
+    }
 }
 /// The icons in a patched font have owners of their own, and the patched font does not name them.
 #[test]
