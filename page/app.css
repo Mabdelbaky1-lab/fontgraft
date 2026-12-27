@@ -71,7 +71,7 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .edit .now{display:grid}.edit .now>*,.typed>*{grid-area:1/1}
 #codein,#termin{background:none;border:0;margin:0;padding:0;color:transparent;caret-color:var(--tx);font-size:inherit;line-height:inherit;white-space:pre;overflow:hidden;resize:none;min-width:100%;outline-offset:6px;letter-spacing:0;tab-size:4;border-radius:0}
 #codein::selection,#termin::selection{background:var(--sel);color:transparent}
-.typed{display:grid}.typed input{height:calc(var(--lh)*1em);line-height:inherit;width:100%}
+#termin{outline:0}#termscroll:has(#termin:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}.typed{display:grid}.typed input{height:calc(var(--lh)*1em);line-height:inherit;width:100%}
 .typed #termline{pointer-events:none}
 .was{position:absolute;inset:0;background:var(--bg);pointer-events:none;display:none}
 .term .was{padding:0 24px}.edit .was{padding:0}
