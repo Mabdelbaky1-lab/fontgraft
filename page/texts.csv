@@ -58,8 +58,8 @@ get.install,Install it,ثبّته,window
 get.win,"Unpack the file, select the {n} fonts, right-click, Install.",فُكّ ضغط الملف، ثم حدّد الخطوط ({n}) وانقر عليها بالزر الأيمن واختر ”تثبيت“.,window; Windows
 get.mac,"Unpack the file, open the {n} fonts, press Install in Font Book.",فُكّ ضغط الملف، ثم افتح الخطوط ({n}) واضغط ”تثبيت“ في ”دفتر الخطوط“.,window; Mac
 get.linux,"Unpack the file into ~/.local/share/fonts, then run: fc-cache -f",فُكّ ضغط الملف في ‎~/.local/share/fonts‎ ثم نفّذ الأمر: ‎fc-cache -f,window; Linux
-get.restart,Close your editor and open it again. Most look for new fonts only at the start.,أغلق المحرّر وافتحه من جديد، فمعظم المحرّرات لا يقرأ الخطوط الجديدة إلا عند التشغيل.,window
-get.settings,Tell your editor,اضبط محرّرك,window
+get.restart,Close your editor or terminal and open it again. Most look for new fonts only at the start.,أغلق المحرّر أو الطرفية ثم افتح البرنامج من جديد، فمعظم البرامج لا يقرأ الخطوط الجديدة إلا عند التشغيل.,window
+get.settings,Tell your editor or terminal,اضبط محرّرك أو طرفيتك,window
 get.path,Settings › Editor › Font,‏Settings › Editor › Font,window; path in the JetBrains editors
 get.copy,Copy,انسخ,window
 get.copied,Copied,نُسخ,window
@@ -94,7 +94,7 @@ keep.reset,Start again,ابدأ من جديد,button; asks first
 keep.sure,Clear your choices and your code?,هل تريد مسح اختياراتك وشيفرتك؟,question
 keep.yes,Clear,امسح,question
 keep.no,Keep,أبقِها,question
-keep.again,You used {file} last time. Drop it again to go on with it.,استعملت {file} في المرة الماضية. أفلته من جديد لتكمل العمل به.,after a second visit
+keep.again,You used {file} last time. Drop it again to go on with it.,استعملت {file} في المرة الماضية. أفلته من جديد لتكمل العمل به.,"at the part; second visit, the file that was used there"
 err.notfixed,"“{font}” has letters of different widths. In a terminal columns would break, so it cannot carry the letters.",عرض حروف ”{font}“ غير متساوٍ، فتختل الأعمدة في الطرفية، ولهذا لا يصلح للحروف.,message at the letters
 err.asarabic,Use it for Arabic instead,استعمله للعربية بدلًا من ذلك,button in the message above
 err.noarabic,“{font}” has no Arabic letters.,لا توجد حروف عربية في ”{font}“.,message at Arabic
@@ -173,7 +173,7 @@ err.noicons,“{font}” has no icons.,لا توجد أيقونات في ”{fon
 err.nosigns,“{font}” has no joined signs that can be taken over.,لا توجد في ”{font}“ رموز موصولة يمكن نقلها.,message at the joined signs
 err.noletters,“{font}” has no letters for code.,لا توجد في ”{font}“ حروف للبرمجة.,message at the letters
 err.forbidpart,"The licence inside “{font}” forbids changes, so nothing is taken from it.",تمنع رخصة ”{font}“ التعديل، فلن يؤخذ منه شيء.,message at a part
-pack.others,{font} is in use. Also in this file:,يُستعمل الآن {font}. وفي الملف أيضًا:,message; a .zip with several families
+pack.others,{font} is in use. Also found:,يُستعمل الآن {font}. ووُجد أيضًا:,"message; a .zip, a folder or many files with several families"
 pack.var,“{font}” holds many weights in one file. Choose yours with the slider.,يضم ”{font}“ أوزانًا كثيرة في ملف واحد. اختر ما يناسبك من شريط الوزن.,note at the letters
 note.arabic_over_line,Some Arabic signs reach out of the line and may be cut. At {line} they have room.,بعض العلامات العربية يتجاوز حدود السطر وقد يُقطع. ارتفاع السطر {line} يكفيها.,note; Arabic
 note.useline,Use {line},استعمل {line},button in the note above
@@ -205,7 +205,7 @@ note.fewer,The italic font has fewer characters than the upright one. Rare lette
 trial.note,First trial version. Only free fonts are inside. Drop your own to see it with yours.,نسخة تجريبية أولى. فيها خطوط حرّة فقط. أفلت خطك لتراه بحروفك.,end of the choices; first trial version
 part.dropitalic,Use it for the italic,استعمله للمائل,drop field
 part.dropsigns,Use its joined signs,استعمل رموزه الموصولة,drop field
-lic.check,"“{font}” names the licence {licence}, but the tool cannot tell what it allows here. Read it first.",يذكر ”{font}“ رخصة {licence}، لكن الأداة لا تستطيع الجزم بما تسمح به هنا. اقرأها أولًا.,licence line; a licence with conditions
+lic.check,"“{font}” names the licence {licence}, but the tool cannot tell what it allows here. Read it first. It says: {line}",يذكر ”{font}“ رخصة {licence}، لكن الأداة لا تستطيع الجزم بما تسمح به هنا. اقرأها أولًا. ورد فيها: {line},licence line; a licence with conditions
 icons.nerdhint,"Over 10,000 icons. Many show marks of companies: their licences cover the drawing, not the mark.","أكثر من 10,000 أيقونة. كثير منها علامات تجارية لشركات، والرخصة تشمل الرسم لا العلامة.",hint under the icons
 lic.trial,Allowed: change and use. Do not share this trial yet: the licence texts of the icon sets are not all inside.,مسموح لك بالتعديل والاستعمال. لا تشارك هذه النسخة التجريبية بعد: لم تُضف إليها كل رخص مجموعات الأيقونات.,licence line; first trial version with the large icon set
 lic.private,For your own use only. The rights of “{font}” are not clear.,لاستعمالك الخاص فقط. حقوق ”{font}“ غير واضحة.,end of the list of licences and window after the download; a part with unclear rights
@@ -224,3 +224,7 @@ weight.say,"Regular {regular}, bold {bold}",العادي {regular}، والعر�
 get.loading,Loading {font}…,جارٍ تحميل {font}…,main button and licence line while a part is on its way
 err.part,{font} could not be loaded. Check your connection.,تعذّر تحميل {font}. تحقّق من اتصالك بالإنترنت.,message above the button; the last mix stays
 err.again,Try again,أعد المحاولة,button under the message above
+lic.unread,The tool does not know the licence of “{font}”. It says: {line},لا تعرف الأداة رخصة ”{font}“. ورد فيها: {line},licence line; a licence in the words of the maker
+link.own,A link cannot carry the font file that was used here. You see a free font instead. Do you have the file? Add it here.,لا يحمل الرابط ملف الخط المستعمل هنا، فترى خطًّا حرًّا مكانه. لديك الملف؟ أضفه هنا.,at the part; a link that was made with an own file
+get.icons,"The font only draws the icons. A program sends them, for example Starship or Oh My Posh for your prompt.",الخط يرسم الأيقونات فقط، أما إرسالها فيتولاه برنامج، مثل Starship أو Oh My Posh لموجّه الأوامر.,window; under the settings
+lic.strange,A licence that the tool does not know,رخصة لا تعرفها الأداة,list of licences

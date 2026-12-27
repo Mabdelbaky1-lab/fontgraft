@@ -4,7 +4,7 @@
 #   words     the texts of the page in both languages, the README in both languages, all links
 #   rust      the tests of the engine: the licence reader first
 #   families  finished families: an own checker, CoreText glyph by glyph, page and command line give the same bytes (CoreText only on a Mac). A small download with every font of the page holds exactly the licence texts of its parts
-#   page      builds the page and uses it in Chrome like a person   (parts: first names files rights sends download phone looks steps disk slider)
+#   page      builds the page and uses it in Chrome like a person   (parts: first names files rights back sends download phone looks steps disk slider)
 #   hands     the page with the keyboard alone, and what a screen reader hears
 #   safari    the page in the engine of this Mac's Safari (only on a Mac)
 #   public    what is still missing before anything may go public. Red on purpose until then

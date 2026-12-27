@@ -10,7 +10,7 @@ You choose the parts and see them at once in a terminal and in an editor. Then y
 <p align="center"><img src="docs/film-en.gif" width="820" alt="Film, 19 seconds: a slider moves from the old font to the new one, the letters change with one click, a joined sign is switched off and on, Arabic comments stand in their cells, the font gets a name and is downloaded."></p>
 
 - **See it first.** Your prompt and your code stand in the new font after every click. A slider compares it with the font you use now.
-- **Your own fonts too.** Drop a .ttf, .otf or .woff file on the page, or the .zip as it came from its makers.
+- **Your own fonts too.** Drop a .ttf, .otf or .woff file on the page, or the .zip as it came from its makers, unpacked or not.
 - **Joined signs one by one.** Take `=>` from one font and switch `!=` off.
 - **Arabic that keeps its columns.** Every letter fills one cell, and the letters still join.
 - **It reads the licence.** If a font forbids changes, you learn it before the download, not after.

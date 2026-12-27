@@ -24,13 +24,17 @@ const DEF = { letters: 'jb', italic: 'same', icons: 'one', iconset: 'nerd', sign
 const VIEW = { prompt: 'blocks', promptText: '', program: 'every', sample: '', code: '', theme: 'night', size: 17, look: '', lang: '', ownFile: '' };
 const FRESH = Q.has('fresh');
 let S = { ...DEF }, V = { ...VIEW }, OWN = {}, live = { sources: false, compare: false, cut: 50, mine: false, fault: '', old: false, rights: null }, store = true;
+const PLACE = { letters: 'letters', italic: 'italic', signs: 'signs', arabic: 'arabic', iconset: 'icons' }, ownNow = () => Object.keys(PLACE).filter(k => S[k] === 'own' && !(k === 'iconset' && S.icons === 'none')); // where an own file is in the mix
 const KEY = 'fontgraft.1';
 try { const o = JSON.parse(!FRESH && localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o.s?.[k] === typeof DEF[k]) S[k] = o.s[k]; for (const k in VIEW) if (typeof o.v?.[k] === typeof VIEW[k]) V[k] = o.v[k] } catch { store = false }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ s: S, v: V })); store = true } catch { store = false } };
+// From the first change on, the choices of this page count, and no longer those of a link in its address.
+const save = () => { V.ownFile = JSON.stringify(Object.fromEntries(ownNow().map(k => [k, OWN[PLACE[k]]?.file || '']))); try { localStorage.setItem(KEY, JSON.stringify({ s: S, v: V })); store = true } catch { store = false } if (store && location.hash.includes('=')) try { history.replaceState(null, '', location.pathname + location.search) } catch { } };
 /* the link: choices only, readable */
 const pack = () => { const p = new URLSearchParams(); for (const k in DEF) if (S[k] !== DEF[k]) p.set(k, S[k]); return p.toString() };
 const unpack = h => { const p = new URLSearchParams(h); for (const k in DEF) if (p.has(k)) { const v = p.get(k); S[k] = typeof DEF[k] === 'number' ? +v || DEF[k] : v.slice(0, 400) } };
-if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)) }
+let gone = {}; // own files that were in the mix of the last visit (with their names) or of a link (without), and are not here
+const missed = files => gone = Object.fromEntries(ownNow().map(k => [k, files[k] || '']));
+{ let files = {}; try { files = JSON.parse(V.ownFile || '{}') } catch { } if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)); files = {} } missed(files) }
 for (const k of ['lang', 'look', 'theme', 'sample', 'prompt', 'program']) if (Q.has(k)) V[k] = Q.get(k);
 // what a program does with Arabic order and joined signs: facts of 27 December 2026
 const PROGRAM = { every: { order: 1, join: 1 }, iterm: { name: 'iTerm2', order: 1, join: 1 }, wt: { name: 'Windows Terminal', order: 0, join: 1 }, ghostty: { name: 'Ghostty', order: 0, join: 1 }, vscode: { name: 'VS Code', order: 0, join: 0, def: 1 }, alacritty: { name: 'Alacritty', order: 0, join: 0 }, gnome: { name: 'GNOME Terminal', order: 0, join: 0 } };
@@ -100,14 +104,15 @@ function recipe() {
 }
 // What stands on the page: the four finished styles as fonts of this browser. MIX.fam changes with every new mix, so an old letter can never stay.
 // wait: nothing is built yet. part: something is still being loaded. quick: only the signs on the page are inside, the whole font comes right after it.
+const blame = f => { live.why = f; live.fault = f ? f() : '' }; // what is said above the button, so that it can be said again in the other language
 let MIX = { fam: 'Wait', faces: [], made: [], notes: [], wait: true }, count = 0, busy = false, again = false;
 const STYLE4 = ['regular', 'bold', 'italic', 'bolditalic'];
 const from = () => ({ l: L(), a: A(), s: S.signs === 'drawn' ? null : G(), i: S.icons === 'none' ? null : IU() });
 async function publish(files, made, how = {}) {
-  const fam = 'Mix' + ++count, faces = []; try { faces.push(...await Promise.all(files.map((f, i) => face(fam, f, i & 1, i > 1)))) } catch { live.fault = t('err.refused'); return verdict() }
-  const old = MIX.faces, first = MIX.wait; MIX = { fam, faces, made: how.quick ? MIX.made : made, notes: how.quick ? MIX.notes : how.part ? [] : gather(made), src: from(), ...how }; live.fault = ''; live.lost = null; draw(); if (!how.quick) parts(); old.forEach(f => document.fonts.delete(f)); if (first) { performance.mark('first picture'); arrive() }
+  const fam = 'Mix' + ++count, faces = []; try { faces.push(...await Promise.all(files.map((f, i) => face(fam, f, i & 1, i > 1)))) } catch { blame(() => t('err.refused')); return verdict() }
+  const old = MIX.faces, first = MIX.wait; MIX = { fam, faces, made: how.quick ? MIX.made : made, notes: how.quick ? MIX.notes : how.part ? [] : gather(made), src: from(), ...how }; blame(); live.lost = null; draw(); if (!how.quick) parts(); old.forEach(f => document.fonts.delete(f)); if (first) { performance.mark('first picture'); arrive() }
 }
-function untouched() { const old = MIX.faces; MIX = { fam: L().raw, faces: [], made: [], notes: [], raw: true, src: from() }; live.fault = ''; draw(); parts(); old.forEach(f => document.fonts.delete(f)) } // forbidden: the unchanged font, nothing is built
+function untouched() { const old = MIX.faces; MIX = { fam: L().raw, faces: [], made: [], notes: [], raw: true, src: from() }; blame(); draw(); parts(); old.forEach(f => document.fonts.delete(f)) } // forbidden: the unchanged font, nothing is built
 const gather = made => { const seen = new Map(); for (const m of made) for (const n of m.notes) { if (n.code === 'arabic_over_line' && n.above + n.below < 2) continue; // less than a fifth of a point: nobody sees it
     if (n.code === 'odd_widths' && !L().own) continue; // the fonts that lie inside the page were looked at: a rare sign or two
     const k = n.code + (n.row || n.tag || ''); if (!seen.has(k) || (n.line || 0) > (seen.get(k).line || 0)) seen.set(k, n) } if (new Set(made.map(m => m.characters)).size > 1) seen.set('fewer', { code: 'fewer' }); return [...seen.values()] };
@@ -115,16 +120,16 @@ const faultText = e => ['memory'].includes(e.code) ? t('err.memory') : e.code ==
 const onPage = () => [...new Set([LINE(), JSON.stringify([termLines(), PROMPT[V.prompt]()]), $('#termin').value, code(), I('f07b')].join(''))].filter(c => c > '\u2190').join('');
 async function mix() { // one at a time; a newer question ends the waiting of the older one
   if (busy) { again = true; nudge(); return } busy = true;
-  try { do { again = false; await turn() } while (again) } catch (e) { console.error(e); live.fault = t('err.engine'); verdict() } finally { busy = false }
+  try { do { again = false; await turn() } while (again) } catch (e) { console.error(e); blame(() => t('err.engine')); verdict() } finally { busy = false }
 }
 async function turn() {
   rung = false; legal(); const icons = S.icons === 'none' ? null : IC(), text = inUse().filter(p => p !== icons), stand = icons && !icons.slots ? [ICONS.ours] : [];
   for (const p of [...text, ...stand]) if (!p.slots) head(p);
-  if (live.old) return verdict(); const lost = [...inUse(), ...stand].find(p => p.fail); if (lost) { live.lost = lost; live.fault = t('err.part', { font: lost.name }); return verdict() }
+  if (live.old) return verdict(); const lost = [...inUse(), ...stand].find(p => p.fail); if (lost) { live.lost = lost; blame(() => t('err.part', { font: lost.name })); return verdict() }
   if (![...text, ...stand].every(p => p.slots)) { verdict(); await nudged(); again = true; return }
   legal(); if (L().slots.some(s => s?.licence.answer === 'forbidden')) return untouched();
   const styles = text.every(p => p.full) ? STYLE4 : ['regular'], part = !whole(), r = recipe();
-  const build = async only => { const files = [], made = []; for (const s of styles) { const v = await engine.view(r, s, only), bad = v.answer.error || v.answer.stopped && { code: v.answer.stopped }; if (bad) { live.fault = faultText(bad); live.code = bad; verdict(); return } files.push(v.files[0]); made.push(v.answer.made) } return [files, made] };
+  const build = async only => { const files = [], made = []; for (const s of styles) { const v = await engine.view(r, s, only), bad = v.answer.error || v.answer.stopped && { code: v.answer.stopped }; if (bad) { blame(() => faultText(bad)); live.code = bad; verdict(); return } files.push(v.files[0]); made.push(v.answer.made) } return [files, made] };
   if (icons && IU().slots[0].glyphs > 2000) { const q = await build(onPage()); if (!q) return; await publish(...q, { quick: true, part: MIX.part }); if (again) return }
   const m = await build(); if (!m) return; await publish(...m, { part });
   const d = document.documentElement.dataset; d.ready = 1; if (styles.length > 1) d.step ??= 2; if (!part) { d.step = 3; return }
@@ -283,7 +288,7 @@ function labels(s) { // the first run of each source, with its place in cells
 }
 function draw() {
   const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = MIX.fam === 'Wait' ? .6 : cx.measureText('n').width / 100 || .6;
-  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait; $('#save').disabled = $('#save2').disabled = !!MIX.wait; // no picture of a font that is not built
+  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait; $('#save').disabled = $('#save2').disabled = !!(MIX.wait || MIX.raw); // no picture of a font that is not built, or that forbids it
   const s = LINE(), { out, n } = labels(s), room = $('.line').clientWidth - (innerWidth < 700 ? 28 : 48), big = Math.min(66, Math.floor(room / (n * CELL)));
   $('#stage').style.setProperty('--big', big + 'px'); $('#stage').style.setProperty('--cwbig', big * CELL + 'px'); $('#line').innerHTML = html(s);
   $('#legend').innerHTML = out.map(o => `<span class="g-${o.k}" style="left:${o.at * big * CELL}px;min-width:${o.n * big * CELL - 4}px">${esc(sourceName(o.k))}</span>`).join('');
@@ -350,20 +355,21 @@ function nameFault(n, r) {
 }
 const noteText = n => { const v = { ...n, styles: MIX.made.filter(m => m.notes.some(x => x.code === n.code)).map(m => t('get.' + m.style)).join(comma()) }; for (const k of ['letters', 'also', 'rows']) if (Array.isArray(v[k])) v[k] = v[k].slice(0, 12).join(k === 'letters' ? ' ' : '  '); if (n.code === 'arabic_over_line') v.line = Math.min(1.9, Math.ceil(n.line * 20 - 1e-6) / 20); return has(TEXTS.en, 'note.' + n.code) ? t('note.' + n.code, v) : n.code };
 const own = fonts => t('lic.private', { font: fonts.join(comma()) }); // the same sentence as in the font and in the list of the download
-// One sentence for each font whose rights are not clear: a text of another font, a licence with conditions, or nothing at all.
-const unclear = P => { const n = f => [...new Set(P.filter(f).map(p => p.family))], none = n(p => p.licence.place !== 'other_text' && !p.licence.name), out = none.length ? [t('lic.unknown', { font: none.join(comma()) })] : []; for (const f of n(p => p.licence.place === 'other_text' || p.licence.name)) { const l = P.find(p => p.family === f).licence; out.push(l.place === 'other_text' ? t('lic.othertext', { font: f, line: l.proof.slice(0, 160) }) : t('lic.check', { font: f, licence: l.name })) } return out.join(' ') };
+// One sentence for each font whose rights are not clear: a text of another font, a licence with conditions, a licence in own words, or nothing at all.
+const unclear = P => { const n = f => [...new Set(P.filter(f).map(p => p.family))], says = p => p.licence.name || ['licence', 'text', 'other_text'].includes(p.licence.place) && p.licence.proof, none = n(p => !says(p)), out = none.length ? [t('lic.unknown', { font: none.join(comma()) })] : []; for (const f of n(says)) { const l = P.find(p => p.family === f && says(p)).licence; out.push(t(l.place === 'other_text' ? 'lic.othertext' : l.name ? 'lic.check' : 'lic.unread', { font: f, licence: l.name, line: '\u2068' + (l.proof.length > 160 ? l.proof.slice(0, 160) + '…' : l.proof) + '\u2069' })) } return out.join(' ') };
 let asked = 0; const say = (e, s) => { if (e.textContent !== s) e.textContent = s }; // the same words again would be read aloud again
 async function verdict() {
   const me = ++asked, ready = engine && whole(), late = inUse().find(p => !p.full); const r = ready ? (await engine.rights(recipe())).answer : null; if (me !== asked) return; const R = r && !r.error ? r : null; live.rights = R;
   const nf = R ? nameFault(S.name, R) : '', h = $('#namehint'), w = R?.parts.flatMap(p => p.licence.reserved)[0]; say(h, nf || (w ? t('name.why', { word: w }) : t('name.whyplain'))); h.classList.toggle('bad', !!nf); $('#name').setAttribute('aria-invalid', !!nf);
   const no = R?.answer === 'forbidden' ? R.parts.find(p => p.licence.answer === 'forbidden') : null, cl = !no && R?.clash, ask = !no && !cl && R?.answer === 'not_clear' ? [...new Set(R.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))] : null, box = $('#lic');
+  if (ask) { if (!ask.every(f => live.mineFor?.includes(f))) live.mine = false; live.asked = ask } // a tick counts for the fonts that were named beside it, not for one that comes later
   box.className = 'lic' + (!R ? ' wait' : no || cl ? ' no' : ask ? ' ask' : ''); // the green mark stands only behind a proof
   const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : live.lost || live.old ? '' : t('lic.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
-  const seen = new Set(); $('#licparts').innerHTML = (R?.parts || []).filter(p => !seen.has(p.family) && seen.add(p.family)).map(p => `<p><b><bdi>${esc(p.family)}</bdi></b>: ${esc(p.licence.answer === 'forbidden' ? t('lic.forbid') : p.licence.name === 'OFL' ? 'SIL Open Font License 1.1' : p.licence.name || t('lic.none'))}${p.licence.proof ? `<q dir="auto">${esc(p.licence.proof.slice(0, 220))}</q>` : ''}${p.full_text ? '' : `<br>${t('lic.fulltext')}`}</p>`).join('') + (S.signs === 'drawn' ? `<p><b>${t('part.signs')}</b>: ${t('lic.drawn')}</p>` : '') + `<p>${ask ? esc(own(ask)) + ' ' : no || cl ? '' : (R?.licence === 'OFL' ? t('lic.nosell') + ' ' : '') + t('lic.keep') + ' '}${t('lic.advice')}</p>`;
+  const seen = new Set(); $('#licparts').innerHTML = (R?.parts || []).filter(p => !seen.has(p.family) && seen.add(p.family)).map(p => `<p><b><bdi>${esc(p.family)}</bdi></b>: ${esc(p.licence.answer === 'forbidden' ? t('lic.forbid') : p.licence.name === 'OFL' ? 'SIL Open Font License 1.1' : p.licence.name || t(['licence', 'text', 'other_text'].includes(p.licence.place) ? 'lic.strange' : 'lic.none'))}${p.licence.proof ? `<q dir="auto">${esc(p.licence.proof.slice(0, 220))}</q>` : ''}${p.full_text ? '' : `<br>${t('lic.fulltext')}`}</p>`).join('') + (S.signs === 'drawn' ? `<p><b>${t('part.signs')}</b>: ${t('lic.drawn')}</p>` : '') + `<p>${ask ? esc(own(ask)) + ' ' : no || cl ? '' : (R?.licence === 'OFL' ? t('lic.nosell') + ' ' : '') + t('lic.keep') + ' '}${t('lic.advice')}</p>`;
   const notes = MIX.raw || MIX.part || live.fault ? [] : MIX.notes; $('#known').hidden = !notes.length; $('#known summary').textContent = notes.length === 1 ? t('known.one') : t('known.title', { n: notes.length }); $('#knownlist').innerHTML = notes.map(n => `<li>${esc(noteText(n))}</li>`).join('');
   say($('#fault'), live.fault); $('#retry').hidden = !live.lost; const g = $('#get'); say(g, live.making ? t('get.wait') : late && !live.lost && !live.old ? t('get.loading', { font: late.name }) : t('get.button')); g.disabled = !!(!R || nf || no || cl || ask && !live.mine || live.old || live.fault || live.making || MIX.part || MIX.raw || !MIX.made.length);
   const by = c => MIX.made.filter(m => m.notes.some(n => n.code === c)).map(m => t('get.' + m.style)).join(comma()), a = by('italic_is_made'), b = by('bold_is_made'); $('#getnote').textContent = no || live.fault ? '' : [a && t('get.note', { styles: a }), b && t('get.notebold', { styles: b })].filter(Boolean).join(' ');
-  $('#keep').textContent = store ? t('keep.text') : t('keep.nostore'); $('#again').textContent = V.ownFile && !Object.keys(OWN).length ? t('keep.again', { file: V.ownFile }) : '';
+  $('#keep').textContent = store ? t('keep.text') : t('keep.nostore');
 }
 function words() {
   const l = lang(), h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; delete h.dataset.hold; document.title = t('app.title');
@@ -378,53 +384,62 @@ let tt; const toast = s => { $('#toast').textContent = s; clearTimeout(tt); tt =
 
 /* ---- own files ---- */
 const BOX = { letters: 'letters', italic: 'letters', before: 'letters', icons: 'icons', signs: 'signs', arabic: 'arabic' };
-const msg = (role, text, buttons = [], soft) => { const e = $(`#p-${BOX[role]} .msg`); e.className = 'msg' + (soft ? ' soft' : ''); e.innerHTML = text ? esc(text) + (buttons.length ? '<br>' : '') : ''; for (const [label, f] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = f; e.append(b) } };
+// text and labels are functions, so that a change of the language says them again
+const TOLD = {}, msg = (role, text, buttons = [], soft) => { const e = $(`#p-${BOX[role]} .msg`); TOLD[BOX[role]] = text ? [role, text, buttons, soft] : null; e.className = 'msg' + (soft ? ' soft' : ''); e.innerHTML = text ? esc(text()) + (buttons.length ? '<br>' : '') : ''; for (const [label, f] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label(); b.onclick = f; e.append(b) } };
+const sayAgain = () => { for (const a of Object.values(TOLD)) if (a) msg(...a); if (live.why) blame(live.why); toast('') };
+const sayGone = () => { for (const [k, file] of Object.entries(gone)) msg(PLACE[k], () => file ? t('keep.again', { file }) : t('link.own'), [], true); if (Object.values(gone).includes('')) toast(t('link.own')); gone = {} }; // a link is often opened on a phone, where the parts stand below the first screen
 let ownN = 0;
 async function drop(files, role, want) {
   files = [...files]; if (!files.length) return; const first = files[0].name, at = role === 'auto' ? 'letters' : role; let d;
   toast(t('get.wait')); try { await begin() } catch { return toast('') }
-  try { d = await readDropped(files, want) } catch (e) { toast(''); if (role === 'before' && e === 'woff2') return before(files[0]); return msg(at, t(typeof e === 'string' ? 'err.' + e : 'err.damaged', { file: first })) }
+  try { d = await readDropped(files, want) } catch (e) { toast(''); if (role === 'before' && e === 'woff2') return before(files[0]); return msg(at, () => t(typeof e === 'string' ? 'err.' + e : 'err.damaged', { file: first })) }
   toast('');
-  if (!d.fonts.length) { if (d.licence && live.last) { const l = live.last; await take(l.fonts, l.role, d.licence, l.file, l.more, l.files); const o = OWN[live.last.role]; return o?.slots.some(s => s?.licence.place === 'other_text') ? null : toast(t('lic.added', { font: o?.name || '' })) } return msg(at, t('err.notfont', { file: first })) }
-  await take(d.fonts, role, d.licence, first, d.more, files);
+  if (!d.fonts.length) { if (d.licence && live.last) { const l = live.last; await take(l.fonts, l.role, d.licence, l.file, l.more, l.files, l.want); const o = OWN[live.last.role]; return o?.slots.some(s => s?.licence.place === 'other_text') ? null : toast(t('lic.added', { font: o?.name || '' })) } return msg(at, () => t('err.notfont', { file: first })) }
+  await take(d.fonts, role, d.licence, first, d.more.map(n => [n, () => drop(files, role, n)]), files);
 }
-async function before(file) { const raw = 'Own' + ++ownN; try { await face(raw, await file.arrayBuffer(), 0, 0) } catch { return msg('before', t('err.damaged', { file: file.name })) } OWN.before = { name: file.name, raw, private: '' }; live.compare = true; msg('before', ''); parts(); draw() }
-async function take(fonts, role, licence, file, more = [], files = []) {
+async function before(file) { const raw = 'Own' + ++ownN; try { await face(raw, await file.arrayBuffer(), 0, 0) } catch { return msg('before', () => t('err.damaged', { file: file.name })) } OWN.before = { name: file.name, raw, private: '' }; live.compare = true; msg('before', ''); parts(); draw() }
+// more: other families that can be taken instead, [name, what a click does]. want: this family out of the fonts
+async function take(fonts, role, licence, file, more = [], files = [], want) {
   const got = []; for (const f of fonts.slice(0, 40)) {
-    const r = await engine.open(new File([f.bytes], f.name), licence); if (r.error) { const c = r.error.code; if (!got.length && f === fonts.at(-1)) return msg(role === 'auto' ? 'letters' : role, t({ not_a_font: 'err.notfont', web_font: 'err.woff2', damaged: 'err.damaged', unsupported: 'err.unsupported', memory: 'err.memory' }[c] || 'err.damaged', { file: f.name })); continue }
-    got.push({ ...r, bytes0: f.bytes });
-    for (let i = 1; i < Math.min(r.fonts_in_file, 16); i++) { const x = await engine.open(new File([f.bytes], f.name), licence, i); if (!x.error) got.push(x) } // a collection: several styles in one file
+    const r = await engine.open(new File([f.bytes], f.name), licence); if (r.error) { const c = r.error.code; if (!got.length && f === fonts.at(-1)) return msg(role === 'auto' ? 'letters' : role, () => t({ not_a_font: 'err.notfont', web_font: 'err.woff2', damaged: 'err.damaged', unsupported: 'err.unsupported', memory: 'err.memory' }[c] || 'err.damaged', { file: f.name })); continue }
+    got.push({ ...r, bytes0: f.bytes, src: f });
+    for (let i = 1; i < Math.min(r.fonts_in_file, 16); i++) { const x = await engine.open(new File([f.bytes], f.name), licence, i); if (!x.error) got.push({ ...x, src: f }) } // a collection: several styles in one file
   }
-  const fam = new Map(); for (const g of got) { if (!fam.has(g.family)) fam.set(g.family, []); fam.get(g.family).push(g) } let list = [...fam.values()].sort((a, b) => b.length - a.length)[0]; const one = list[0], name = one.family || file;
-  if (role === 'auto') role = one.counts.icons > 100 && one.counts.latin < 60 ? 'icons' : one.cell === null && one.arabic === 'yes' ? 'arabic' : 'letters';
+  const fam = new Map(); for (const g of got) { if (!fam.has(g.family)) fam.set(g.family, []); fam.get(g.family).push(g) } const all = [...fam.values()].sort((a, b) => b.length - a.length);
+  const kind = ([f]) => f.counts.icons > 100 && f.counts.latin < 60 ? 'icons' : f.cell === null && f.arabic === 'yes' ? 'arabic' : 'letters', only = (l, r, more) => take([...new Set(l.map(g => g.src))], r, licence, l[0].src.name, more, files, l[0].family);
+  let list = want === undefined ? all[0] : fam.get(want); if (all.length > 1 && want === undefined) { // several families at once: one for each place, the others are offered
+    const at = l => role === 'auto' ? kind(l) : role, first = new Map(), rest = new Map(); for (const l of all) { const k = at(l); if (!first.has(k)) first.set(k, l), rest.set(k, []); else rest.get(k).push([l[0].family, () => only(l, k)]) }
+    for (const [k, l] of first) await only(l, k, l === all[0] ? [...rest.get(k), ...more] : rest.get(k)); return }
+  const one = list[0], name = one.family || file; if (role === 'auto') role = kind(list);
   const same = OWN[role]; if (same && same.name === name && role !== 'before') list = [...list, ...same.slots.filter(Boolean)]; // one more style of the same family; the new file wins
   { const seen = new Set(), key = g => g.weight + (g.italic ? 'i' : ''); list = list.filter(g => !seen.has(key(g)) && seen.add(key(g))) }
   let slots = fourOf(list); if (role === 'italic') { const i = slots[2] || slots[3] || slots[0] || slots[1]; slots = [null, null, i, i === slots[3] ? null : slots[3]] } else if (!slots[0]) slots[0] = slots[1] || slots[2] || slots[3]; if (slots[1] === slots[0]) slots[1] = null;
-  const main = slots.find(Boolean), refuse = (k, b) => msg(role, t(k, { font: name }), b);
+  const main = slots.find(Boolean), refuse = (k, b) => msg(role, () => t(k, { font: name }), b);
   if (role !== 'before') {
     if (['letters', 'italic', 'signs'].includes(role)) {
-      if (main.counts.latin < 60) return refuse('err.noletters', main.counts.icons ? [[t('part.dropicons'), () => { msg(role, ''); take(fonts, 'icons', licence, file) }]] : []);
-      if (main.cell === null) return refuse('err.notfixed', main.arabic === 'yes' ? [[t('err.asarabic'), () => { msg(role, ''); take(fonts, 'arabic', licence, file) }]] : []);
+      if (main.counts.latin < 60) return refuse('err.noletters', main.counts.icons ? [[() => t('part.dropicons'), () => { msg(role, ''); take(fonts, 'icons', licence, file) }]] : []);
+      if (main.cell === null) return refuse('err.notfixed', main.arabic === 'yes' ? [[() => t('err.asarabic'), () => { msg(role, ''); take(fonts, 'arabic', licence, file) }]] : []);
     }
     if (role === 'arabic' && main.arabic !== 'yes') return refuse({ none: 'err.noarabic', no_forms: 'err.noforms', not_level: 'arabic.nogrid' }[main.arabic]);
     if (role === 'icons' && !main.counts.icons) return refuse('err.noicons'); if (role === 'signs' && !main.joined.length) return refuse('err.nosigns');
     if (role !== 'letters' && list.some(s => s.licence.answer === 'forbidden')) return refuse('err.forbidpart');
   }
   const raw = 'Own' + ++ownN; for (let i = 0; i < 4; i++) if (slots[i]?.bytes0) await face(raw, slots[i].bytes0, i & 1, i > 1, !!slots[i].variable).catch(() => 0); // only for the small samples: the browser may refuse a file that the engine can read
-  const o = OWN[role] = { own: true, full: true, name, raw, slots, file, private: main.private }; live.last = { fonts, role, file, more, files }; live.mine = false; if (role !== 'before') V.ownFile = file;
+  const o = OWN[role] = { own: true, full: true, name, raw, slots, file, private: main.private }; live.last = { fonts, role, file, more, files, want }; live.mine = false;
   if (role === 'before') live.compare = true; else if (role === 'letters') { S.letters = 'own'; S.wght = 400; S.pick = ''; S.zero = 'font'; S.signs = main.joined.length ? 'letters' : 'drawn' } else if (role === 'icons') { S.iconset = 'own'; if (S.icons === 'none') S.icons = 'one' } else { S[role] = 'own'; if (role === 'arabic') S.awght = 400 }
-  const others = more.slice(0, 5).map(n => [n, () => { msg(role, ''); drop(files, role, n) }]);
-  msg(role, others.length ? t('pack.others', { font: name }) : role === 'letters' && main.variable ? t('pack.var', { font: name }) : '', others, true); change();
+  const others = more.slice(0, 5).map(([n, f]) => [() => n, () => { msg(role, ''); f() }]);
+  msg(role, others.length ? () => t('pack.others', { font: name }) : role === 'letters' && main.variable ? () => t('pack.var', { font: name }) : '', others, true); change();
 }
 let role = 'letters'; $('#choices').addEventListener('click', e => { const o = e.target.closest('[data-own]')?.dataset.own; if (o) { role = o; $('#file').click() } if (e.target.id === 'allsigns') { const all = rows(), no = off(); S.off = all.some(k => no.has(k)) ? '' : all.join(' '); change() } if (e.target.id === 'other') {
   const bad = s => s?.licence.answer === 'forbidden'; if (live.rights?.clash || L().slots.some(bad)) { S.letters = 'jb'; if (S.signs === 'drawn') S.signs = 'letters' } if (live.rights?.clash) { S.italic = 'same'; S.signs = 'letters'; S.arabic = DEF.arabic; S.iconset = 'nerd' } change(); $('#name').focus() } });
 $('#beforefile').onclick = () => { role = 'before'; $('#file').click() }; $('#retry').onclick = change; addEventListener('online', () => live.lost && change());
 // A font begins to load when the pointer comes near it, so the click finds it ready.
 $('#choices').addEventListener('pointerover', e => { const i = e.target.closest('label')?.querySelector('input[type=radio]'), p = i && ({ letters: LETTERS, italic: LETTERS, arabic: ARABIC }[i.name] || {})[i.value]; if (p && !p.fail && whole()) load(p) });
-$('#lic').addEventListener('change', e => { if (e.target.id === 'mine') { live.mine = e.target.checked; verdict() } });
+$('#lic').addEventListener('change', e => { if (e.target.id === 'mine') { live.mine = e.target.checked; live.mineFor = live.asked; verdict() } });
 $('#file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; drop(fs, role) };
 const over = on => $('#drop').hidden = !on; addEventListener('dragover', e => { e.preventDefault(); if (![...e.dataTransfer.types].includes('Files')) return; over(true); $$('#drop b').forEach(b => b.classList.toggle('over', b === e.target)) }); addEventListener('dragleave', e => { if (!e.relatedTarget) over(false) });
-addEventListener('drop', e => { e.preventDefault(); over(false); drop(e.dataTransfer.files, e.target.dataset?.role || 'auto') });
+addEventListener('drop', e => { e.preventDefault(); over(false); const role = e.target.dataset?.role || 'auto', files = [...e.dataTransfer.files], dirs = [...e.dataTransfer.items || []].map(i => i.webkitGetAsEntry?.()); // must be asked before the first wait
+  if (!dirs.some(d => d?.isDirectory)) return drop(files, role); Promise.all(files.map((f, i) => dirs[i]?.isDirectory ? readFolder(dirs[i]) : f)).then(l => drop(l, role), () => msg(role === 'auto' ? 'letters' : role, () => t('err.nofonts', { file: files[0].name }))) });
 
 /* ---- everything that a person can do ---- */
 $('#choices').addEventListener('submit', e => e.preventDefault());
@@ -442,8 +457,8 @@ $('#termin').oninput = () => draw(); $('#termin').onkeydown = e => { if (e.key =
 $('#term .scroll').onclick = () => { if (!String(getSelection())) $('#termin').focus({ preventScroll: true }) }; $$('.scroll').forEach(s => s.onscroll = cut);
 const C = $('#cut'), slide = e => { const r = $('#panes').getBoundingClientRect(); live.cut = clamp((e.clientX - r.left) / r.width * 100, 0, 100); cut() }; C.onpointerdown = e => { C.setPointerCapture(e.pointerId); C.onpointermove = slide }; C.onpointerup = () => C.onpointermove = null;
 C.onkeydown = e => { const d = { ArrowLeft: -2, ArrowRight: 2, PageDown: -10, PageUp: 10, Home: -100, End: 100 }[e.key]; if (d) { e.preventDefault(); live.cut = clamp(live.cut + d, 0, 100); cut() } };
-$('#lang').onclick = () => { V.lang = lang() === 'ar' ? 'en' : 'ar'; if (session.length <= 2) start(); words(); draw(); parts(); save() }; $('#look').onclick = () => { V.look = document.documentElement.dataset.look === 'dark' ? 'light' : 'dark'; words(); save() };
-$('#share3').onclick = $('#share2').onclick = $('#share').onclick = async () => { const p = pack(), u = location.href.split('#')[0].split('?')[0] + (p ? '#' + p : ''); try { history.replaceState(null, '', p ? '#' + p : location.pathname) } catch { } const mine = ['letters', 'italic', 'signs', 'arabic', 'iconset'].some(k => S[k] === 'own'); try { await navigator.clipboard.writeText(u); toast(mine ? t('top.sharedown', { file: V.ownFile }) : t('top.shared')) } catch { toast(t('top.nocopy')) } };
+$('#lang').onclick = () => { V.lang = lang() === 'ar' ? 'en' : 'ar'; if (session.length <= 2) start(); words(); draw(); sayAgain(); parts(); save() }; $('#look').onclick = () => { V.look = document.documentElement.dataset.look === 'dark' ? 'light' : 'dark'; words(); save() };
+$('#share3').onclick = $('#share2').onclick = $('#share').onclick = async () => { const p = pack(), u = location.href.split('#')[0].split('?')[0] + (p ? '#' + p : ''); try { history.replaceState(null, '', p ? '#' + p : location.pathname) } catch { } const mine = [...new Set(ownNow().map(k => OWN[PLACE[k]]?.file).filter(Boolean))].join(comma()); try { await navigator.clipboard.writeText(u); toast(mine ? t('top.sharedown', { file: mine }) : t('top.shared')) } catch { toast(t('top.nocopy')) } };
 $('#reset').onclick = () => { $('#sure').hidden = false; $('#reset').hidden = true; $('#no').focus() }; $('#no').onclick = () => { $('#sure').hidden = true; $('#reset').hidden = false; $('#reset').focus() };
 $('#yes').onclick = () => { const keep = { lang: V.lang, look: V.look }; S = { ...DEF }; V = { ...VIEW, ...keep }; OWN = {}; live.mine = false; live.compare = live.sources = false; live.last = null; ['letters', 'icons', 'signs', 'arabic'].forEach(p => msg(p, '')); start(); try { history.replaceState(null, '', location.pathname) } catch { } try { localStorage.removeItem(KEY) } catch { } legal(); words(); draw(); parts(); mix(); $('#no').onclick() };
 
@@ -458,12 +473,12 @@ function box() {
   const { name: n, made, zip } = done; $('#dlgt').textContent = t('get.title', { name: n }); $('#saved').textContent = t('get.saved', { file: zip });
   put('#styles', made.map((m, i) => { const c = k => m.notes.some(x => x.code === k), a = c('italic_is_made'), b = c('bold_is_made'); return `<li><b style="${i % 2 ? 'font-weight:700;' : ''}${i > 1 ? 'font-style:italic' : ''}">${esc(n)}</b><small>${t('get.' + m.style)}${comma()}<bdi>${esc(t(a && b ? 'get.both' : a ? 'get.slant' : b ? 'get.thick' : 'get.from', { file: sourceFile(i) }))}</bdi></small></li>` }).join('')); $('#upright').hidden = !A();
   put('#os', [['win', 'Windows'], ['mac', 'Mac'], ['linux', 'Linux']].map(([v, l]) => chip('os', v, l, os === v)).join('')); $('#oshow').textContent = t('get.' + os, { n: made.length });
-  put('#ed', Object.keys(ED).map(v => chip('ed', v, v, ed === v)).join('')); const [f, x, k, more] = ED[ed](n); $('#edfile').textContent = f?.[0] === '@' ? t(f.slice(1)) : f || t('get.path'); $('#edmore').hidden = !k; $('#edmore p').textContent = k ? t(k) : ''; $('#edmore pre').textContent = more || ''; $('#private').hidden = !done.own; $('#private').textContent = done.own || ''; $('#edset').textContent = x; $('#ednote').textContent = ed === 'Alacritty' ? t('view.nojoin') : '';
+  put('#ed', Object.keys(ED).map(v => chip('ed', v, v, ed === v)).join('')); const [f, x, k, more] = ED[ed](n); $('#edfile').textContent = f?.[0] === '@' ? t(f.slice(1)) : f || t('get.path'); $('#edfile').dir = f && f[0] !== '@' ? 'ltr' : document.dir; $('#geticons').hidden = S.icons === 'none'; $('#edmore').hidden = !k; $('#edmore p').textContent = k ? t(k) : ''; $('#edmore pre').textContent = more || ''; $('#private').hidden = !done.own; $('#private').textContent = done.own || ''; $('#edset').textContent = x; $('#ednote').textContent = ed === 'Alacritty' ? t('view.nojoin') : '';
 }
 $('#get').onclick = async () => {
   live.making = true; verdict(); const r = recipe(), a = await engine.make(r, live.mine); live.making = false;
-  if (a.answer.error || a.answer.stopped) { live.fault = faultText(a.answer.error || { code: a.answer.stopped }); return verdict() } // the same check again, inside the engine: a pressed button alone is not enough
-  try { for (let i = 1; i <= a.answer.made.length; i++) await new FontFace('Check', a.files[i]).load() } catch { live.fault = t('err.refused'); return verdict() } // the finished files, read by this browser before they are given away
+  if (a.answer.error || a.answer.stopped) { blame(() => faultText(a.answer.error || { code: a.answer.stopped })); return verdict() } // the same check again, inside the engine: a pressed button alone is not enough
+  try { for (let i = 1; i <= a.answer.made.length; i++) await new FontFace('Check', a.files[i]).load() } catch { blame(() => t('err.refused')); return verdict() } // the finished files, read by this browser before they are given away
   give(a.files[0], a.answer.zip, 'application/zip'); done = { name: r.name, made: a.answer.made, zip: a.answer.zip, own: a.answer.rights.answer === 'not_clear' ? own([...new Set(a.answer.rights.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))]) : '' }; await verdict(); box(); $('#get').focus({ preventScroll: true }); $('#dlg').showModal(); // the button was closed while the font was built: it gets the focus back, so the window can return it
 };
 $('#shut').onclick = () => $('#dlg').close(); $('#dlg').onclick = e => { if (e.target.id === 'dlg') e.target.close() };
@@ -485,10 +500,10 @@ function picture(c, o = {}) {
 $('#save2').onclick = $('#save').onclick = () => { const file = (S.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-font') + '.png'; picture(document.createElement('canvas')).toBlob(async b => { give(await b.arrayBuffer(), file, 'image/png'); toast(t('line.saved', { file })) }) };
 
 /* ---- start ---- */
-addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)); change() } }); // a link pasted into a page that is open already
+addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)); Object.keys(BOX).forEach(b => msg(b, '')); missed({}); for (const k in gone) if (OWN[PLACE[k]]) delete gone[k]; sayGone(); change() } }); // a link pasted into a page that is open already
 function arrive() { // the one movement: the colours of the sources turn into the colours of the code
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const P = $$('.panes'); P.forEach(e => e.classList.add('src', 'settle')); setTimeout(() => P.forEach(e => e.classList.toggle('src', live.sources)), 1500); setTimeout(() => P.forEach(e => e.classList.remove('settle')), 2600);
 }
-place(); small.addEventListener('change', () => { place(); draw() }); legal(); words(); start(); if (PARTS) $('#offlinesize').textContent = t('part.size', { n: Math.round(PARTS.fontgraft[1] / 1e6) });
+place(); small.addEventListener('change', () => { place(); draw() }); legal(); words(); sayGone(); start(); if (PARTS) $('#offlinesize').textContent = t('part.size', { n: Math.round(PARTS.fontgraft[1] / 1e6) });
 draw(); parts(); document.fonts.ready.then(() => MIX.wait && draw()); mix();
 { let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw() } }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', words) }

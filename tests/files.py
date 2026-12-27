@@ -43,4 +43,10 @@ def ttc(fonts):
 put('Halberd.ttc', ttc([open(out+'HalberdMono-%s.ttf' % s, 'rb').read() for s in ('Regular', 'Bold')]))
 put('OFL-Quiet.txt', ('Copyright 2026 The Halberd people\n\n'+OFL.split('\n\n', 2)[2]).encode())
 put('SubmitMono.ttf', named(reg, 'Submit Mono', licence='All rights reserved. To use this font you must submit license requests to the Halberd people.')); put('TrialMono.ttf', named(reg, 'Trial Mono', licence='Trial version. Unlike fonts under the SIL Open Font License, this font must be bought.'))
+# A free text beside the font, and the papers of a shop beside both. And the same family as an unpacked folder: Safari unpacks what it loads.
+own = 'Copyright 2026 The Dune Mono Project Authors\n\n'+OFL.split('\n\n', 2)[2]
+with zipfile.ZipFile(out+'Dune-shop.zip', 'w', zipfile.ZIP_DEFLATED) as z: z.writestr('Dune/DuneMono-Regular.ttf', named(reg, 'Dune Mono')); z.writestr('Dune/OFL.txt', own); z.writestr('Dune/Dune EULA.pdf', b'%PDF-1.4')
+for d in ('ttf', 'web'): os.makedirs(out+'Dune/'+d, exist_ok=True)
+for n, d in [('ttf/DuneMono-Regular.ttf', named(reg, 'Dune Mono')), ('ttf/DuneMono-Light.ttf', named(reg, 'Dune Mono', 'Light', weight=300)), ('ttf/DuneMono-Bold.ttf', named(bold, 'Dune Mono', 'Bold', weight=700)), ('web/DuneMono-Regular.woff2', b'wOF2'), ('OFL.txt', own.encode()), ('.DS_Store', b'x')]: put('Dune/'+n, d)
+put('QuietArabic.ttf', named(arabic, 'Quiet Kufi')); put('ButMono.ttf', named(reg, 'But Mono', licence=ofl+' Commercial use requires a paid agreement with the Halberd people.')); put('OwnWords.ttf', named(reg, 'Own Words', licence='You are free to use this font in any project. Please ask before you touch the letters.'))
 print(len(os.listdir(out)), 'files')

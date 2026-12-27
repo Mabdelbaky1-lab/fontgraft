@@ -33,21 +33,31 @@ function fourOf(list) {
   const best = (it, want, ok) => list.filter(f => f.italic === it && ok(f.weight)).sort((a, b) => Math.abs(a.weight - want) - Math.abs(b.weight - want))[0] || null;
   return [best(false, 400, w => w < 600), best(false, 700, w => w >= 600), best(true, 400, w => w < 600), best(true, 700, w => w >= 600)];
 }
+// A dropped folder: all its files, as a .zip would hold them
+async function readFolder(dir) {
+  const list = [], walk = async d => { const r = d.createReader(); for (let some; list.length < 5000 && (some = await new Promise((ok, no) => r.readEntries(ok, no))).length;) for (const e of some) { if (e.isDirectory) await walk(e); else { const f = await new Promise((ok, no) => e.file(ok, no)); list.push({ name: e.fullPath.slice(1), full: f.size, take: async () => { if (f.size > MOST) throw 'large'; return new Uint8Array(await f.arrayBuffer()) } }) } } };
+  await walk(dir); return { name: dir.name, list };
+}
 const isLicence = n => /(^|\/)(OFL|LICEN[CS]E|COPYING|UFL)[^/]*$/i.test(n) && !/\.(html?|ttf|otf|pdf)$/i.test(n);
 // -> { fonts: [{ name, bytes }], licence: text, more: [other families in the .zip], used } or throws a code: woff2, nofonts, damaged, large
 async function readDropped(files, want) {
   const fonts = [], more = []; let licence = '', used = '';
+  const out = async (name, list) => { // the right files out of a .zip or a folder
+    const all = list.filter(e => !/(^|\/)(__MACOSX|\.)/.test(e.name)), F = all.filter(e => /\.(ttf|otf|ttc)$/i.test(e.name)).map(e => ({ ...nameOf(e.name), e })), G = new Map();
+    if (!F.length) throw all.some(e => /\.woff2$/i.test(e.name)) ? 'woff2' : 'nofonts';
+    for (const x of F) { const k = [x.stem, x.ext, x.va].join('|'); if (!G.has(k)) G.set(k, []); G.get(k).push(x) }
+    const rank = g => (g[0].va ? 2 : g[0].ext === 'otf' ? 1 : 0) * 100 + (g.some(x => x.weight === 400 && !x.italic) ? 0 : 50) + g[0].stem.length, S = new Map(); // plain .ttf files first, then the shortest name
+    for (const g of [...G.values()].sort((a, b) => rank(a) - rank(b))) if (!S.has(g[0].stem)) S.set(g[0].stem, g);
+    const g = S.get(want) || [...S.values()][0]; used = g[0].stem; more.push(...[...S.keys()].filter(k => k !== used));
+    for (const x of new Set(g[0].va ? g : fourOf(g).filter(Boolean))) fonts.push({ name: x.base, bytes: await x.e.take() });
+    const L = all.filter(e => isLicence(e.name) && e.full < 3e5).sort((a, b) => a.name.length - b.name.length)[0]; if (L) licence += new TextDecoder().decode(await L.take());
+    const sold = all.find(e => /(^|[^a-z])(eula|end[-_ ]user)([^a-z]|$)/i.test(e.name) && !/\.(ttf|otf|ttc)$/i.test(e.name)); if (sold) licence += `\n\nBeside the font lies an EULA: ${sold.name.split('/').pop()}\n`; // the paper of a shop, often a .pdf: the reader of the licences then says "not clear"
+  };
   for (const f of files) {
+    if (f.list) { await out(f.name, f.list); continue }
     const head = new Uint8Array(await f.slice(0, 4).arrayBuffer()), id = String.fromCharCode(...head);
     if (id.startsWith('PK')) {
-      const all = (await zipList(f)).filter(e => !/(^|\/)(__MACOSX|\.)/.test(e.name)), F = all.filter(e => /\.(ttf|otf|ttc)$/i.test(e.name)).map(e => ({ ...nameOf(e.name), e })), G = new Map();
-      if (!F.length) throw all.some(e => /\.woff2$/i.test(e.name)) ? 'woff2' : 'nofonts';
-      for (const x of F) { const k = [x.stem, x.ext, x.va].join('|'); if (!G.has(k)) G.set(k, []); G.get(k).push(x) }
-      const rank = g => (g[0].va ? 2 : g[0].ext === 'otf' ? 1 : 0) * 100 + (g.some(x => x.weight === 400 && !x.italic) ? 0 : 50) + g[0].stem.length, S = new Map(); // plain .ttf files first, then the shortest name
-      for (const g of [...G.values()].sort((a, b) => rank(a) - rank(b))) if (!S.has(g[0].stem)) S.set(g[0].stem, g);
-      const g = S.get(want) || [...S.values()][0]; used = g[0].stem; more.push(...[...S.keys()].filter(k => k !== used));
-      for (const x of new Set(g[0].va ? g : fourOf(g).filter(Boolean))) fonts.push({ name: x.base, bytes: await zipTake(f, x.e) });
-      const L = all.filter(e => isLicence(e.name) && e.full < 3e5).sort((a, b) => a.name.length - b.name.length)[0]; if (L) licence += new TextDecoder().decode(await zipTake(f, L));
+      await out(f.name, (await zipList(f)).map(e => ({ name: e.name, full: e.full, take: () => zipTake(f, e) })));
     } else if (id === 'wOF2') throw 'woff2';
     else if (/\.(txt|md)$/i.test(f.name) || isLicence(f.name)) { if (f.size < 3e5) licence += await f.text() }
     else { if (f.size > MOST) throw 'large'; const b = new Uint8Array(await f.arrayBuffer()); fonts.push({ name: f.name, bytes: id === 'wOFF' ? await unwoff(b) : b }) }
