@@ -11,7 +11,7 @@ const sum = (s, how = 'base64') => createHash('sha256').update(s).digest(how), t
 const list = JSON.parse(text('fonts/fonts.json')), at = f => f.file ? new URL('fonts/' + f.file, here) : new URL('stand-in/' + f.stand_in, top);
 for (const f of list.files) if (!existsSync(at(f))) { console.error(`The font ${f.id} is not here. ${f.stand_in ? 'It is a stand-in that is not part of the project: put the original file into page/fonts and change fonts.json.' : ''}`); process.exit(1) }
 const fonts = [...list.files.map(f => ({ id: f.id, family: f.family, bytes: readFileSync(at(f)) })), { id: 'fontgraft-icons', family: '', bytes: read('icons/fontgraft-icons.ttf', top) }];
-const parts = [...fonts.map(f => ['f-' + f.id, f.bytes.toString('base64')]), ...list.licences.map(l => ['l-' + l.id, text('fonts/' + l.file).replace(/^\/\/ REUSE.*\n+/gm, '')])];
+const parts = [...fonts.map(f => ['f-' + f.id, f.bytes.toString('base64')]), ...list.licences.map(l => ['l-' + l.id, text('fonts/' + l.file)])];
 
 const engine = text('engine/target/web/engine.js', top), css = text('app.css').replace(/@F:([\w./-]+)@/g, (_, n) => 'data:font/woff2;base64,' + read('fonts/alyamama/' + n).toString('base64'));
 const drawn = await names(read('engine/target/web/engine.wasm', top), fonts.filter(f => f.family && !/Icon|Symbols/.test(f.family + f.id)));

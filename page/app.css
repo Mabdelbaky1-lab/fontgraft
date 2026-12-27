@@ -89,11 +89,11 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .panes:not(.src) :is(.g-l,.g-i,.g-s,.g-a){color:inherit}
 .src .e1 .g-i{color:var(--blk)!important}.src .e2 .g-i{color:var(--blk2)!important}
 .settle :is(span,svg){transition:color .9s ease}
-/* While the parts are on their way, the cells that they will fill stand in the colour of their source. */
-[data-wait]:not([data-wait=""]) .mix :is(.g-a,.g-i,.g-s[style]){display:inline-block;width:calc(var(--n)*1ch);height:.95em;line-height:1;vertical-align:-.12em;overflow:hidden;color:transparent!important;white-space:pre;border-radius:2px}
-[data-wait]:not([data-wait=""]) .g-i{background:var(--gi)}[data-wait]:not([data-wait=""]) .g-a{background:var(--ga)}[data-wait]:not([data-wait=""]) .mix .g-s{background:var(--gs)}
-[data-wait]:not([data-wait=""]) .mix :is(.g-a,.g-i,.g-s){opacity:.32}[data-wait=parts] .mix .g-s[style]{display:inline;background:none;color:inherit!important;opacity:1}[data-wait=parts] #line .g-s{color:var(--gs)!important}
-[data-wait=all] .mix .g-l{color:transparent!important;background:linear-gradient(currentColor,currentColor) no-repeat;background:color-mix(in srgb,var(--tx) 14%,transparent);border-radius:2px}
+/* While the parts are on their way, the cells that they will fill stand in the colour of their source. all: nothing is there yet. parts: the letters are. */
+[data-wait] .stage .mix :is(.g-a,.g-i),[data-wait=all] .stage .mix .g-s{display:inline-block;width:calc(var(--n)*1ch);height:.95em;line-height:1;vertical-align:-.12em;overflow:hidden;color:transparent!important;white-space:pre;border-radius:2px;opacity:.32}
+[data-wait] .stage .mix .g-i{background:var(--gi)}[data-wait] .stage .mix .g-a{background:var(--ga)}[data-wait=all] .stage .mix .g-s{background:var(--gs)}
+[data-wait=all] .stage .mix .g-l{color:transparent!important;background:var(--tx);opacity:.14;border-radius:2px}
+[data-wait] :is(.c-i,.c-a) span,[data-wait=all] :is(.cell,#signs,.alike,.nums) .mix,[data-wait=all] :is(.alike,#nums,#signs){visibility:hidden}
 .line [class^=g-]{cursor:pointer}
 
 /* the choices: a type case, each part with the cell that it fills */
@@ -134,8 +134,10 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .lic.ask::before{background:var(--i);border-radius:2px}.lic.no::before{background:var(--bad);border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 .lic.ask::after,.lic.no::after{border-width:0 0 0 2.5px;transform:none;inset-inline-start:7.5px;height:7px}
 .small{background:none;border:1px solid currentColor;border-radius:var(--r);padding:3px 11px;cursor:pointer;min-height:32px;font-size:15px}.fault+.small{margin-top:7px}
+.lic.wait::before{background:none;border:2px solid var(--edge)}.lic.wait::after{display:none}
 .lic button{display:block;margin-top:6px;background:none;border:1px solid var(--ink);border-radius:var(--r);padding:3px 11px;cursor:pointer}
 .lic label{display:flex;gap:8px;margin-top:6px;align-items:start}.lic input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--ink)}
+.hint a{color:inherit;text-underline-offset:3px}
 details{margin-top:3px;font-size:15px}summary{cursor:pointer;color:var(--soft);padding:3px 0}
 #licparts p{margin:3px 0;font-size:14.5px;line-height:1.38}
 .main{display:block;width:100%;min-height:48px;margin-top:7px;background:var(--go);color:var(--goink);border:0;border-radius:var(--r);font-size:19px;font-weight:700;cursor:pointer}

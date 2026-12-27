@@ -60,6 +60,7 @@ function script(id) {
   if (!coming.has(id)) coming.set(id, new Promise((ok, no) => { const s = document.createElement('script'), end = () => { s.remove(); coming.delete(id) }; s.onload = () => { end(); ok(GIVEN.get(id)); GIVEN.delete(id) }; s.onerror = () => { end(); no('net') }; s.src = `parts/${id}.js?v=${PARTS[id][0]}`; document.head.append(s) }));
   return coming.get(id);
 }
+const TERMS = new Map(), terms = id => TERMS.get(id) || script('l-' + id).then(s => (TERMS.set(id, s), s)); // licence texts, unchanged
 const bytesOf = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u };
 const begin = () => starting ??= (async () => {
   try { if (PARTS) await script('engine'); const e = startEngine(FONTGRAFT_MODULE, FONTGRAFT_WORKER), a = await e.ask({ do: 'close', font: 0 }); if (['browser', 'engine_stopped'].includes(a.answer.error?.code)) throw 'old'; engine = e }
@@ -67,7 +68,7 @@ const begin = () => starting ??= (async () => {
 })();
 const face = async (fam, bytes, bold, italic, wide) => { const f = new FontFace(fam, bytes, { weight: wide ? '100 900' : bold ? '700' : '400', style: italic ? 'italic' : 'normal' }); await f.load(); document.fonts.add(f); return f };
 async function style(p, i) {
-  const [b, licence] = await Promise.all([script('f-' + p.files[i]).then(bytesOf), script('l-' + p.licence)]);
+  const [b, licence] = await Promise.all([script('f-' + p.files[i]).then(bytesOf), terms(p.licence)]);
   if (p.raw) { await face(p.raw, b, i & 1, i > 1, p.wide).catch(() => 0); if (!i && (MIX.wait || live.old) && p === L()) { MIX.fam = p.raw; draw() } } // the letters stand there before the engine does
   await begin(); return engine.open(new File([b], p.files[i] + '.ttf'), licence);
 }
@@ -279,8 +280,8 @@ function labels(s) { // the first run of each source, with its place in cells
   let x = 0; const seen = new Set(), out = []; for (const r of runs(s)) { const c = r.k === 'i' ? 1 : MIX.wait ? r.t.length : cells(r.t), lead = r.k === 'l' ? r.t.length - r.t.trimStart().length : 0; if (!seen.has(r.k) && r.t.trim() && !r.miss && !(r.k === 'a' && (!(MIX.src || from()).a || MIX.raw))) { seen.add(r.k); out.push({ k: r.k, at: x + lead, n: r.k === 'l' ? r.t.trim().length : c }) } x += c } return { out, n: x };
 }
 function draw() {
-  const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = cx.measureText('n').width / 100 || .6;
-  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme; st.dataset.wait = !MIX.wait ? '' : MIX.fam === 'Wait' ? 'all' : 'parts' }
+  const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = MIX.fam === 'Wait' ? .6 : cx.measureText('n').width / 100 || .6;
+  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait;
   const s = LINE(), { out, n } = labels(s), room = $('.line').clientWidth - (innerWidth < 700 ? 28 : 48), big = Math.min(66, Math.floor(room / (n * CELL)));
   $('#stage').style.setProperty('--big', big + 'px'); $('#stage').style.setProperty('--cwbig', big * CELL + 'px'); $('#line').innerHTML = html(s);
   $('#legend').innerHTML = out.map(o => `<span class="g-${o.k}" style="left:${o.at * big * CELL}px;min-width:${o.n * big * CELL - 4}px">${esc(sourceName(o.k))}</span>`).join('');
@@ -349,7 +350,8 @@ async function verdict() {
   const me = ++asked, ready = engine && whole(), late = inUse().find(p => !p.full); const r = ready ? (await engine.rights(recipe())).answer : null; if (me !== asked) return; const R = r && !r.error ? r : null; live.rights = R;
   const nf = R ? nameFault(S.name, R) : '', h = $('#namehint'), w = R?.parts.flatMap(p => p.licence.reserved)[0]; say(h, nf || (w ? t('name.why', { word: w }) : t('name.whyplain'))); h.classList.toggle('bad', !!nf); $('#name').setAttribute('aria-invalid', !!nf);
   const no = R?.answer === 'forbidden' ? R.parts.find(p => p.licence.answer === 'forbidden') : null, cl = !no && R?.clash, ask = !no && !cl && R?.answer === 'not_clear' ? [...new Set(R.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))] : null, box = $('#lic');
-  box.className = 'lic' + (no || cl ? ' no' : ask ? ' ask' : ''); const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : live.lost || live.old ? '' : late ? esc(t('get.loading', { font: late.name })) : t('get.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
+  box.className = 'lic' + (!R ? ' wait' : no || cl ? ' no' : ask ? ' ask' : ''); // the green mark stands only behind a proof
+  const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : live.lost || live.old ? '' : t('lic.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
   const seen = new Set(); $('#licparts').innerHTML = (R?.parts || []).filter(p => !seen.has(p.family) && seen.add(p.family)).map(p => `<p><b><bdi>${esc(p.family)}</bdi></b>: ${esc(p.licence.answer === 'forbidden' ? t('lic.forbid') : p.licence.name === 'OFL' ? 'SIL Open Font License 1.1' : p.licence.name || t('lic.none'))}${p.licence.proof ? `<q dir="auto">${esc(p.licence.proof.slice(0, 220))}</q>` : ''}${p.full_text ? '' : `<br>${t('lic.fulltext')}`}</p>`).join('') + (S.signs === 'drawn' ? `<p><b>${t('part.signs')}</b>: ${t('lic.drawn')}</p>` : '') + `<p>${ask ? esc(own(ask)) + ' ' : no || cl ? '' : (R?.licence === 'OFL' ? t('lic.nosell') + ' ' : '') + t('lic.keep') + ' '}${t('lic.advice')}</p>`;
   const notes = MIX.raw || MIX.part || live.fault ? [] : MIX.notes; $('#known').hidden = !notes.length; $('#known summary').textContent = notes.length === 1 ? t('known.one') : t('known.title', { n: notes.length }); $('#knownlist').innerHTML = notes.map(n => `<li>${esc(noteText(n))}</li>`).join('');
   say($('#fault'), live.fault); $('#retry').hidden = !live.lost; const g = $('#get'); say(g, live.making ? t('get.wait') : late && !live.lost && !live.old ? t('get.loading', { font: late.name }) : t('get.button')); g.disabled = !!(!R || nf || no || cl || ask && !live.mine || live.old || live.fault || live.making || MIX.part || MIX.raw || !MIX.made.length);

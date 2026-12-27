@@ -36,6 +36,7 @@ name.taken,“{word}” is reserved by the makers of {font}. Choose another word
 name.empty,Give your font a name.,اكتب اسمًا لخطك.,error under the name
 name.letters,"Use English letters, digits and spaces. Many programs read nothing else in a font name.",استعمل حروفًا إنجليزية وأرقامًا ومسافات. كثير من البرامج لا يقرأ غيرها في اسم الخط.,error under the name
 name.long,"Too long: at most {n} characters, or older Windows programs cut it off.",الاسم طويل: {n} حرفًا على الأكثر، وإلا قطعته برامج ويندوز القديمة.,error under the name
+lic.wait,The licences are read as soon as every part is here.,تُقرأ الرخص متى وصلت كل الأجزاء.,C: licence line while a part is on its way
 lic.ok,"Allowed: change, use and share.",مسموح: عدّل واستعمل وشارك.,licence line; every font free
 lic.show,Licence of each part,رخصة كل جزء,opens the list
 lic.unknown,“{font}” does not say what is allowed.,خط ”{font}“ لا يذكر ما هو المسموح.,licence line; no licence inside
