@@ -1,0 +1,11 @@
+{ "fonts": [
+    {"file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf", "licence": "../../page/fonts/jetbrains-mono/OFL.txt"},
+    {"file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Bold.ttf", "licence": "../../page/fonts/jetbrains-mono/OFL.txt"},
+    {"file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Italic.ttf", "licence": "../../page/fonts/jetbrains-mono/OFL.txt"},
+    {"file": "../../page/fonts/jetbrains-mono/JetBrainsMono-BoldItalic.ttf", "licence": "../../page/fonts/jetbrains-mono/OFL.txt"},
+    {"file": "../../page/fonts/fira-code/FiraCode-Regular.ttf", "licence": "../../page/fonts/fira-code/LICENSE"},
+    {"file": "../../page/fonts/fira-code/FiraCode-Bold.ttf", "licence": "../../page/fonts/fira-code/LICENSE"},
+    {"file": "../../page/fonts/kawkab-mono/KawkabMono-Regular.ttf", "licence": "../../page/fonts/kawkab-mono/OFL.txt"},
+    {"file": "../../page/fonts/kawkab-mono/KawkabMono-Bold.ttf", "licence": "../../page/fonts/kawkab-mono/OFL.txt"},
+    {"file": "../../page/fonts/nerd-fonts/SymbolsNerdFontMono-Regular.ttf", "licence": "../../page/fonts/nerd-fonts/LICENSE"} ],
+  "line": 1.5, "draw": ["prompt", "lines", "blocks"], "groups": [{"font": 9, "icons": "mono", "chars": "E000-F8FF,F0000-10FFFD,23FB-23FE,2B58,2665,26A1,2630"}], "arabic": {"font": [7, 8]}, "name": "Harbour Three", "letters": {"font": [5, 6, 3, 4]}, "joined": {"from": [1, 2, 3, 4]}}

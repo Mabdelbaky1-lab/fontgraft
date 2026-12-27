@@ -1,0 +1,17 @@
+[package]
+name = "fontgraft-web"
+description = "The engine for a browser worker: a few exported functions, no imported one."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fontgraft-core = { path = "../core" }
+
+[features]
+# Without the standard library: with a small allocator of its own. Only for a compiler that has no web target.
+bare = []

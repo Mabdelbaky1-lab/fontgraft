@@ -1,0 +1,2 @@
+{"fonts":["fonts/test-letters-regular.ttf","fonts/test-letters-bold.ttf","fonts/test-narrow.ttf","fonts/test-joins.ttf","../../stand-in/IBMPlexSansArabic-Regular.ttf","../../stand-in/IBMPlexSans-Regular-Latin1.ttf"],
+ "name":"Reed Code","letters":{"font":[1,2,3,4]},"joined":{"from":[1,2,1,2]},"arabic":{"font":5,"cells":"auto"},"groups":[{"font":6,"chars":"30,6C","fit":"letters","wins":true}],"draw":["prompt","lines","blocks"]}

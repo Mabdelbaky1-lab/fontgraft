@@ -1,0 +1,2 @@
+{"fonts":[{"file":"../../stand-in/FiraMono-Regular.ttf","licence":"../../stand-in/OFL-Fira.txt"},{"file":"../../stand-in/FiraMono-Medium.ttf","licence":"../../stand-in/OFL-Fira.txt"},"../../stand-in/IBMPlexSansArabic-Regular.ttf","../../stand-in/IBMPlexSansArabic-SemiBold.ttf",{"file":"../../stand-in/SourceCodePro-It.ttf","licence":"../../stand-in/OFL-Source-Code-Pro.txt"}],
+ "name":"Palm Code","letters":{"font":[1,2,5]},"joined":{"from":"drawn"},"arabic":{"font":[3,4]},"draw":["prompt","lines","blocks"]}

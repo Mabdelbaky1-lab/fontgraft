@@ -1,0 +1,214 @@
+key,en,ar,where
+app.name,Fontgraft,غرسة,top left; browser tab
+app.title,Fontgraft: build your own coding font,غرسة: اصنع خط البرمجة الخاص بك,browser tab
+app.line,Build your own coding font,اصنع خط البرمجة الخاص بك,top beside the name
+app.skip,Go to the choices,انتقل إلى الخيارات,first stop of the Tab key
+top.lang,العربية,English,top; the name of the other language in that language
+top.look,Dark or light page,صفحة داكنة أو فاتحة,top; button read aloud
+top.share,Copy link to this mix,انسخ رابط هذه الخلطة,top; button
+top.shared,Link copied. It holds your choices only: no font files and no code.,نُسخ الرابط. فيه اختياراتك فقط: لا ملفات خطوط ولا شيفرة.,message after the button
+top.sharedown,"Link copied. Your own file is not in it, so others must have {file} themselves.",نُسخ الرابط. ملفك ليس فيه، فعلى غيرك أن يملك {file} بنفسه.,message after the button when an own file is used
+top.nocopy,The browser did not allow copying. Take the address from the address bar.,لم يسمح المتصفح بالنسخ. خذ العنوان من شريط العنوان.,message
+line.label,One line in your mix. The colours show where each sign comes from.,سطر واحد بخلطتك. الألوان تبيّن مصدر كل رمز.,read aloud for the big line
+line.save,Save as picture,احفظها صورة,button beside the big line
+line.saved,Picture saved: {file},حُفظت الصورة: {file},message
+part.letters,Letters,الحروف,choices
+part.icons,Icons,الأيقونات,choices
+part.signs,Joined signs,الرموز الموصولة,choices
+part.arabic,Arabic,العربية,choices
+part.details,Details,التفاصيل,choices
+part.none,None,بدون,choices; no font for this part
+part.own,Your file,ملفك,choices; button that opens a file
+part.drop,Drop the font here,أفلت الخط هنا,while a file is held over the page
+part.dropletters,Use it for the letters,استعمله للحروف,drop field
+part.droparabic,Use it for Arabic,استعمله للعربية,drop field
+part.dropicons,Use it for the icons,استعمله للأيقونات,drop field
+part.dropbefore,Use it as the font of before,استعمله خطًّا سابقًا للمقارنة,drop field
+icons.one,One cell,خانة واحدة,choices
+icons.big,Larger,أكبر,choices
+detail.zero,Zero,الصفر,choices
+detail.height,Line height,ارتفاع السطر,choices
+name.label,Name of your font,اسم خطك,choices
+name.why,"“{word}” is reserved by its makers, so your font needs its own name.",كلمة ”{word}“ محفوظة لأصحابها، فيحتاج خطك اسمًا خاصًّا به.,under the name; a reserved word is known
+name.whyplain,It needs its own name: two fonts with one name confuse your editor.,يحتاج اسمًا خاصًّا: خطّان باسم واحد يربكان محرّرك.,under the name; no reserved word
+name.taken,“{word}” is reserved by the makers of {font}. Choose another word.,كلمة ”{word}“ محفوظة لأصحاب خط {font}. اختر كلمة أخرى.,error under the name
+name.empty,Give your font a name.,اكتب اسمًا لخطك.,error under the name
+name.letters,"Use English letters, digits and spaces. Many programs read nothing else in a font name.",استعمل حروفًا إنجليزية وأرقامًا ومسافات. كثير من البرامج لا يقرأ غيرها في اسم الخط.,error under the name
+name.long,"Too long: at most {n} characters, or older Windows programs cut it off.",الاسم طويل: {n} حرفًا على الأكثر، وإلا قطعته برامج ويندوز القديمة.,error under the name
+lic.ok,"Allowed: change, use and share.",مسموح: عدّل واستعمل وشارك.,licence line; every font free
+lic.show,Licence of each part,رخصة كل جزء,opens the list
+lic.unknown,“{font}” does not say what is allowed.,خط ”{font}“ لا يذكر ما هو المسموح.,licence line; no licence inside
+lic.mine,I have the right to change this font. The result is for me only.,لديّ الحق في تعديل هذا الخط، والنتيجة لي وحدي.,tick box
+lic.other,Choose a free font instead,اختر خطًّا حرًّا بدلًا منه,button beside a forbidden font
+lic.none,No licence found in the file,لا توجد رخصة في الملف,list of licences
+lic.forbid,Forbids changes,تمنع التعديل,list of licences
+lic.advice,The tool reads the text in the font file. It is not a lawyer.,الأداة تقرأ النص الموجود في ملف الخط، وليست محاميًا.,end of the list
+get.button,Download 4 styles,نزّل 4 أنماط,main button
+get.phone,Fonts are installed on a computer. Send yourself the link.,الخطوط تُثبَّت على الحاسوب. أرسل الرابط إلى نفسك.,phone; above the buttons
+get.title,{name} is ready,خط {name} جاهز,window after the button
+get.styles,The styles,الأنماط,window
+get.regular,Regular,عادي,style
+get.bold,Bold,عريض,style
+get.italic,Italic,مائل,style
+get.bolditalic,Bold italic,عريض مائل,style
+get.from,from {file},من {file},style; drawn by its makers
+get.upright,Arabic stays upright in the italic styles.,تبقى العربية قائمة في الأنماط المائلة.,window
+get.packed,"Also inside: the licence texts, and a file with your choices to build it again.",وفيه أيضًا: نصوص الرخص، وملف باختياراتك لتصنعه مرة أخرى.,window
+get.install,Install it,ثبّته,window
+get.win,"Unpack the file, select the {n} fonts, right-click, Install.",فك ضغط الملف، حدّد الخطوط ({n})، انقر بالزر الأيمن ثم اختر ”تثبيت“.,window; Windows
+get.mac,"Unpack the file, open the {n} fonts, press Install in Font Book.",فك ضغط الملف، افتح الخطوط ({n})، ثم اضغط ”تثبيت“ في ”دفتر الخطوط“.,window; Mac
+get.linux,"Unpack the file into ~/.local/share/fonts, then run: fc-cache -f",فك ضغط الملف في ‎~/.local/share/fonts‎ ثم نفّذ: ‎fc-cache -f,window; Linux
+get.restart,Close your editor and open it again. Most look for new fonts only at the start.,أغلق المحرّر وافتحه من جديد. معظمها يبحث عن الخطوط الجديدة عند البدء فقط.,window
+get.settings,Tell your editor,أخبر محرّرك,window
+get.path,Settings › Editor › Font,‏Settings › Editor › Font,window; path in the JetBrains editors
+get.copy,Copy,انسخ,window
+get.copied,Copied,نُسخ,window
+get.close,Close,أغلق,window
+view.terminal,Terminal,الطرفية,preview
+view.editor,Editor,المحرّر,preview
+view.code,Your code,شيفرتك,read aloud for the editor
+view.command,Type a command,اكتب أمرًا,read aloud for the terminal
+view.sample,Sample,مثال,preview; choose the language of the sample
+view.arabic,Arabic comments,تعليقات عربية,sample
+view.own,Your own,نصّك,sample; what the person typed
+view.prompt,Your prompt,موجّه الأوامر,preview
+view.plain,Plain,بسيط,prompt
+view.withicons,With icons,بأيقونات,prompt
+view.blocks,Blocks,كتل,prompt
+view.paste,Paste your own prompt,الصق موجّهك هنا,prompt; own text
+view.sources,Colour by source,لوّن حسب المصدر,preview; switch
+view.compare,Compare with before,قارن بما كان,preview; switch
+view.before,Before,قبل,compare
+view.after,Your mix,خلطتك,compare
+view.slide,Move between before and your mix,انتقل بين السابق وخلطتك,read aloud for the slider
+view.smaller,Smaller text,نص أصغر,preview; button read aloud
+view.larger,Larger text,نص أكبر,preview; button read aloud
+view.theme,Colours,الألوان,preview
+view.night,Night,ليل,preview
+view.grey,Grey,رمادي,preview
+view.day,Day,نهار,preview
+view.help,"This terminal only shows your font. Try: ls, git status, git log, cat notes.md",هذه الطرفية تعرض خطك فقط. جرّب: ls أو git status أو git log أو cat notes.md,answer to an unknown command
+keep.text,Nothing is uploaded. Choices and code stay in this browser. Font files are forgotten when you close the page.,لا يُرفع شيء. اختياراتك وشيفرتك تبقى في هذا المتصفح، وملفات الخطوط تُنسى عند إغلاق الصفحة.,bottom of the choices
+keep.nostore,"Nothing is uploaded. This browser keeps nothing, so your choices end with this tab.",لا يُرفع شيء. هذا المتصفح لا يحفظ شيئًا، فتنتهي اختياراتك بإغلاق التبويب.,bottom of the choices; private window
+keep.reset,Start again,ابدأ من جديد,button; asks first
+keep.sure,Clear your choices and your code?,أتمسح اختياراتك وشيفرتك؟,question
+keep.yes,Clear,امسح,question
+keep.no,Keep,أبقِ,question
+keep.again,You used {file} last time. Drop it again to go on with it.,استعملت {file} في المرة الماضية. أفلته من جديد لتكمل به.,after a second visit
+err.notfixed,"“{font}” has letters of different widths. In a terminal columns would break, so it cannot carry the letters.",حروف ”{font}“ مختلفة العرض، فتنكسر الأعمدة في الطرفية. لذلك لا يصلح أساسًا للحروف.,message at the letters
+err.asarabic,Use it for Arabic instead,استعمله للعربية بدلًا من ذلك,button in the message above
+err.noarabic,“{font}” has no Arabic letters.,لا توجد حروف عربية في ”{font}“.,message at Arabic
+err.old,"This browser is too old to build a font. You can still look and share. To build, use a current Chrome, Edge, Firefox or Safari.",هذا المتصفح أقدم من أن يصنع خطًّا. ما زال بإمكانك المشاهدة والمشاركة. للصنع استعمل إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.,bar at the top
+arabic.words,joined signs,رموز موصولة,label under the big line
+line.icons,icons,أيقونات,label under the big line
+get.note,{styles}: slanted by the tool.,{styles}: تُميله الأداة.,under the main button; machine slant
+view.cutlabel,{n} percent,{n} بالمئة,read aloud for the slider
+arabic.warn,"The font joins the letters; your program puts them in order. Windows Terminal, Ghostty and Zed do not do it yet.",الخط يصل الحروف، أما ترتيبها فعلى برنامجك. ‏Windows Terminal وGhostty وZed لا ترتّبها بعد.,hint under Arabic; facts of 27 December 2026
+letters.italic,Italic,المائل,choices; second row of the letters
+signs.all,All,الكل,choices
+signs.none,None,لا شيء,choices
+view.program,Shown as in,كما يظهر في,preview; which terminal
+view.every,An ideal terminal,طرفية مثالية,preview; shows everything
+view.noorder,This program does not put Arabic in order by itself.,هذا البرنامج لا يرتّب الحروف العربية من تلقاء نفسه.,preview; beside the terminal; facts of 27 December 2026
+view.nojoin,This program shows no joined signs.,هذا البرنامج لا يعرض الرموز الموصولة.,preview; beside the terminal and in the window; facts of 27 December 2026
+view.nojoindefault,Joined signs are off until you switch them on.,الرموز الموصولة معطّلة حتى تفعّلها.,preview; terminal of VS Code
+part.ownhint,"Drop a font anywhere on the page: .ttf, .otf, .woff, or the .zip from its makers.",أفلت خطًّا في أي مكان من الصفحة: ‎.ttf أو ‎.otf أو ‎.woff، أو ملف ‎.zip من أصحابه.,under the letters
+letters.missing,"Not inside yet: Cascadia Code, IBM Plex Mono, Iosevka. Do you have one? Drop it here.",ليست هنا بعد: Cascadia Code وIBM Plex Mono وIosevka. لديك أحدها؟ أفلته هنا.,under the letters; first trial version
+letters.same,Its own,من الخط نفسه,choices; the font has a real italic
+letters.slant,Slanted by the tool,تُميله الأداة,choices; the font has no italic
+icons.ours,Ours ({n}),أيقوناتنا ({n}),choices; the small set of the tool
+icons.bighint,Larger icons reach into the next cell. Leave a space after them.,الأيقونة الأكبر تدخل الخانة التالية، فاترك بعدها مسافة.,hint when Larger is chosen
+signs.from,Where the joined signs come from,مصدر الرموز الموصولة,read aloud for the choices
+signs.drawn,Drawn by the tool,ترسمها الأداة,choices
+signs.letters,From the letters,من خط الحروف,choices; only when the font has joined signs
+signs.hint,Drawn to the stroke of your letters. Your code itself does not change.,مرسومة بسُمك حروفك. والشيفرة نفسها لا تتغيّر.,under the joined signs; drawn
+signs.fonthint,{n} joined signs of {font}. Click one to switch it off.,عدد الرموز الموصولة من {font}: ‏{n}. انقر رمزًا لتعطيله.,under the joined signs; from a font
+arabic.cells,Width of the Arabic letters,عرض الحروف العربية,choices; read aloud
+arabic.one,One cell,خانة واحدة,choices
+arabic.auto,Wide letters two,العريضة خانتان,choices
+arabic.two,Two cells,خانتان,choices
+arabic.onehint,"Every letter takes one cell, as terminals expect.",كل حرف في خانة واحدة، كما تتوقع الطرفيات.,hint
+arabic.autohint,Letters such as س and ض take two cells. For editors: in a terminal they cover the next letter.,حروف مثل س وض تأخذ خانتين. للمحرّرات: أما في الطرفية فتغطي الحرف التالي.,hint
+arabic.twohint,Every letter takes two cells. For editors: in a terminal letters cover each other.,كل حرف في خانتين. للمحرّرات: أما في الطرفية فتتراكب الحروف.,hint
+arabic.size,Size of the Arabic,حجم العربية,slider
+arabic.nogrid,"The joins of {font} rise and fall, so its letters cannot stand in cells. Choose another font.",وصلات خط {font} تعلو وتهبط، فلا تصلح حروفه للخانات. اختر خطًّا آخر.,message at Arabic
+arabic.missing,"This is a font for text, fitted into cells by the tool. Kawkab Mono is made for code.",هذا خط نصوص تضعه الأداة في خانات. أما Kawkab Mono فمصنوع للبرمجة.,hint under Arabic; first trial version
+detail.zero.font,as it is,كما هو,choices; the zero
+detail.zero.slash,slashed,مشطوب,choices; the zero
+detail.zero.dot,dotted,منقوط,choices; the zero
+detail.zero.plain,plain,فارغ,choices; the zero
+detail.variants,Other shapes in this font,أشكال أخرى في هذا الخط,choices; built into the font
+name.same,That is the name of {font}. Choose another one.,هذا اسم الخط {font}. اختر اسمًا آخر.,error under the name
+name.style,Leave out words such as Bold or Italic. The styles add them.,احذف كلمات مثل Bold وItalic، فالأنماط تضيفها.,error under the name
+name.first,Start the name with a letter.,ابدأ الاسم بحرف.,error under the name
+lic.forbidden,"The licence inside “{font}” forbids changes. You see the unchanged font here, but no mix is made from it.",الرخصة داخل ”{font}“ تمنع التعديل. تراه هنا كما هو، ولا تُصنع منه خلطة.,licence line; forbidden
+lic.conflict,Two licences do not go together in one font: {one} and {two}. Choose another font for one part.,رخصتان لا تجتمعان في خط واحد: {one} و{two}. اختر خطًّا آخر لأحد الأجزاء.,licence line; two licences that each want the whole font
+lic.keep,The licence texts are packed into the download. Share them with the font.,نصوص الرخص مرفقة مع التنزيل. شاركها مع الخط.,end of the list
+lic.nosell,"The result is under the SIL Open Font License: use it, change it, share it, but do not sell it by itself.",الناتج تحت رخصة SIL المفتوحة للخطوط: استعمله وعدّله وشاركه، ولا تبعه وحده.,end of the list; one part is under this licence
+lic.drawn,Drawn by the tool: no licence of others,ترسمه الأداة: لا رخصة لأحد عليه,list of licences; joined signs
+lic.fulltext,"The full licence text is not in this file. Drop the licence file (.txt) too, and it goes into the download.",نص الرخصة الكامل ليس في هذا الملف. أفلت ملف الرخصة (‎.txt) أيضًا فيُرفق بالتنزيل.,list of licences
+lic.added,Licence text added to {font}.,أُضيف نص الرخصة إلى {font}.,message
+known.title,Good to know before the download: {n},يحسن أن تعرفه قبل التنزيل: {n},opens a list above the button
+known.one,Good to know before the download,يحسن أن تعرفه قبل التنزيل,opens a list above the button; one entry
+get.wait,Building…,يُصنع الخط…,main button while it works
+get.saved,{file} is in your downloads folder.,الملف {file} في مجلد التنزيلات.,window
+get.slant,"slanted by the tool, from {file}",أمالته الأداة من {file},style; machine slant
+get.thick,"made bolder by the tool, from {file}",ثخّنته الأداة من {file},style; machine bold
+get.both,"made bolder and slanted by the tool, from {file}",ثخّنته الأداة وأمالته من {file},style; machine bold and slant
+get.notebold,{styles}: made bolder by the tool.,{styles}: تُثخّنه الأداة.,under the main button; machine bold
+view.missing,Signs of your prompt that are not in your mix: {n}. They show as boxes.,رموز في موجّهك ليست في خلطتك: {n}. تظهر مربعات.,under the prompt
+err.notfont,"“{file}” is not a font. Use a .ttf, .otf or .woff file, or a .zip with fonts.",الملف ”{file}“ ليس خطًّا. استعمل ملف ‎.ttf أو ‎.otf أو ‎.woff، أو ‎.zip فيه خطوط.,message at the part
+err.damaged,“{file}” is damaged. Get it again from its makers.,الملف ”{file}“ تالف. نزّله من جديد من أصحابه.,message at the part
+err.woff2,“{file}” is a .woff2 file. This version cannot open those yet. Take the .ttf or .otf file of the same font.,الملف ”{file}“ من نوع ‎.woff2، ولا تفتحه هذه النسخة بعد. خذ ملف ‎.ttf أو ‎.otf للخط نفسه.,message at the part
+err.nofonts,There is no font in “{file}”.,لا يوجد خط في ”{file}“.,message at the part; .zip
+err.large,“{file}” is too large: at most 60 MB.,الملف ”{file}“ كبير جدًّا: 60 ميغابايت على الأكثر.,message at the part
+err.unsupported,“{file}” is a kind of font that this version cannot read yet.,الملف ”{file}“ من نوع لا تقرؤه هذه النسخة بعد.,message at the part
+err.refused,"This browser refuses the finished font, so there is no download. Change your last choice.",يرفض هذا المتصفح الخط الناتج، فلا تنزيل. غيّر اختيارك الأخير.,message above the button
+err.engine,"The engine stopped. Your choices are still here. Change the last one, or load the page again.",توقف المحرّك. اختياراتك ما زالت هنا. غيّر آخرها أو حمّل الصفحة من جديد.,message above the button
+err.memory,Not enough memory for this mix. Choose a smaller font for one part.,لا تكفي الذاكرة لهذه الخلطة. اختر خطًّا أصغر لأحد الأجزاء.,message above the button
+err.toomany,Too many characters for one font file. Choose a smaller icon set.,رموز أكثر مما يتسع له ملف خط واحد. اختر مجموعة أيقونات أصغر.,message above the button
+err.notmade,This mix cannot be built ({code}). Change your last choice.,لا يمكن صنع هذه الخلطة ({code}). غيّر اختيارك الأخير.,message above the button; rare
+err.noforms,“{font}” has Arabic letters but no joined shapes. Choose another font.,في ”{font}“ حروف عربية بلا أشكال موصولة. اختر خطًّا آخر.,message at Arabic
+err.noicons,“{font}” has no icons.,لا توجد أيقونات في ”{font}“.,message at the icons
+err.nosigns,“{font}” has no joined signs that can be taken over.,لا توجد في ”{font}“ رموز موصولة يمكن نقلها.,message at the joined signs
+err.noletters,“{font}” has no letters for code.,لا توجد في ”{font}“ حروف للبرمجة.,message at the letters
+err.forbidpart,"The licence inside “{font}” forbids changes, so nothing is taken from it.",الرخصة داخل ”{font}“ تمنع التعديل، فلا يؤخذ منه شيء.,message at a part
+pack.others,{font} is in use. Also in this file:,يُستعمل {font}. وفي الملف أيضًا:,message; a .zip with several families
+pack.var,“{font}” holds many weights in one file. Your styles are taken at 400 and 700.,في ”{font}“ أوزان كثيرة في ملف واحد. تؤخذ أنماطك عند 400 و700.,note at the letters
+note.arabic_over_line,Some Arabic signs reach out of the line and may be cut. At {line} they have room.,بعض العلامات العربية يخرج من السطر وقد يُقطع. عند {line} يتسع لها المكان.,note; Arabic
+note.useline,Use {line},استعمل {line},button in the note above
+note.arabic_squeezed,Pressed to fit one cell: {letters},مضغوطة لتدخل خانة واحدة: {letters},note; Arabic
+note.arabic_not_possible,"This Arabic cannot stand in cells, so it is left out.",لا تصلح هذه العربية للخانات، فتُترك.,note; Arabic
+note.arabic_lost,Arabic letters that could not be taken over: {count},حروف عربية تعذّر نقلها: {count},note; Arabic
+note.bold_is_made,Not in the files of its makers: {styles}. The tool makes the letters thicker. A bold drawn by its makers looks better.,ليس في ملفات أصحاب الخط: {styles}. تُثخّن الأداة الحروف. العريض الذي يرسمه أصحابه أجمل.,note; styles
+note.italic_is_made,Not in the files of its makers: {styles}. The tool slants the letters.,ليس في ملفات أصحاب الخط: {styles}. تُميل الأداة الحروف.,note; styles
+note.joined_not_bold,The joined signs have no bold of their own: in bold they are made thicker by the tool.,لا عريض للرموز الموصولة، فتُثخّنها الأداة في النمط العريض.,note; joined signs
+note.joined_not_fixed,The joined signs come from a font without fixed cells and are left out.,الرموز الموصولة من خط بلا خانات ثابتة، فتُترك.,note; joined signs
+note.joined_none,No joined signs could be taken over.,تعذّر نقل أي رمز موصول.,note; joined signs
+note.joined_too_tangled,The rules of these joined signs are too tangled. They are left out.,قواعد هذه الرموز الموصولة متشابكة جدًّا، فتُترك.,note; joined signs
+note.joined_rules_damaged,The rules for joined signs in this font are damaged. They are left out.,قواعد الرموز الموصولة في هذا الخط تالفة، فتُترك.,note; joined signs
+note.joined_other_thickness,The joined signs have another thickness than your letters: {percent} percent of it.,سُمك الرموز الموصولة يختلف عن حروفك: {percent} بالمئة منه.,note; joined signs
+note.joined_odd_widths,"Joined signs with an odd width, set into whole cells: {count}",رموز موصولة بعرض غير منتظم وُضعت في خانات كاملة: {count},note; joined signs
+note.joined_stays,{row} could not be switched off by itself.,تعذّر تعطيل {row} وحده.,note; joined signs
+note.joined_also_off,"{row} is off, and with it: {also}",عُطّل {row}، ومعه: {also},note; joined signs
+note.rows_differ,These joined signs look different than in their own font: {rows},هذه الرموز الموصولة تختلف عمّا في خطها الأصلي: {rows},note; joined signs
+note.row_changes_width,{row} changes its width when joined. Columns may move.,يتغيّر عرض {row} عند وصله، وقد تتحرك الأعمدة.,note; joined signs
+note.no_such_choice,This shape is not in every style: {tag},هذا الشكل ليس في كل الأنماط: {tag},note; details
+note.zero_not_possible,The tool cannot build this zero for this font. Look below for a zero that the font has itself.,لا تستطيع الأداة صنع هذا الصفر لهذا الخط. ابحث في الأسفل عن صفر آخر في الخط نفسه.,note; details
+note.letters_resized,"One style has another size inside. It is set to {percent} percent, so that the columns stay.",لأحد الأنماط حجم مختلف، فضُبط على {percent} بالمئة لتبقى الأعمدة.,note; styles
+note.odd_widths,"Signs of the font with another width, set into whole cells: {count}",رموز في الخط بعرض مختلف وُضعت في خانات كاملة: {count},note; letters
+note.lines_have_gaps,Lines of tables may show gaps at this line height.,قد تظهر فجوات في خطوط الجداول عند هذا الارتفاع.,note; details
+note.otf_becomes_ttf,This .otf font becomes a .ttf. On old screens small text can look a little softer.,يتحول خط ‎.otf هذا إلى ‎.ttf. قد يبدو النص الصغير أنعم قليلًا على الشاشات القديمة.,note; letters
+note.rules_damaged,The rules inside this font are damaged. Its own joined signs and variants are left out.,القواعد داخل هذا الخط تالفة، فتُترك رموزه الموصولة وأشكاله الأخرى.,note; letters
+note.broken_glyphs,Signs that could not be read and are left out: {count},رموز تعذّرت قراءتها فتُركت: {count},note; letters
+note.fewer,The italic font has fewer characters than the upright one. Rare letters are missing in italic.,في الخط المائل رموز أقل من القائم، فتغيب منه حروف نادرة.,note; styles
+trial.note,First trial version. Only free fonts are inside. Drop your own to see it with yours.,نسخة تجريبية أولى. فيها خطوط حرّة فقط. أفلت خطك لتراه بحروفك.,end of the choices; first trial version
+part.dropitalic,Use it for the italic,استعمله للمائل,drop field
+part.dropsigns,Use its joined signs,استعمل رموزه الموصولة,drop field
+lic.check,"“{font}” names the licence {licence}, but the tool cannot tell what it allows here. Read it first.",يذكر ”{font}“ رخصة {licence}، لكن الأداة لا تستطيع الجزم بما تسمح به هنا. اقرأها أولًا.,licence line; a licence with conditions
+icons.nerdhint,"Over 10,000 icons. Many show marks of companies: their licences cover the drawing, not the mark.",أكثر من 10000 أيقونة. كثير منها علامات شركات: الرخصة تشمل الرسم لا العلامة.,hint under the icons
+lic.trial,Allowed: change and use. Do not share this trial yet: the licence texts of the icon sets are not all inside.,مسموح: عدّل واستعمل. لا تشارك هذه النسخة التجريبية بعد: نصوص رخص مجموعات الأيقونات ليست كلها فيها.,licence line; first trial version with the large icon set
+lic.private,For your own use only. The rights of “{font}” are not clear.,لاستعمالك الخاص فقط. حقوق ”{font}“ غير واضحة.,end of the list of licences and window after the download; a part with unclear rights
+lic.othertext,"The licence text you added does not name “{font}”. It begins: {line}",نص الرخصة الذي أضفته لا يذكر ”{font}“. يبدأ هكذا: {line},licence line; a text that belongs to another font
+get.wtpath,"Settings › Defaults › Appearance › Font face, then choose:",‏Settings › Defaults › Appearance › Font face ثم اختر:,window; Windows Terminal; check the words on a real Windows
+get.wtjson,"Or in settings.json. This goes inside “profiles”, “defaults”:",أو في settings.json، داخل ”profiles“ ثم ”defaults“:,window; Windows Terminal; second way

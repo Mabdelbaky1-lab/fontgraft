@@ -1,0 +1,1 @@
+{"fonts":["fonts/test-letters.otf","fonts/test-joins.ttf","fonts/ReemKufi-VF.ttf"],"name":"Dune Code","letters":{"font":1,"choices":["ss01"]},"joined":{"from":"letters","without":["!="]},"arabic":{"font":3,"cells":"auto"},"draw":["lines"]}

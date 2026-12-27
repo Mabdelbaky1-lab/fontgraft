@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.png binary
+# licence texts and fonts stay byte for byte as their makers wrote them
+page/fonts/** -text
+engine/families/fonts/** -text

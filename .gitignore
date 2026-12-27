@@ -1,0 +1,11 @@
+# made by build.sh and check.sh
+/dist/
+/.tmp/
+/engine/target/
+/page/texts.js
+# changed copies of fonts with a reserved name, only for trying (page/fonts/fonts.json says which)
+/stand-in
+# settings of one computer, see check.sh
+/local.sh
+__pycache__/
+.DS_Store

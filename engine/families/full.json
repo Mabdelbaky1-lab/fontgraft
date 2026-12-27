@@ -1,0 +1,7 @@
+{"fonts":["fonts/test-letters-regular.ttf","fonts/test-letters-bold.ttf","fonts/test-joins.ttf","fonts/test-icons.ttf","../../stand-in/IBMPlexSansArabic-Regular.ttf","../../stand-in/IBMPlexSansArabic-SemiBold.ttf"],
+ "name":"Palm Mono","name_ar":"نخلة مونو",
+ "letters":{"font":[1,2],"zero":"slash","choices":["cv01"]},"line":1.3,
+ "joined":{"from":3,"without":["!="]},
+ "arabic":{"font":[5,6],"cells":"one"},
+ "groups":[{"font":4,"icons":"mono"}],
+ "draw":["prompt","lines","blocks","braille"], "zip":true}
