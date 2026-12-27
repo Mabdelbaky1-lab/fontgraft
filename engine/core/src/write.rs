@@ -338,7 +338,11 @@ fn names(n: &Names) -> Vec<u8> {
     o.p16(6 + v.len() as u16 * 12);
     for (lang, id, s) in v {
         let at = text.len();
-        s.encode_utf16().take(4000).for_each(|c| text.p16(c));
+        // The whole table holds 64 KB. What is longer stands in full in the files beside the font, and the font says so.
+        let most = match id { 0 => 12000, 13 => 10000, _ => 2500 };
+        let long = s.encode_utf16().count() > most;
+        s.encode_utf16().take(if long { most - 40 } else { most }).for_each(|c| text.p16(c));
+        if long { " … (all of it: see the files beside the font)".encode_utf16().take(40).for_each(|c| text.p16(c)); }
         for x in [3, 1, lang, id, (text.len() - at) as u16, at as u16] { o.p16(x); }
     }
     o.extend(text);

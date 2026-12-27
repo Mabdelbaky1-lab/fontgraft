@@ -218,3 +218,67 @@ fn vera_and_ofl() {
     let f = &s.files.iter().find(|f| f.0.ends_with("Palm-Regular.ttf")).unwrap().1;
     assert_eq!(Font::open(Arc::new(f.clone()), 0).unwrap().name(13).unwrap(), "For your own use only. The rights of Halberd are not clear.");
 }
+/// One licence text with a part for each icon set. Only what a mix takes goes along, and each part is read by itself.
+#[test]
+fn a_licence_text_with_parts() {
+    let mit = "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction.";
+    let text = |stone: &str| format!("Icons from several sets.\n\n==== Proof Icons 3 ==== all ====\nLicence: MIT\n\nCopyright 2026 The Proof Icons Authors\n{mit}\n\n\
+==== Leaf 1.0 ==== E200-E2A9 ====\nMade by: Leaf Works\nLicence: OFL-1.1, with Reserved Font Name \"Leaf\"\n\nCopyright 2020 Leaf Works, with Reserved Font Name \"Leaf\"\nLeaf is free, open source, and GPL friendly.\n\n\
+==== Stone 2 ==== EA60-EC1E ====\nLicence: CC-BY-4.0\n\n{stone}\n\n\
+==== Edge ==== E0A0,E0A2,E0B0-E0B3 ====\nLicence: MIT\n\nCopyright 2013 Edge People\n{mit}\n\n\
+==== Never there ==== F500-F510 ====\nLicence: MIT\n\nCopyright 2013 Nobody\n{mit}\n{}", (0..30).map(|i| format!("Copyright 20{i:02} Owner {i}\n")).collect::<String>());
+    let by = "Creative Commons Attribution 4.0 International Public License. You may produce, reproduce, and Share Adapted Material. You may not offer or impose any additional or different terms or conditions on the Licensed Material.";
+    let start = |t: &str| { let mut s = Session::default(); open(&mut s, read(L), ""); let a = open(&mut s, named(&read("test-icons.ttf"), &[(3, 0x409, 0, "Copyright 2026 The Proof Icons Authors"), (3, 0x409, 1, "Proof Icons")]), &format!(",\"licence\":{}", fontgraft_core::json::q(t))); (s, a.get("licence").get("answer").str().unwrap().to_string()) };
+    let make = |s: &mut Session, more: &str| -> (Json, BTreeMap<String, String>) {
+        let a = s.ask(&format!("{{\"do\":\"make\",\"recipe\":{{\"name\":\"Palm\",\"letters\":{{\"font\":1}},\"groups\":[{{\"font\":2,\"icons\":\"mono\"{more}}}]}}}}"));
+        (Json::read(&a).unwrap(), s.files.iter().filter(|f| f.0.ends_with(".txt") || f.0.ends_with(".json")).map(|f| (f.0.clone(), String::from_utf8(f.1.clone()).unwrap())).collect())
+    };
+    let (mut s, answer) = start(&text(by));
+    assert_eq!(answer, "allowed_with_new_name");
+    let words = |j: &Json| j.get("rights").get("parts").list()[1].get("licence").get("reserved").write();
+    // Everything: the part of a set that the font does not have stays behind.
+    let (j, f) = make(&mut s, "");
+    let t = &f["licences/2-ProofIcons.txt"];
+    for x in ["Icons from several", "Proof Icons 3", "Leaf 1.0", "Stone 2", "Edge"] { assert!(t.contains(x), "{x}"); }
+    assert!(!t.contains("Never there") && !f["WHAT-IS-INSIDE.txt"].contains("Nobody") && f["OFL.txt"].contains("Leaf Works"));
+    assert_eq!(words(&j), "[\"Leaf\"]");
+    // The edges of the prompt are drawn by the tool: that set is not in the font.
+    let (_, f) = make(&mut s, "}],\"draw\":[\"prompt\"],\"more\":[{\"x\":1");
+    assert!(!f["licences/2-ProofIcons.txt"].contains("Edge"));
+    // One set: nothing of the others, no reserved word, and the same again from its own recipe.
+    let (j, f) = make(&mut s, ",\"chars\":\"EA60-EA70\"");
+    let t = f["licences/2-ProofIcons.txt"].clone();
+    assert!(t.contains("==== Stone 2 ==== EA60-EC1E ====") && !t.contains("Leaf") && !t.contains("Edge") && !f["OFL.txt"].contains("Leaf"));
+    assert_eq!((words(&j).as_str(), j.get("rights").get("parts").list()[1].get("licence").get("name").str()), ("[]", Some("CC BY")));
+    let (mut again, _) = start(&t);
+    assert!(make(&mut again, ",\"chars\":\"EA60-EA70\"").1 == f);
+    // One part with a "no" closes only the mixes that use it.
+    let (mut s, answer) = start(&text("You may not modify these pictures."));
+    assert_eq!(answer, "not_clear");
+    assert_eq!(make(&mut s, "").0.get("stopped").str(), Some("not_clear"));
+    assert!(make(&mut s, ",\"chars\":\"E200-E210\"").0.get("stopped").is_null());
+    // A part without any known licence is not clear, and a text whose own part names somebody else belongs to another font.
+    assert_eq!(start(&text(by).replace("Licence: CC-BY-4.0", "Licence: ask")).1, "allowed_with_new_name", "the whole text says it too");
+    assert_eq!(start(&text("Pictures.").replace("Licence: CC-BY-4.0", "Licence: ask")).1, "not_clear");
+    // Also when the font itself says something free.
+    let a = open(&mut Session::default(), read("test-icons.ttf"), &format!(",\"licence\":{}", fontgraft_core::json::q(&text("You may not modify these pictures."))));
+    assert_eq!(a.get("licence").get("answer").str(), Some("not_clear"));
+    assert_eq!(start(&text(by).replace("The Proof Icons Authors", "Halberd Type")).1, "not_clear");
+}
+/// All owners of a long licence text stay named, and four styles with one licence text bring it once.
+#[test]
+fn every_owner_once() {
+    let text = format!("{}\n\n{OFL}", (0..40).map(|i| format!("Copyright 20{i:02} Owner {i}, The Proof Letters Authors\n")).collect::<String>());
+    let more = format!(",\"licence\":{}", fontgraft_core::json::q(&text));
+    let mut s = Session::default();
+    for f in [L, "test-letters-bold.ttf"] { open(&mut s, read(f), &more); }
+    s.ask("{\"do\":\"make\",\"recipe\":{\"name\":\"Palm\",\"letters\":{\"font\":[1,2]}}}");
+    let of = |n: &str| s.files.iter().find(|f| f.0.ends_with(n)).unwrap().1.clone();
+    let list = String::from_utf8(of("WHAT-IS-INSIDE.txt")).unwrap();
+    let name = Font::open(Arc::new(of("Palm-Bold.ttf")), 0).unwrap().name(0).unwrap();
+    for i in 0..40 { assert!(name.contains(&format!("Owner {i},")) && list.contains(&format!("Owner {i},")), "owner {i}"); }
+    assert_eq!(s.files.iter().filter(|f| f.0.starts_with("licences/")).count(), 1);
+    assert_eq!(list.matches("licences/1-ProofLetters.txt").count(), 2);
+    let r = Json::read(&String::from_utf8(of("RECIPE.json")).unwrap()).unwrap();
+    assert!(r.get("fonts").list().iter().all(|f| f.get("licence").str() == Some("licences/1-ProofLetters.txt")));
+}

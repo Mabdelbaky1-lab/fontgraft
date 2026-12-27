@@ -118,6 +118,7 @@ fn never_allowed_by_mistake() {
         ("two records, one no", &[("licence", "Licensed under the SIL Open Font License."), ("licence", "You may not modify this font.")], 0),
         ("a secret", &[("licence", "SIL Open Font License"), ("trademark", "Unpublished work. Confidential.")], 0),
         ("one more line in the free text", &[("copyright", "Copyright 2020 The Oasis Mono Project Authors"), ("text", &more)], 0),
+        ("a harmless sentence without its licence", &[("licence", "MIT License. You may not offer or impose any additional or different terms, and pay for each computer.")], 0),
         ("own use, from this tool", &[("licence", "For your own use only. The rights of Oasis are not clear."), ("text", &yours)], 0),
     ];
     let mut wrong = Vec::new();
@@ -183,7 +184,7 @@ fn free_ones_with_long_texts() {
         ("CC BY, the real text", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("CC-BY-SA-4.0").lines().filter(|l| !l.contains("BY-SA") && !l.contains("ShareAlike.")).collect::<Vec<_>>().join("\n").replace("-ShareAlike", "").replace("ShareAlike", "").replace(" and Creative", "\nCreative")), Allowed, "CC BY"),
         ("CC BY-SA, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("CC-BY-SA-4.0")), NotClear, "CC BY-SA"),
         ("GPL, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("GPL-3.0-or-later")), NotClear, "GPL"),
-        ("Unlicense", "licence", "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software.".into(), Allowed, "Unlicense"),
+        ("Unlicense", "licence", "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nWe make this dedication for the benefit of the public at large and to the detriment of our heirs and successors.\n\nFor more information, please refer to <https://unlicense.org>".into(), Allowed, "Unlicense"),
         ("old and with a tool", "copyright", old.into(), Allowed, "OFL"),
         ("the text copied inside", "licence", copied, NewName, "OFL"),
         ("friendly to the GPL", "licence", icons.into(), Allowed, "Apache 2.0"),
