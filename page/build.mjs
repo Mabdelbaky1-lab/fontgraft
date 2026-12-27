@@ -2,7 +2,7 @@
 //   dist/index.html      the public page. Its parts lie beside it: parts/page.js, parts/engine.js, one script for each font (f-...) and each licence (l-...).
 //                        A part is loaded when it is needed. It runs at the address below and nowhere else.
 //   dist/fontgraft.html  the same page as ONE file with everything inside: opens from the disk, without the internet.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { gzipSync } from 'node:zlib'; import { names } from './names.mjs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { deflateSync, gzipSync } from 'node:zlib'; import { Script } from 'node:vm'; import { names } from './names.mjs';
 const ADDRESS = 'https://mabdelbaky1-lab.github.io/fontgraft/'; // the full path: other pages of the same owner share the host, and their scripts must not run here
 const here = new URL('.', import.meta.url), top = new URL('../', here), dist = new URL('dist/', top), read = (p, b = here) => readFileSync(new URL(p, b)), text = (p, b) => read(p, b).toString('utf8');
 const sum = (s, how = 'base64') => createHash('sha256').update(s).digest(how), this_one = s => `'sha256-${sum(s)}'`;
@@ -11,13 +11,15 @@ const sum = (s, how = 'base64') => createHash('sha256').update(s).digest(how), t
 const list = JSON.parse(text('fonts/fonts.json')), at = f => f.file ? new URL('fonts/' + f.file, here) : new URL('stand-in/' + f.stand_in, top);
 for (const f of list.files) if (!existsSync(at(f))) { console.error(`The font ${f.id} is not here. ${f.stand_in ? 'It is a stand-in that is not part of the project: put the original file into page/fonts and change fonts.json.' : ''}`); process.exit(1) }
 const fonts = [...list.files.map(f => ({ id: f.id, family: f.family, bytes: readFileSync(at(f)) })), { id: 'fontgraft-icons', family: '', bytes: read('icons/fontgraft-icons.ttf', top) }];
-const parts = [...fonts.map(f => ['f-' + f.id, f.bytes.toString('base64')]), ...list.licences.map(l => ['l-' + l.id, text('fonts/' + l.file)])];
+// Fonts and the module are packed first and turned into text then: a quarter less to load than text that the server packs. The page unpacks them (unzipped in app.js).
+const packed = b => deflateSync(b, { level: 9 }).toString('base64');
+const parts = [...fonts.map(f => ['f-' + f.id, packed(f.bytes)]), ...list.licences.map(l => ['l-' + l.id, text('fonts/' + l.file)])];
 
-const engine = text('engine/target/web/engine.js', top), css = text('app.css').replace(/@F:([\w./-]+)@/g, (_, n) => 'data:font/woff2;base64,' + read('fonts/alyamama/' + n).toString('base64'));
+const engine = `const FONTGRAFT_PACKED = "${packed(read('engine/target/web/engine.wasm', top))}", FONTGRAFT_WORKER = ${JSON.stringify(text('engine/web/worker.js', top)).replaceAll('</', '<\\/')};\n${text('engine/web/engine.js', top)}`, css = text('app.css').replace(/@F:([\w./-]+)@/g, (_, n) => 'data:font/woff2;base64,' + read('fonts/alyamama/' + n).toString('base64'));
 const drawn = await names(read('engine/target/web/engine.wasm', top), fonts.filter(f => f.family && !/Icon|Symbols/.test(f.family + f.id)));
 const first = text('first.js'), words = new Function(text('texts.js') + ';return TEXTS.en')(), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 // What the scripts of the page get from here. PARTS: name -> [checksum, bytes, bytes when packed], or null when everything is inside.
-const page = known => ['const PARTS = ' + JSON.stringify(known) + ';', 'const RESERVED = ' + JSON.stringify(list.reserved) + '.map(r => [new RegExp(r.family, "i"), r.words]);', 'const NAMES = ' + JSON.stringify(drawn) + ';', text('texts.js'), text('files.js'), text('app.js')].join('\n');
+const page = known => ['const PARTS = ' + JSON.stringify(known) + ';', 'const KEPT = ' + JSON.stringify(list.reserved) + ', RESERVED = KEPT.map(r => [new RegExp(r.family, "i"), r.words]);', 'const NAMES = ' + JSON.stringify(drawn) + ';', text('texts.js'), text('files.js'), text('app.js')].join('\n');
 function html(to, scripts, rule) { // to: which of the two; what stands between <!--other--> and <!--/other--> goes out
   const csp = `default-src 'none'; script-src ${rule.join(' ')} 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data: blob:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
   const fill = { CSP: csp, SIGN: 'data:image/svg+xml;base64,' + read('sign.svg').toString('base64'), CSS: css, FIRST: first, ADDRESS, SCRIPTS: scripts };
@@ -25,6 +27,7 @@ function html(to, scripts, rule) { // to: which of the two; what stands between 
     .replace(/@(CSP|SIGN|CSS|FIRST|ADDRESS|SCRIPTS)@/g, (_, k) => fill[k]);
 }
 rmSync(dist, { recursive: true, force: true }); mkdirSync(new URL('parts/', dist), { recursive: true });
+new Script(engine + '\n' + page(null)); // a slip of the pen stops the build here
 const inline = s => { if (/<\/script/i.test(s)) throw new Error('a script ends too early'); return `<script>${s}</script>` };
 
 { // the one file

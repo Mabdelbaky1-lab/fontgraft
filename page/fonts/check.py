@@ -5,7 +5,7 @@ python3 -I page/fonts/check.py page         the built page (dist/): only listed 
 python3 -I page/fonts/check.py downloads    small mixes with the command line program: licences/ holds exactly the texts of what was used
 python3 -I page/fonts/check.py public       what is still missing before anything may go public. Red on purpose until then
 Ends with 0: good.  1: red."""
-import base64, glob, hashlib, json, os, re, shutil, subprocess, sys
+import base64, glob, hashlib, json, os, re, shutil, subprocess, sys, zlib
 here = os.path.dirname(os.path.abspath(__file__)) + '/'; top = os.path.dirname(os.path.dirname(here[:-1])) + '/'
 sys.path[:0] = [top + 'engine/tools', here + 'nerd-fonts']; sys.dont_write_bytecode = True
 from sfnt import R, cmap, tables
@@ -94,6 +94,8 @@ def page():
         t = b.decode('utf-8')
         for m in re.finditer(r'[A-Za-z0-9+/]{1000,}={0,2}', t):
             x = base64.b64decode(m[0] + '=' * (-len(m[0]) % 4))
+            try: x = zlib.decompress(x)  # build.mjs packs every font before it becomes text
+            except zlib.error: pass
             if x[:4] in font: found.setdefault(sha(x), n)
         rest += re.sub(r'[A-Za-z0-9+/]{1000,}={0,2}', '', t) + '\n'
     for h, n in found.items():

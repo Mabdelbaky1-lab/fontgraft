@@ -62,13 +62,15 @@ function script(id) {
 }
 const TERMS = new Map(), terms = id => TERMS.get(id) || script('l-' + id).then(s => (TERMS.set(id, s), s)); // licence texts, unchanged
 const bytesOf = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u };
+const tooOld = () => { live.old = true; $('#old').hidden = false; return 'old' };
+const unzipped = async s => { if (!window.DecompressionStream) throw tooOld(); return new Uint8Array(await new Response(new Blob([bytesOf(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()) };
 const begin = () => starting ??= (async () => {
-  try { if (PARTS) await script('engine'); const e = startEngine(FONTGRAFT_MODULE, FONTGRAFT_WORKER), a = await e.ask({ do: 'close', font: 0 }); if (['browser', 'engine_stopped'].includes(a.answer.error?.code)) throw 'old'; engine = e }
-  catch (e) { starting = null; if (e === 'net') throw e; live.old = true; $('#old').hidden = false; throw 'old' }
+  try { if (PARTS) await script('engine'); const e = startEngine(await unzipped(FONTGRAFT_PACKED), FONTGRAFT_WORKER, KEPT), a = await e.ask({ do: 'close', font: 0 }); if (['browser', 'engine_stopped'].includes(a.answer.error?.code)) throw 'old'; engine = e }
+  catch (e) { starting = null; if (e === 'net' || e === 'old') throw e; throw tooOld() }
 })();
 const face = async (fam, bytes, bold, italic, wide) => { const f = new FontFace(fam, bytes, { weight: wide ? '100 900' : bold ? '700' : '400', style: italic ? 'italic' : 'normal' }); await f.load(); document.fonts.add(f); return f };
 async function style(p, i) {
-  const [b, licence] = await Promise.all([script('f-' + p.files[i]).then(bytesOf), terms(p.licence)]);
+  const [b, licence] = await Promise.all([script('f-' + p.files[i]).then(unzipped), terms(p.licence)]);
   if (p.raw) { await face(p.raw, b, i & 1, i > 1, p.wide).catch(() => 0); if (!i && (MIX.wait || live.old) && p === L()) { MIX.fam = p.raw; draw() } } // the letters stand there before the engine does
   await begin(); return engine.open(new File([b], p.files[i] + '.ttf'), licence);
 }

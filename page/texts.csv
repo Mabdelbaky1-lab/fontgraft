@@ -24,7 +24,6 @@ part.dropletters,Use it for the letters,استعمله للحروف,drop field
 part.droparabic,Use it for Arabic,استعمله للعربية,drop field
 part.dropicons,Use it for the icons,استعمله للأيقونات,drop field
 part.dropbefore,Use it as the font of before,قارن به توليفتك,drop field
-part.size,{n} MB,{n} ميغابايت,size of a part that is not loaded yet; also behind the page without internet
 icons.one,One cell,خانة واحدة,choices
 icons.big,Larger,أكبر,choices
 detail.zero,Zero,الصفر,choices
@@ -36,7 +35,6 @@ name.taken,“{word}” is reserved by the makers of {font}. Choose another word
 name.empty,Give your font a name.,اكتب اسمًا لخطك.,error under the name
 name.letters,"Use English letters, digits and spaces. Many programs read nothing else in a font name.",استعمل حروفًا إنجليزية وأرقامًا ومسافات، فكثير من البرامج لا يقرأ غيرها في أسماء الخطوط.,error under the name
 name.long,"Too long: at most {n} characters, or older Windows programs cut it off.",الاسم طويل: {n} حرفًا على الأكثر، وإلا اقتطعته برامج ويندوز القديمة.,error under the name
-lic.wait,The licences are read as soon as every part is here.,تُقرأ الرخص متى وصلت كل الأجزاء.,licence line while a part is on its way
 lic.ok,"Allowed: change, use and share.",مسموح لك بالتعديل والاستعمال والمشاركة.,licence line; every font free
 lic.show,Licence of each part,رخصة كل جزء,opens the list
 lic.unknown,“{font}” does not say what is allowed.,لا يذكر خط ”{font}“ ما المسموح به.,licence line; no licence inside
@@ -82,7 +80,6 @@ view.sources,Colour by source,لوّن حسب المصدر,preview; switch
 view.compare,Compare with before,قارن بالسابق,preview; switch
 view.before,Before,قبل,compare
 view.after,Your mix,توليفتك,compare
-view.beforefile,Your font as “before”,خطك في خانة ”قبل“,button beside the switch Compare; opens a file
 view.slide,Move between before and your mix,انتقل بين السابق وتوليفتك,read aloud for the slider
 view.smaller,Smaller text,نص أصغر,preview; button read aloud
 view.larger,Larger text,نص أكبر,preview; button read aloud
@@ -93,8 +90,6 @@ view.day,Day,نهار,preview
 view.help,"This terminal only shows your font. Try: ls, git status, git log, cat notes.md",هذه الطرفية لعرض خطك فقط. جرّب: ls أو git status أو git log أو cat notes.md,answer to an unknown command
 keep.text,Nothing is uploaded. Choices and code stay in this browser. Font files are forgotten when you close the page.,لا يُرفع شيء. تبقى اختياراتك وشيفرتك في هذا المتصفح، ولا تُحفظ ملفات الخطوط بعد إغلاق الصفحة.,bottom of the choices
 keep.nostore,"Nothing is uploaded. This browser keeps nothing, so your choices end with this tab.",لا يُرفع شيء. هذا المتصفح لا يحفظ شيئًا، فتزول اختياراتك بإغلاق هذه الصفحة.,bottom of the choices; private window
-keep.offline,Save this page to use it without the internet,احفظ هذه الصفحة لتستعملها بلا إنترنت,end of the choices; link; the size stands behind it
-keep.source,The program is free and open (MIT):,البرنامج حرّ ومفتوح المصدر (MIT):,end of the choices; the address follows
 keep.reset,Start again,ابدأ من جديد,button; asks first
 keep.sure,Clear your choices and your code?,هل تريد مسح اختياراتك وشيفرتك؟,question
 keep.yes,Clear,امسح,question
@@ -123,8 +118,6 @@ letters.same,Its own,من الخط نفسه,choices; the font has a real italic
 letters.slant,Slanted by the tool,تُميله الأداة,choices; the font has no italic
 icons.ours,Ours ({n}),أيقوناتنا ({n}),choices; the small set of the tool
 icons.bighint,Larger icons reach into the next cell. Leave a space after them.,الأيقونة الأكبر تدخل الخانة التالية، فاترك بعدها مسافة.,hint when Larger is chosen
-weight.label,Weight,السُّمك,"C: letters and Arabic; slider, only for a font with many weights"
-weight.say,"Regular {regular}, bold {bold}","العادي {regular}، والعريض {bold}","C: read aloud for the weight slider"
 signs.from,Where the joined signs come from,مصدر الرموز الموصولة,read aloud for the choices
 signs.drawn,Drawn by the tool,ترسمها الأداة,choices
 signs.letters,From the letters,من خط الحروف,choices; only when the font has joined signs
@@ -158,7 +151,6 @@ lic.added,Licence text added to {font}.,أُضيف نص الرخصة إلى {fon
 known.title,Good to know before the download: {n},أمور يحسن أن تعرفها قبل التنزيل: {n},opens a list above the button
 known.one,Good to know before the download,أمر يحسن أن تعرفه قبل التنزيل,opens a list above the button; one entry
 get.wait,Building…,جارٍ صنع الخط…,main button while it works
-get.loading,Loading {font}…,يُحمَّل {font}…,main button while a part is on its way
 get.saved,{file} is in your downloads folder.,الملف {file} في مجلد التنزيلات.,window
 get.slant,"slanted by the tool, from {file}",أمالته الأداة من {file},style; machine slant
 get.thick,"made bolder by the tool, from {file}",ثخّنته الأداة من {file},style; machine bold
@@ -172,8 +164,6 @@ err.nofonts,There is no font in “{file}”.,لا يوجد خط في ”{file}�
 err.large,“{file}” is too large: at most 60 MB.,الملف ”{file}“ كبير جدًّا: 60 ميغابايت على الأكثر.,message at the part
 err.unsupported,“{file}” is a kind of font that this version cannot read yet.,الملف ”{file}“ من نوع لا تقرؤه هذه النسخة بعد.,message at the part
 err.refused,"This browser refuses the finished font, so there is no download. Change your last choice.",رفض هذا المتصفح الخط الناتج، ولذلك لا يمكن تنزيله. غيّر اختيارك الأخير.,message above the button
-err.part,{font} could not be loaded. Check your connection.,تعذّر تحميل {font}. تحقّق من اتصالك.,message above the button; the last mix stays
-err.again,Try again,أعد المحاولة,button under the message above
 err.engine,"The engine stopped. Your choices are still here. Change the last one, or load the page again.",توقف المحرّك. اختياراتك ما زالت هنا. غيّر آخرها أو أعد تحميل الصفحة.,message above the button
 err.memory,Not enough memory for this mix. Choose a smaller font for one part.,لا تكفي الذاكرة لهذه التوليفة. اختر خطًّا أصغر لأحد الأجزاء.,message above the button
 err.toomany,Too many characters for one font file. Choose a smaller icon set.,عدد الرموز أكبر مما يتسع له ملف خط واحد. اختر مجموعة أيقونات أصغر.,message above the button
