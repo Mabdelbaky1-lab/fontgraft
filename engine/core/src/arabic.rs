@@ -10,6 +10,8 @@ use crate::shape::{place, row, swap, swap_some, Item, Rules};
 use alloc::{vec, vec::Vec};
 
 pub const SCRIPT: [Tag; 3] = [*b"arab", *b"DFLT", *b"dflt"];
+/// The rules that make and place Arabic letters. A mix has only the new ones, never those of the letters' own font beside them.
+pub const OWN: [Tag; 18] = [*b"ccmp", *b"locl", *b"stch", *b"isol", *b"fina", *b"fin2", *b"fin3", *b"medi", *b"med2", *b"init", *b"rlig", *b"rclt", *b"mset", *b"curs", *b"dist", *b"mark", *b"mkmk", *b"kern"];
 /// The small signs over and under letters.
 const MARKS: [u32; 13] = [0x64B, 0x64C, 0x64D, 0x64E, 0x64F, 0x650, 0x651, 0x652, 0x653, 0x654, 0x655, 0x656, 0x670];
 const ALEFS: [u32; 4] = [0x622, 0x623, 0x625, 0x627];

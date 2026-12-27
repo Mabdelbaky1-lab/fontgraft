@@ -483,7 +483,8 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
             l.need(*b"arab");
             let first = l.count();
             // A row of signs inside Arabic runs from right to left; an arrow would point the wrong way.
-            l.scripts.iter_mut().filter(|s| s.0 == *b"arab").for_each(|s| s.1.iter_mut().for_each(|x| x.1.retain(|f| !all_joined.contains(&f.0) && ![*b"mark", *b"mkmk"].contains(&f.0) || f.2)));
+            // Letters with an Arabic of their own bring rules for its forms: they would turn the new letters back into the old ones.
+            l.scripts.iter_mut().filter(|s| s.0 == *b"arab").for_each(|s| s.1.iter_mut().for_each(|x| x.1.retain(|f| !all_joined.contains(&f.0) && !arabic::OWN.contains(&f.0))));
             for (i, (t, k)) in list.into_iter().enumerate() {
                 l.new.push(k);
                 l.add(Some(*b"arab"), t, &[first + i as u16]);

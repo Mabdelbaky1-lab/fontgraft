@@ -151,6 +151,25 @@ fn arabic_joins_from_edge_to_edge() {
     let (_, j, _) = mix(&mut s, "{\"name\":\"Palm\",\"letters\":{\"font\":1},\"arabic\":{\"font\":6}}", "regular");
     assert!(j.get("made").get("notes").list().iter().any(|n| n.get("code").str() == Some("arabic_not_possible")));
 }
+/// Letters with an Arabic of their own (Kawkab Mono, Cascadia, DejaVu): their old rules must not bring back the old forms. All forms come from the chosen font.
+#[test]
+fn the_chosen_arabic_wins_over_the_arabic_of_the_letters() {
+    let mut s = session(&["KawkabMono-Regular.ttf", "alyamama-arabic.ttf"]);
+    for (font, style) in [(2, "regular"), (1, "italic")] {
+        let (f, _, _) = mix(&mut s, &format!("{{\"name\":\"Palm\",\"letters\":{{\"font\":1}},\"arabic\":{{\"font\":{font}}}}}"), style);
+        let (r, arab) = (Rules::read(&f).unwrap(), [*b"arab"]);
+        // The old codes always hold the finished forms of the chosen font: end, beginning, middle.
+        for (c, code) in [(0x628, 0xFE8F), (0x633, 0xFEB1), (0x639, 0xFEC9), (0x647, 0xFEE9), (0x64A, 0xFEF1), (0x6A9, 0xFB8E)] {
+            for (k, t) in [(1, b"fina"), (2, b"init"), (3, b"medi")] {
+                let mut b = row(&f, &[c]).unwrap();
+                swap(&r, &r.swap.of(&arab, &[*b"ccmp", *b"locl"]), &mut b);
+                swap(&r, &r.swap.of(&arab, &[*t]), &mut b);
+                swap(&r, &r.swap.of(&arab, &[*b"rlig"]), &mut b);
+                assert_eq!((b.len(), f.outline(b[0].g as usize)), (1, f.outline(f.glyph(code + k).unwrap() as usize)), "U+{c:04X} {} in {style}", String::from_utf8_lossy(t));
+            }
+        }
+    }
+}
 #[test]
 fn arrows_do_not_work_inside_arabic() {
     let mut s = session(&[L, "KawkabMono-Regular.ttf"]);
