@@ -88,6 +88,21 @@ const EXCUSED: &[(&str, &str)] = &[
     ("you may not offer or impose any additional or different terms", "public license"), ("where exceptions and limitations apply", "public license"), ("creative commons does not authorize the use of the trademark", "public license"),
     ("for any purpose, commercial or non-commercial", "unencumbered software released into the public domain"),
 ];
+/// The same in other languages, as pieces of words (small letters, Arabic without its marks).
+const ELSEWHERE: &[&str] = &["verboten", "untersagt", "nicht gestattet", "nicht erlaubt", "kommerziell", "interdit", "commerciale", "prohibid", "proibid", "vietat", "comercial", "запрещ", "коммерч",
+    "ممنوع", "يمنع", "يحظر", "محظور", "لا يجوز", "لا يسمح", "غير مسموح", "غير تجاري", "غير التجاري", "禁止", "不得", "금지"];
+/// "Not allowed" and "change" in Arabic: together in one sentence they forbid the change.
+const NEVER_AR: (&[&str], &[&str]) = (&["ممنوع", "يمنع", "يحظر", "محظور", "لا يجوز", "لا يسمح", "غير مسموح"], &["تعديل", "تغيير", "تحوير", "تعدل", "تغير"]);
+/// The words of a notice such as "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at ...".
+/// No list of forbidding words is ever complete, so in the licence field of a font a sentence counts as harmless only when ALL its words stand here.
+const NOTICE: &[&str] = &["this", "these", "the", "a", "an", "font", "fonts", "software", "typeface", "typefaces", "family", "code", "mono", "it", "its", "is", "are", "be", "was", "has", "been", "licensed", "licenced", "license", "licence", "licensing", "released", "distributed", "available", "published", "provided",
+    "under", "with", "without", "as", "on", "at", "in", "of", "or", "and", "by", "to", "also", "copied", "below", "above", "here", "inside", "see", "read", "please", "visit", "file", "files", "text", "txt", "full", "complete", "copy", "terms", "conditions", "details", "information", "more", "faq",
+    "basis", "warranty", "warranties", "any", "kind", "either", "express", "implied", "for", "specific", "language", "permissions", "limitations", "governing", "your", "use", "version", "later", "all", "rights", "reserved", "copyright", "notice",
+    "sil", "international", "open", "ofl", "free", "apache", "mit", "bsd", "cc", "cc0", "zero", "universal", "creative", "commons", "attribution", "public", "domain", "dedication", "gust", "wtfpl", "unlicense", "permissive", "source", "faqs", "v"];
+/// More words, when the sentence says "anything" or "any purpose": "You may use it for commercial projects, open source projects, or anything really."
+const GENEROUS: &[&str] = &["you", "can", "may", "anything", "purpose", "really", "almost", "want", "commercial", "project", "projects", "gpl", "friendly", "icon", "icons", "collection", "web", "desktop", "both"];
+const KNOWN_PLACES: &[&str] = &["scripts.sil.org/", "openfontlicense.org", "sil.org", "apache.org/licenses", "opensource.org/licens", "creativecommons.org/", "mit-license.org", "unlicense.org", "wtfpl.net", "gust.org.pl/"];
+
 /// "Is licensed under ...": only such words before the name of a licence grant something.
 const GIVES: &[&str] = &["licensed under", "licenced under", "released under", "distributed under", "available under", "published under", "provided under", "is under", "are under", "license:", "licence:", "licensed with"];
 /// After the name of the licence: words that take a part of it back, "for non-profit use", "to our customers", "but ...".
@@ -99,6 +114,19 @@ const NOT_THE_FONT: &[&str] = &["program", "programs", "tool", "tools", "editor"
 /// Small letters, without changing the length of the text.
 fn low(s: &str) -> String {
     s.chars().map(|c| c.to_ascii_lowercase()).collect()
+}
+/// Small letters of every script, and Arabic without the marks that nobody has to write.
+fn bare(s: &str) -> String {
+    s.chars().filter(|c| !matches!(c, '\u{640}' | '\u{64B}'..='\u{652}')).flat_map(char::to_lowercase).collect()
+}
+/// "HalberdMonoTrial" -> "Halberd Mono Trial"
+fn uncamel(s: &str) -> String {
+    let mut o = String::new();
+    for c in s.chars() {
+        if c.is_uppercase() && o.chars().last().is_some_and(char::is_lowercase) { o.push(' '); }
+        o.push(c);
+    }
+    o
 }
 /// All kinds of blanks, also many of them, become one.
 fn one_line(s: &str) -> String {
@@ -208,8 +236,48 @@ fn refusal(t: &str) -> Option<String> {
     sentences(t).into_iter().find(|x| {
         let s = low(x);
         let hit = NEVER.iter().any(|w| s.contains(w)) || any_word(&s, &["forbidden", "prohibited", "not permitted", "not allowed"]) && ["modif", "alter", "chang", "adapt", "derivative"].iter().any(|w| s.contains(w));
-        hit && !excused(&s, t)
+        let b = bare(x);
+        hit && !excused(&s, t) || NEVER_AR.0.iter().any(|w| b.contains(w)) && NEVER_AR.1.iter().any(|w| b.contains(w))
     }).map(|x| short(&x))
+}
+/// A line of an owner. Its names are free text.
+fn of_an_owner(s: &str) -> bool {
+    s.contains("(c) ") || s.contains('©') || s.contains("reserved font name")
+        || words_at(s, "copyright").iter().any(|i| { let r = s[i + 9..].trim_start(); r.starts_with(|c: char| c.is_ascii_digit()) || r.starts_with("by ") || r.starts_with("the ") })
+}
+/// Does this sentence (small letters) out of the text `t` say nothing but what every free licence says?
+fn harmless(s: &str, t: &str, family: &[String]) -> bool {
+    let generous = any_word(s, &["anything", "any purpose"]);
+    of_an_owner(s) || excused(s, t) || s.split_whitespace().all(|w| {
+        let w = w.trim_matches(|c: char| !c.is_alphanumeric());
+        if w.contains('/') || w.contains("www.") { return KNOWN_PLACES.iter().any(|p| link(w).starts_with(p)); }
+        w.split(|c: char| !c.is_alphanumeric()).all(|w| w.is_empty() || w.chars().all(|c| c.is_ascii_digit()) || NOTICE.contains(&w) || generous && GENEROUS.contains(&w) || family.iter().any(|f| f == w))
+    })
+}
+/// Is a whole licence in this text, other than the OFL? Such a text is long and is read with the lists of words.
+fn whole_text(t: &str) -> bool {
+    let all = low(&one_line(t));
+    KNOWN.iter().any(|l| l.name != "OFL" && !l.full.is_empty() && l.full.iter().all(|f| all.contains(f)))
+}
+/// The first sentence in the licence field of a font that is not harmless.
+fn strange(t: &str, family: &[String]) -> Option<String> {
+    if whole_text(t) { return None; }
+    let mut all: Vec<String> = Vec::new();
+    for x in sentences(t) {
+        // "Copyright 2024 by A. Person" is one sentence.
+        match all.last_mut() { Some(l) if of_an_owner(&low(l)) && l.trim_end_matches('.').rsplit(' ').next().is_some_and(|w| w.chars().count() == 1) => { l.push(' '); l.push_str(&x); } _ => all.push(x) }
+    }
+    all.into_iter().find(|x| { let s = low(x); !harmless(&s, t, family) || limits(&s) && !excused(&s, t) }).map(|x| short(&x))
+}
+/// "Commercial use requires a licence", "only with our permission": in a sentence (small letters) that is not out of a licence.
+fn limits(s: &str) -> bool {
+    any_word(s, &["not", "no", "only", "need", "needs", "needed", "require", "requires", "required", "without", "unless", "except", "ask"]) && any_word(s, &["commercial", "commercially", "permission", "licence", "license", "modify", "modification", "modifications", "redistribute"])
+        && !s.contains("warranties or conditions")
+}
+/// The same in the lines of the owner and in the description, where free text is normal.
+fn limited(t: &str) -> Option<String> {
+    if whole_text(t) { return None; }
+    sentences(t).into_iter().find(|x| { let s = low(x); limits(&s) && !excused(&s, t) }).map(|x| short(&x))
 }
 /// The first sentence with a "no" shortly before a word for a change, in any other form: "must not be altered", "no part of it may be changed".
 /// It is not enough to call a font forbidden, but enough not to believe a free licence.
@@ -224,7 +292,7 @@ fn soft_no(t: &str) -> Option<String> {
 }
 /// The first sentence that sounds like a font that is sold or lent.
 fn doubt(t: &str) -> Option<String> {
-    sentences(t).into_iter().find(|x| { let s = low(x); (any_word(&s, SOLD) || s.contains("rights reserved") && any_word(&s, &["not", "unlike", "except", "only"])) && !excused(&s, t) }).map(|x| short(&x))
+    sentences(t).into_iter().find(|x| { let s = low(x); let b = bare(x); ELSEWHERE.iter().any(|w| b.contains(w)) || (any_word(&s, SOLD) || s.contains("rights reserved") && any_word(&s, &["not", "unlike", "except", "only"])) && !excused(&s, t) }).map(|x| short(&x))
 }
 fn from_ofl(s: &str) -> bool {
     s.len() > 30 && low(&one_line(OFL)).contains(s)
@@ -363,6 +431,9 @@ pub fn names_kept(s: &str) -> (Vec<String>, bool) {
     let quote = |c: char| matches!(c, '"' | '\u{201C}' | '\u{201D}' | '\u{2018}' | '\u{2019}' | '\'' | '\u{AB}' | '\u{BB}');
     let (mut v, mut unread) = (Vec::new(), false);
     let mut at: Vec<(usize, usize)> = l.match_indices("reserved font name").map(|x| (x.0, 18)).chain(words_at(&l, "rfn").into_iter().map(|i| (i, 3))).collect();
+    // "with Reserved Font Quill and Reed", "with the reserved names Quill and Reed"
+    at.extend(l.match_indices("with reserved font ").filter(|x| !l[x.0 + 19..].trim_start().starts_with("name")).map(|x| (x.0 + 5, 13)));
+    at.extend(l.match_indices("reserved name").map(|x| (x.0, 13)).filter(|x| ["with", "with the"].iter().any(|w| l[..x.0].trim_end().ends_with(w))));
     at.sort();
     for (i, len) in at {
         let before = l[..i].trim_end();
@@ -395,6 +466,7 @@ pub fn names_kept(s: &str) -> (Vec<String>, bool) {
                 split_names(rest, &mut found);
             }
         }
+        for x in &mut found { if !x.contains('(') { *x = x.trim_end_matches([')', '.', ' ']).to_string(); } }
         found.retain(|x| x.chars().any(|c| c.is_alphanumeric()) && x.len() < 60 && !x.starts_with('<'));
         if found.is_empty() { unread = true; }
         v.extend(found);
@@ -435,7 +507,8 @@ pub fn read(texts: &[(&'static str, String)], embedding: u16, family: &str) -> L
     }
     let own: Texts = texts.iter().filter(|t| t.0 != "text" && t.0 != "name").collect();
     let beside: Texts = texts.iter().filter(|t| t.0 == "text" && !t.1.trim().is_empty()).collect();
-    let copyright = texts.iter().filter(|t| t.0 == "copyright").map(|t| t.1.as_str()).collect::<Vec<_>>().join("\n");
+    let mut copyright = texts.iter().filter(|t| t.0 == "copyright").map(|t| t.1.as_str()).collect::<Vec<_>>().join("\n");
+    if texts.iter().any(|t| t.0 == "licence" && low(&t.1).contains("all rights reserved")) { copyright.push_str("\nAll rights reserved."); }
     let first = |list: &Texts, f: &dyn Fn(&str) -> Option<String>| list.iter().find_map(|(p, t)| f(t).map(|s| (*p, s)));
     let fits = |list: &Texts| KNOWN.iter().find_map(|n| first(list, &|t| if n.answer < Answer::NotClear { granted(t, n) } else { mentioned(t, n) }).map(|x| (n, x)));
     // A stricter licence for a part of the font, or for a part of what lies beside it.
@@ -477,13 +550,15 @@ pub fn read(texts: &[(&'static str, String)], embedding: u16, family: &str) -> L
         if let Some((p, s)) = against.or_else(|| first(&beside, &refusal)) {
             (l.answer, l.name, l.place, l.proof) = (Answer::Forbidden, "", p, s);
         } else if l.name.is_empty() {
-            if let Some((p, t)) = texts.iter().find(|t| t.0 != "name" && !t.1.trim().is_empty()) { (l.place, l.proof) = (p, sentences(t).first().map_or(String::new(), |s| short(s))); }
+            if let Some((p, t)) = texts.iter().find(|t| t.0 != "name" && !t.1.trim().is_empty()) { (l.place, l.proof) = (p, short(t)); }
         }
     }
     if l.answer < Answer::NotClear {
         // One word of a sold font, or a reserved name that cannot be read: a person has to look.
-        let sample = || core::iter::once(("name", family)).chain(texts.iter().filter(|t| t.0 == "name").map(|t| (t.0, t.1.as_str()))).find(|t| any_word(&low(t.1), SAMPLE) || doubt(t.1).is_some()).map(|t| (t.0, short(t.1)));
-        if let Some((p, s)) = first(&own, &doubt).or_else(sample).or(unread) { (l.answer, l.place, l.proof) = (Answer::NotClear, p, s); }
+        let words = plain_words(family);
+        let limit = || own.iter().find_map(|(p, t)| match *p { "licence" => strange(t, &words), "address" => None, _ => limited(t) }.map(|s| (*p, s)));
+        let sample = || core::iter::once(("name", family)).chain(texts.iter().filter(|t| t.0 == "name").map(|t| (t.0, t.1.as_str()))).find(|t| any_word(&low(&uncamel(t.1)), SAMPLE) || doubt(&uncamel(t.1)).is_some()).map(|t| (t.0, short(t.1)));
+        if let Some((p, s)) = first(&own, &doubt).or_else(sample).or(unread).or_else(limit) { (l.answer, l.place, l.proof) = (Answer::NotClear, p, s); }
     }
     l.reserved.extend(match l.name { "Bitstream Vera" => &["Bitstream", "Vera"][..], "Ubuntu Font Licence" => &["Ubuntu"], _ => &[] }.iter().map(|w| w.to_string()));
     l.reserved.sort();
@@ -505,7 +580,7 @@ pub fn read(texts: &[(&'static str, String)], embedding: u16, family: &str) -> L
 }
 /// `beside`: the text of a licence file that lay beside the font, or "".
 pub fn of(f: &Font, beside: &str) -> Licence {
-    let places = [("licence", 13), ("copyright", 0), ("address", 14), ("trademark", 7), ("description", 10), ("name", 1), ("name", 16), ("name", 4), ("name", 5)];
+    let places = [("licence", 13), ("copyright", 0), ("address", 14), ("trademark", 7), ("description", 10), ("name", 1), ("name", 16), ("name", 4), ("name", 5), ("name", 6)];
     let mut texts: Vec<(&'static str, String)> = places.iter().flat_map(|(p, i)| f.names(*i).into_iter().map(move |t| (*p, t))).collect();
     texts.extend([("copyright", f.notice()), ("text", beside.to_string())]);
     read(&texts, f.table(b"OS/2").u16(8), &f.family())

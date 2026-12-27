@@ -26,6 +26,8 @@ target/release/fontgraft make families/full.json OUT
 
 **Output** is always TrueType (.ttf). OTF letters become curves of that kind, at most 0.04 % of the em away. The letters of the first font stay byte for byte, with their hints, as long as nothing about them changes. Hints get lost with OTF, a variable font away from its default, a made bold or italic, or another cell; the note says so.
 
+**The licence reader** (`core/src/licence.rs`) says "allowed" only with a proof and with nothing against it. No list of forbidding words is ever complete. So in the licence field of a free font every sentence has to consist of words that such notices always use; one unknown sentence, in any language, makes the answer "not clear", and the page shows this sentence. Whole licence texts, the lines of the owner and the description are free text: they are read with lists of words, also in other languages. A "no" to changes in Arabic is a "no".
+
 **Cell and line.** The regular style decides: width of the cell, line, size of the Arabic, which letters get two cells. All other styles follow, also from another font with other units (size = target cell / own cell). One line height is written into all three places that programs read (hhea, typo, win). Choice between them: as the known icon patcher does it.
 
 **Fixed width.** Every width is 0 or whole cells. Set: `isFixedPitch`, PANOSE 9, average width = cell. A sign of the first font with another width is put into the middle of its cells.
@@ -177,8 +179,8 @@ No crate, no npm package. The table in `icons.rs` follows the public description
 | Web module against command line, in Node and in the script engine of Safari | 38 files each | byte for byte the same |
 | Random mixes | 8,000 | 6,225 fonts, the rest refused with a reason, 0 stops |
 | Damaged fonts, with a stop at every overflow of a number | 60,000 | 40,597 fonts, 0 stops, slowest 30 ms |
-| Tests in Rust | 41: 10 for licences (60 texts that must never be allowed), 13 for fonts as people drop them, 18 for mixes | good |
-| The licence reader against all fonts of one Mac | 773 fonts, only their words | 162 allowed, all of them really OFL; no other one |
+| Tests in Rust | 45: 14 for licences (about 100 texts that must never be allowed), 13 for fonts as people drop them, 18 for mixes | good |
+| The licence reader against all fonts of one Mac | 1,013 fonts, only their words | 345 allowed (OFL, Bitstream Vera, Apache), as many as before the reader wanted to know every sentence |
 | The module itself (`web/try.mjs`) | 1,000 damaged fonts at every check | 0 stops |
 | "Nothing is sent" | the module imports no function; no request in Chrome, `connect-src 'none'` | good |
 

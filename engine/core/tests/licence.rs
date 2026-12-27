@@ -194,7 +194,7 @@ fn free_ones_with_long_texts() {
         ("Unlicense", "licence", "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nWe make this dedication for the benefit of the public at large and to the detriment of our heirs and successors.\n\nFor more information, please refer to <https://unlicense.org>".into(), Allowed, "Unlicense"),
         ("old and with a tool", "copyright", old.into(), Allowed, "OFL"),
         ("the text copied inside", "licence", copied, NewName, "OFL"),
-        ("friendly to the GPL", "licence", icons.into(), Allowed, "Apache 2.0"),
+        ("friendly to the GPL", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n\n{icons}"), Allowed, "Apache 2.0"),
         ("Vera", "licence", vera.into(), NewName, "Bitstream Vera"),
         ("grown out of Vera", "licence", dejavu, NewName, "Bitstream Vera"),
         ("half Vera, half MIT", "licence", halfway, NewName, "Bitstream Vera"),
@@ -258,4 +258,65 @@ fn torn_texts_never_stop_the_reader() {
         let (head, all) = fontgraft_core::licence::sets(&t[2].1);
         assert_eq!(head.to_string() + &all.iter().map(|s| s.text).collect::<String>(), t[2].1, "cutting a text into its parts loses nothing");
     }
+}
+
+/// Found by a stranger with 28 invented fonts: a free licence in the first sentence, and a "but" in words that no list had foreseen, also in other languages.
+/// So the licence field of a free font may hold only sentences that the reader knows.
+#[test]
+fn every_sentence_beside_a_free_licence_is_known() {
+    let ofl = "This Font Software is licensed under the SIL Open Font License, Version 1.1.";
+    let yours = format!("Copyright 2024 The Halberd Mono Project Authors\n\n{OFL}");
+    let mut wrong = Vec::new();
+    for l in [
+        "OFL. Commercial use is not allowed without written permission.", "OFL. Commercial use requires a paid agreement with Halberd Type.", "OFL. Kommerzielle Nutzung und Veränderung sind untersagt.",
+        "OFL. Toute modification est interdite.", "OFL. يُمنع تعديل الخط أو بيعه.", "OFL. Prohibida la modificación.", "OFL. Изменение шрифта запрещено.", "SIL Open Font License 1.1。改変・再配布を禁止します。",
+        "OFL. Students and schools may use it freely, everybody else needs a licence from us.", "OFL. This copy is for the website halberd.example alone.", "OFL. Additional terms of Halberd Type apply.",
+        "OFL. This permission ended on 1 January 2026.", "OFL. Written permission is needed before you change the letters.", "OFL. Web use only.", "OFL. See https://halberd.example/terms", "SIL Open Font License, web use excluded",
+        "This font is licensed under the SIL Open Font License, everything else on request.",
+    ] {
+        let l = l.replace("OFL.", ofl);
+        let r = read(&[("licence", l.clone()), ("copyright", "Copyright 2024 Halberd Type".into())], 0, "Halberd Mono");
+        if r.answer != NotClear { wrong.push(format!("{l} -> {r:?}")); }
+        // The same words, and the free licence only in the text beside the font.
+        let rest = l.replace(ofl, "");
+        if rest != l {
+            let r = read(&[("licence", rest), ("copyright", "Copyright 2024 Halberd Type".into()), ("text", yours.clone())], 0, "Halberd Mono");
+            if r.answer < NotClear { wrong.push(format!("beside: {l} -> {r:?}")); }
+        }
+    }
+    // The same in the lines of the owner and in the description, where free text is normal.
+    for (place, t) in [("copyright", "Copyright 2024 Halberd Type. Commercial use requires a licence."), ("description", "Kommerzielle Nutzung ist verboten."), ("trademark", "لا يجوز تعديل هذا الخط"), ("description", "You need our permission before you change it."), ("name", "HalberdMonoTrial-Regular"), ("name", "HalberdDemo")] {
+        let r = read(&[("licence", ofl.into()), (place, t.into())], 0, "Halberd Mono");
+        if r.answer < NotClear { wrong.push(format!("{place}: {t} -> {r:?}")); }
+    }
+    assert!(wrong.is_empty(), "{} wrongly allowed:\n{}", wrong.len(), wrong.join("\n"));
+}
+#[test]
+fn a_no_in_arabic_is_a_no() {
+    for l in ["جميع الحقوق محفوظة. لا يجوز تعديل هذا الخط ولا توزيعه.", "يُمنَع تعديل الخط", "تغيير الخط محظور"] {
+        assert_eq!(read(&[("licence", l.into())], 0, "Halberd Mono").answer, Forbidden, "{l}");
+    }
+    assert_eq!(read(&[("licence", "يجوز تعديل هذا الخط".into())], 0, "Halberd Mono").answer, NotClear);
+}
+/// More ways in which real makers write it.
+#[test]
+fn free_ones_say_it_in_known_words() {
+    for l in [
+        "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with an FAQ at: http://scripts.sil.org/OFL",
+        "Copyright (c) 2009-2010, Oasis Science, Inc. (<www.oasis.example>) Copyright (c) 2014-2018 Palm Academy (<www.palm.example>), with Reserved Font Name Oasis_Main. This Font Software is licensed under the SIL Open Font License, Version 1.1. This license available with a FAQ at: http://scripts.sil.org/OFL",
+        "Copyright (c) 2010-2013 by Oasis A. Person (http://www.oasis.example/) with Reserved Font Name \"Reed\". Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).",
+        "This Font Software is licensed under the SIL Open Font License, Version 1.1. See the file OFL.txt for the full text.",
+        "This font is free software, released under the terms of the MIT License.",
+    ] {
+        let r = read(&[("licence", l.into()), ("copyright", "Copyright 2024 Oasis. All rights reserved.".into())], 0, "Oasis Mono");
+        assert!(r.answer < NotClear, "{l} -> {r:?}");
+    }
+}
+#[test]
+fn names_kept_back_in_other_words() {
+    let of = |t: &str| reserved(&format!("Copyright 2024 Halberd Type {t}\n\n{OFL}"));
+    assert_eq!(of("with Reserved Font Quill, Halberd and Reed."), ["Halberd", "Quill", "Reed"]);
+    assert_eq!(of("(Reserved Font Name Quill)"), ["Quill"]);
+    assert_eq!(of("with the reserved names \"Quill\" and \"Reed\"."), ["Quill", "Reed"]);
+    assert_eq!(names_kept("The Reserved Font Quill is ours.").0, ["Quill is ours"; 0]);
 }
