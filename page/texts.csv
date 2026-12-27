@@ -196,7 +196,7 @@ note.row_changes_width,{row} changes its width when joined. Columns may move.,ي
 note.no_such_choice,This shape is not in every style: {tag},هذا الشكل ليس في كل الأنماط: {tag},note; details
 note.zero_not_possible,The tool cannot build this zero for this font. Look below for a zero that the font has itself.,لا تستطيع الأداة صنع هذا الصفر لهذا الخط. انظر في الأسفل، فقد تجد في الخط نفسه صفرًا آخر.,note; details
 note.letters_resized,"One style has another size inside. It is set to {percent} percent, so that the columns stay.",لأحد الأنماط حجم مختلف، فضُبط على {percent} بالمئة لتبقى الأعمدة مستقيمة.,note; styles
-note.odd_widths,"Signs of the font with another width, set into whole cells: {count}",رموز في الخط بعرض مختلف وُضعت في خانات كاملة: {count},note; letters
+note.odd_widths,"Signs of the font with another width, set into whole cells: {count} ({signs})",رموز في الخط بعرض مختلف وُضعت في خانات كاملة: {count} ({signs}),note; letters
 note.lines_have_gaps,Lines of tables may show gaps at this line height.,قد تظهر فجوات في خطوط الجداول عند هذا الارتفاع.,note; details
 note.otf_becomes_ttf,This .otf font becomes a .ttf. On old screens small text can look a little softer.,يتحول خط ‎.otf هذا إلى ‎.ttf. قد يبدو النص الصغير أنعم قليلًا على الشاشات القديمة.,note; letters
 note.rules_damaged,The rules inside this font are damaged. Its own joined signs and variants are left out.,القواعد داخل هذا الخط تالفة، فاستُبعدت رموزه الموصولة وأشكاله الأخرى.,note; letters
@@ -216,7 +216,7 @@ note.letters_pressed,The letters of this font have different widths and are pres
 note.no_such_drawing,The tool has no drawing for {row}.,لا يوجد لدى الأداة رسم للرمز {row}.,note; joined signs; only with the command line
 part.size,{n} MB,{n} ميغابايت,size of a part that is not loaded yet; also behind the page without internet
 lic.wait,The licences are read as soon as every part is here.,تُقرأ الرخص بعد اكتمال تحميل الأجزاء.,licence line while a part is on its way
-view.beforefile,Your font as “before”,اختر خطك السابق للمقارنة,button beside the switch Compare; opens a file
+view.beforefile,Your font as “before”,خطك السابق,button beside the switch Compare; opens a file
 keep.offline,Save this page to use it without the internet,احفظ هذه الصفحة لاستعمالها دون إنترنت,"end of the choices; link, the size stands behind it"
 keep.source,The program is free and open (MIT):,البرنامج مجاني ومفتوح المصدر (MIT):,end of the choices; the address follows
 weight.label,Weight,الوزن,"letters and Arabic; slider, only for a font with many weights"
