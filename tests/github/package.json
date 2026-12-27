@@ -1,0 +1,9 @@
+{
+  "name": "fontgraft-checks",
+  "description": "Only for the checks on GitHub: the browsers that a developer does not have at hand. Nobody needs this to build or to use Fontgraft.",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
