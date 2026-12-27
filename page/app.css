@@ -134,7 +134,7 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
 .lic.ask::before{background:var(--i);border-radius:2px}.lic.no::before{background:var(--bad);border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 .lic.ask::after,.lic.no::after{border:0;transform:none;inset-inline-start:7px;top:5px;width:3px;height:11px;background:linear-gradient(var(--sheet) 0 6px,transparent 6px 8px,var(--sheet) 8px)}
 .small{background:none;border:1px solid currentColor;border-radius:var(--r);padding:3px 11px;cursor:pointer;min-height:32px;font-size:15px}.fault+.small{margin-top:7px}
-.lic.wait::before{background:none;border:2px solid var(--edge)}.lic.wait::after{display:none}
+.lic:empty::before,.lic:empty::after{display:none}.lic.wait::before{background:none;border:2px solid var(--edge)}.lic.wait::after{display:none}
 .lic button{display:block;margin-top:6px;background:none;border:1px solid var(--ink);border-radius:var(--r);padding:3px 11px;cursor:pointer}
 .lic label{display:flex;gap:8px;margin-top:6px;align-items:start}.lic input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--ink)}
 .hint a{color:inherit;text-underline-offset:3px}

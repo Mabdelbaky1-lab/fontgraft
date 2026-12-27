@@ -27,6 +27,7 @@
   <button type="button" id="lang" data-t="top.lang"></button>
 </header>
 <p class="old" id="old" hidden data-t="err.old"></p>
+<!--web--><p class="old" id="stuck" hidden>The page did not arrive completely. Load it again. To use it from your disk, open fontgraft.html instead.<br><span lang="ar" dir="rtl">لم تصل الصفحة كاملة. أعد تحميلها. ولاستعمالها من جهازك افتح الملف <bdi>fontgraft.html</bdi> بدلًا منها.</span></p><!--/web-->
 <noscript><p class="old">This page builds the font with JavaScript in your browser. Turn JavaScript on to use it.<br><span lang="ar" dir="rtl">تصنع هذه الصفحة الخط بلغة JavaScript داخل متصفحك. فعّلها لتستعمل الصفحة.</span></p></noscript>
 <main>
   <section class="stage" id="stage" dir="ltr">
@@ -87,7 +88,7 @@
       <div class="nm"><label for="name" data-t="name.label"></label>
       <input id="name" type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="namehint"></div>
       <p class="hint" id="namehint" aria-live="polite"></p>
-      <div class="lic" id="lic" role="status"></div>
+      <div class="lic wait" id="lic" role="status"></div>
       <details id="licall"><summary data-t="lic.show"></summary><div id="licparts"></div></details>
       <details id="known" hidden><summary></summary><ul id="knownlist"></ul></details>
       <p class="fault" id="fault" role="status"></p><button type="button" id="retry" class="small" hidden data-t="err.again"></button>

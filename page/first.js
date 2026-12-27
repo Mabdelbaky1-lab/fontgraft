@@ -6,3 +6,5 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel
   const l = q.get('lang') || v.lang || (navigator.language || '').slice(0, 2); if (l === 'ar') { h.lang = 'ar'; h.dir = 'rtl'; h.dataset.hold = 1 } // the English words of the file stay hidden until the Arabic ones are there
   h.dataset.look = q.get('look') || v.look || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
 })();
+// The words and the tool come with the next script. When it does not arrive, the page says so instead of standing there dead.
+addEventListener('error', e => { if (/parts\/page\.js/.test(e.target?.src || '')) { const h = document.documentElement; delete h.dataset.hold; document.getElementById('stuck').hidden = false } }, true);
