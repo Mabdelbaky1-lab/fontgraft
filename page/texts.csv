@@ -77,7 +77,7 @@ view.withicons,With icons,مع أيقونات,prompt
 view.blocks,Blocks,كتل,prompt
 view.paste,Paste your own prompt,الصق موجّهك هنا,prompt; own text
 view.sources,Colour by source,لوّن حسب المصدر,preview; switch
-view.compare,Compare with before,قارن بالسابق,preview; switch
+view.compare,Compare,قارن بالسابق,preview; switch
 view.before,Before,قبل,compare
 view.after,Your mix,توليفتك,compare
 view.slide,Move between before and your mix,انتقل بين السابق وتوليفتك,read aloud for the slider
@@ -216,7 +216,7 @@ note.letters_pressed,The letters of this font have different widths and are pres
 note.no_such_drawing,The tool has no drawing for {row}.,لا يوجد لدى الأداة رسم للرمز {row}.,note; joined signs; only with the command line
 part.size,{n} MB,{n} ميغابايت,size of a part that is not loaded yet; also behind the page without internet
 lic.wait,The licences are read as soon as every part is here.,تُقرأ الرخص بعد اكتمال تحميل الأجزاء.,licence line while a part is on its way
-view.beforefile,Your font as “before”,خطك السابق,button beside the switch Compare; opens a file
+view.beforefile,Your old font,خطك السابق,button beside the switch Compare; opens a file
 keep.offline,Save this page to use it without the internet,احفظ هذه الصفحة لاستعمالها دون إنترنت,"end of the choices; link, the size stands behind it"
 keep.source,The program is free and open (MIT):,البرنامج مجاني ومفتوح المصدر (MIT):,end of the choices; the address follows
 weight.label,Weight,الوزن,"letters and Arabic; slider, only for a font with many weights"
