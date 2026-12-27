@@ -45,6 +45,7 @@ target/release/fontgraft make families/full.json OUT
 - Joined signs do not work inside Arabic text: `=>` would point the wrong way.
 - Refused: fonts whose letters climb (Aref Ruqaa), fonts without forms. Left out: long ligatures, الله as one drawing, Quran signs.
 - Upright also in the italic styles.
+- Letters with an Arabic of their own (Kawkab Mono, Cascadia) lose their rules for it: all forms come from the chosen font.
 
 **Bold and italic that do not exist:** first from a variable font (weight 700), then made: 5.5 % of the cell thicker, slope 10°. Lines, blocks and icons never change.
 
@@ -176,7 +177,7 @@ No crate, no npm package. The table in `icons.rs` follows the public description
 | Web module against command line, in Node and in the script engine of Safari | 38 files each | byte for byte the same |
 | Random mixes | 8,000 | 6,225 fonts, the rest refused with a reason, 0 stops |
 | Damaged fonts, with a stop at every overflow of a number | 60,000 | 40,597 fonts, 0 stops, slowest 30 ms |
-| Tests in Rust | 40: 10 for licences (60 texts that must never be allowed), 13 for fonts as people drop them, 17 for mixes | good |
+| Tests in Rust | 41: 10 for licences (60 texts that must never be allowed), 13 for fonts as people drop them, 18 for mixes | good |
 | The licence reader against all fonts of one Mac | 773 fonts, only their words | 162 allowed, all of them really OFL; no other one |
 | The module itself (`web/try.mjs`) | 1,000 damaged fonts at every check | 0 stops |
 | "Nothing is sent" | the module imports no function; no request in Chrome, `connect-src 'none'` | good |
