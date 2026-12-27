@@ -4,7 +4,7 @@ const program = process.env.CHROME || (process.platform === 'darwin' ? '/Applica
 export async function start(run, { w, h, scale, mobile, dark, motion }) {
   const tmp = root + '/.tmp'; fs.mkdirSync(tmp, { recursive: true }); const prof = fs.mkdtempSync(tmp + '/chrome-'), down = prof + '/down'; fs.mkdirSync(down);
   const c = spawn(program, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--use-mock-keychain', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
-  process.on('exit', () => c.kill('SIGKILL')); const [, , , o, a] = c.stdio, wait = new Map(), log = [], net = [], ours = []; let id = 0, rest = Buffer.alloc(0), session; o.on('error', () => { });
+  const end = () => c.kill('SIGKILL'); process.on('exit', end); const [, , , o, a] = c.stdio, wait = new Map(), log = [], net = [], ours = []; let id = 0, rest = Buffer.alloc(0), session; o.on('error', () => { });
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => { const n = ++id; wait.set(n, { ok, no, method }); o.write(JSON.stringify({ id: n, method, params, sessionId }) + '\0') }), cdp = (m, p) => send(m, p, session);
   const on = { // what the browser tells
     'Runtime.exceptionThrown': p => log.push('EXC ' + (p.exceptionDetails.exception?.description || p.exceptionDetails.text)), 'Runtime.consoleAPICalled': p => log.push('LOG ' + p.args.map(a => a.value ?? a.description).join(' ')), 'Log.entryAdded': p => log.push('MSG ' + p.entry.text),
@@ -26,5 +26,5 @@ export async function start(run, { w, h, scale, mobile, dark, motion }) {
     const shot = async (file, full) => { const r = await cdp('Page.captureScreenshot', { format: 'png', ...(full ? { captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: await js('document.documentElement.scrollHeight'), scale: 1 } } : {}) }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')) };
     const downloaded = async ext => { for (let i = 0; i < 200; i++) { const f = fs.readdirSync(down).find(f => f.endsWith(ext)); if (f) return down + '/' + f; await sleep(50) } throw new Error('no download ' + ext) };
     return await run({ js, mouse, key, insert: text => cdp('Input.insertText', { text }), goto: url => cdp('Page.navigate', { url }), drop, choose, shot, size, media, downloaded, log, net, ours, cdp });
-  } finally { const gone = new Promise(r => c.on('exit', r)); c.kill('SIGKILL'); await Promise.race([gone, sleep(3000)]); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }) }
+  } finally { const gone = new Promise(r => c.on('exit', r)); c.kill('SIGKILL'); await Promise.race([gone, sleep(3000)]); process.off('exit', end); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }) }
 }
