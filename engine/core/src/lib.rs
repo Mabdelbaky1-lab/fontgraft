@@ -11,6 +11,7 @@ pub mod draw;
 pub mod font;
 pub mod joined;
 pub mod json;
+pub mod kept;
 pub mod layout;
 pub mod licence;
 pub mod mix;

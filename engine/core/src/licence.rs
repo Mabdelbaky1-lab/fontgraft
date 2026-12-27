@@ -428,7 +428,9 @@ pub fn read(texts: &[(&'static str, String)], embedding: u16, family: &str) -> L
 }
 /// `beside`: the text of a licence file that lay beside the font, or "".
 pub fn of(f: &Font, beside: &str) -> Licence {
-    let texts: Vec<(&'static str, String)> = [("licence", 13), ("copyright", 0), ("address", 14), ("trademark", 7), ("description", 10)].iter().map(|(p, i)| (*p, f.name(*i).unwrap_or_default())).chain([("text", beside.to_string())]).collect();
+    let places = [("licence", 13), ("copyright", 0), ("address", 14), ("trademark", 7), ("description", 10), ("name", 1), ("name", 16), ("name", 4), ("name", 5)];
+    let mut texts: Vec<(&'static str, String)> = places.iter().flat_map(|(p, i)| f.names(*i).into_iter().map(move |t| (*p, t))).collect();
+    texts.extend([("copyright", f.notice()), ("text", beside.to_string())]);
     read(&texts, f.table(b"OS/2").u16(8), &f.family())
 }
 /// Two licences that both want the whole result for themselves cannot be mixed.

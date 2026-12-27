@@ -242,16 +242,15 @@ impl Font {
         }
         Some((out, w))
     }
-    /// The width of the cell, when all letters and signs of ASCII have the same.
+    /// The width of the cell, when all letters and signs of ASCII have the same. A slip of rounding (up to 0.3 % of the cell) does not count: the width of most signs wins.
     pub fn cell(&self) -> Option<f32> {
-        let mut w = None;
+        let mut all: Vec<(f32, usize)> = Vec::new();
         for c in 0x21..0x7F {
             let a = self.adv(self.glyph(c)? as usize);
-            if *w.get_or_insert(a) != a {
-                return None;
-            }
+            match all.iter().position(|x| x.0 == a) { Some(i) => all[i].1 += 1, None if all.len() < 4 => all.push((a, 1)), None => return None }
         }
-        w.filter(|w| *w > 0.0)
+        let w = all.iter().max_by_key(|x| x.1)?.0;
+        (w > 0.0 && all.iter().all(|x| (x.0 - w).abs() <= (w * 0.003).max(1.0))).then_some(w)
     }
     /// The upper edge of a letter, for the sizes of capitals and small letters.
     pub fn top(&self, c: char) -> Option<f32> {
@@ -277,9 +276,13 @@ impl Font {
         self.table(b"head").u16(44) & 2 != 0 || self.table(b"OS/2").u16(62) & 1 != 0
     }
     pub fn name(&self, id: u16) -> Option<String> {
+        self.names(id).into_iter().next()
+    }
+    /// Every text that the font has for this name, the best one first: other languages and other systems can say something else.
+    pub fn names(&self, id: u16) -> Vec<String> {
         let d = self.table(b"name");
         let at = d.u16(4) as usize;
-        let mut best: Option<(u8, String)> = None;
+        let mut all: Vec<(u8, String)> = Vec::new();
         for i in 0..d.u16(2) as usize {
             let r = 6 + i * 12;
             if d.u16(r + 6) != id {
@@ -287,17 +290,22 @@ impl Font {
             }
             let (p, lang, s) = (d.u16(r), d.u16(r + 4), d.part(at + d.u16(r + 10) as usize, d.u16(r + 8) as usize));
             let rank = match (p, lang) { (3, 0x409) => 0, (0, _) => 1, (1, 0) => 2, (3, _) => 3, _ => 4 };
-            if s.is_empty() || best.as_ref().is_some_and(|b| b.0 <= rank) {
-                continue;
-            }
             let text = if p == 1 {
-                s.0.iter().map(|b| match b { 0xA9 => '\u{A9}', 0xA8 => '\u{AE}', 0xAA => '\u{2122}', 0xD2 | 0xD3 => '"', 0xD4 | 0xD5 => '\'', 0xD0 | 0xD1 => '-', 0..=127 => *b as char, _ => '?' }).collect()
+                s.0.iter().map(|b| mac(*b)).collect()
             } else {
                 char::decode_utf16((0..s.len() / 2).map(|i| s.u16(i * 2))).map(|c| c.unwrap_or('?')).collect::<String>()
             };
-            best = Some((rank, text.trim().into()));
+            let text = text.trim();
+            if !text.is_empty() && all.len() < 200 { all.push((rank, text.into())); }
         }
-        best.map(|b| b.1).filter(|s| !s.is_empty())
+        all.sort_by_key(|x| x.0);
+        let mut out: Vec<String> = Vec::new();
+        all.into_iter().for_each(|x| if !out.contains(&x.1) { out.push(x.1) });
+        out
+    }
+    /// What the owner says inside the table of the outlines. Old OTF fonts often say it only there.
+    pub fn notice(&self) -> String {
+        self.cff.as_ref().map_or(String::new(), |c| c.said(self.table(b"CFF ")).trim().into())
     }
     pub fn family(&self) -> String {
         self.name(16).or_else(|| self.name(1)).unwrap_or_default()
@@ -351,6 +359,11 @@ pub fn parts(d: Data) -> Option<Vec<Part>> {
     }
 }
 
+/// The signs 128 to 255 of the old Mac.
+const MAC: &str = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\u{A0}ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔ\u{F8FF}ÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ";
+pub fn mac(b: u8) -> char {
+    if b < 128 { b as char } else { MAC.chars().nth(b as usize - 128).unwrap_or('?') }
+}
 fn characters(c: Data, n: usize) -> BTreeMap<u32, u16> {
     let mut m = BTreeMap::new();
     let rank = |i: usize| match (c.u16(4 + i * 8), c.u16(6 + i * 8)) { (3, 10) => 0, (0, 4 | 6) => 1, (3, 1) => 2, (0, 0..=3) => 3, (3, 0) => 4, _ => 9 };
@@ -398,6 +411,16 @@ fn characters(c: Data, n: usize) -> BTreeMap<u32, u16> {
                 }
             }
             _ => {}
+        }
+    }
+    // A font from before 2000 can know its characters only by the numbers of the old Mac.
+    if m.is_empty() {
+        for i in (0..(c.u16(2) as usize).min(64)).filter(|i| (c.u16(4 + i * 8), c.u16(6 + i * 8)) == (1, 0)) {
+            let d = c.at(c.u32(8 + i * 8) as usize);
+            for b in 32..=255u8 {
+                let g = match d.u16(0) { 0 => d.u8(6 + b as usize) as u16, 6 => (b as u16).checked_sub(d.u16(6)).filter(|k| *k < d.u16(8)).map_or(0, |k| d.u16(10 + k as usize * 2)), _ => 0 };
+                if g != 0 && (g as usize) < n && b != 127 { m.entry(mac(b) as u32).or_insert(g); }
+            }
         }
     }
     m
