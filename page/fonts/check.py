@@ -133,20 +133,19 @@ def downloads():
         for t, no in want.items():
             same = [x for x, g in got.items() if g == t]
             if not no and not same: bad.append(f'{name}: a licence text is missing in the download, or was changed: {t.strip().splitlines()[0][:80]}')
-            if no and same: wait.append(f'{name}: {same[0]} also holds the texts of {len(no)} sets that were not used')
+            if no and same: bad.append(f'{name}: {same[0]} also holds the texts of {len(no)} sets that were not used')
             if no and not same:
                 part = next((g for g in got.values() if '\n==== ' in g), '')
                 for s in SETS:
                     b = t[t.index(sets.head(s)):].split('\n==== ', 1)[0].strip()
                     if (b in part) == (s['name'] in no): bad.append(f"{name}: the part {s['name']} " + ('is there and was not used' if s['name'] in no else 'is missing or was changed'))
-            if len(same) > 1: wait.append(f'{name}: the same licence text {len(same)} times')
+            if len(same) > 1: bad.append(f'{name}: the same licence text {len(same)} times')
         for x, g in got.items():
             if g not in want and '\n==== ' not in g: bad.append(f'{name}: {x} belongs to nothing in this mix')
             if 'licences/' + x not in list_: bad.append(f'{name}: WHAT-IS-INSIDE.txt does not name {x}')
         for f in used:
             if f['id'] not in list_: bad.append(f"{name}: WHAT-IS-INSIDE.txt does not name {f['id']}")
     print(f'downloads: {len(mixes)} mixes made and compared')
-wait = []  # what the engine does not do yet (asks/04)
 
 def public():
     for f in FILES:
@@ -164,6 +163,5 @@ what = sys.argv[1] if len(sys.argv) > 1 else 'files'
 if what not in ('files', 'page', 'downloads', 'public'): raise SystemExit(__doc__)
 globals()[what]()
 for k in know: print('to know:', k)
-for w in wait: print('waits for the engine:', w)
 for b in bad: print('BAD ', b)
 print('fonts:', f'{len(bad)} things missing for the public' if what == 'public' and bad else f'{len(bad)} faults' if bad else 'good'); sys.exit(1 if bad else 0)
