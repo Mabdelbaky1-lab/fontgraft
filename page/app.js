@@ -281,7 +281,7 @@ function labels(s) { // the first run of each source, with its place in cells
 }
 function draw() {
   const root = document.documentElement; cover(); cx.font = `100px "${MIX.fam}"`; CELL = MIX.fam === 'Wait' ? .6 : cx.measureText('n').width / 100 || .6;
-  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait;
+  root.style.setProperty('--fam', `"${MIX.fam}"`); for (const st of $$('.stage')) { st.style.setProperty('--sz', V.size + 'px'); st.style.setProperty('--lh', S.lh); st.dataset.theme = V.theme } if (MIX.wait) root.dataset.wait = MIX.fam === 'Wait' ? 'all' : 'parts'; else delete root.dataset.wait; $('#save').disabled = $('#save2').disabled = !!MIX.wait; // no picture of a font that is not built
   const s = LINE(), { out, n } = labels(s), room = $('.line').clientWidth - (innerWidth < 700 ? 28 : 48), big = Math.min(66, Math.floor(room / (n * CELL)));
   $('#stage').style.setProperty('--big', big + 'px'); $('#stage').style.setProperty('--cwbig', big * CELL + 'px'); $('#line').innerHTML = html(s);
   $('#legend').innerHTML = out.map(o => `<span class="g-${o.k}" style="left:${o.at * big * CELL}px;min-width:${o.n * big * CELL - 4}px">${esc(sourceName(o.k))}</span>`).join('');
@@ -364,7 +364,7 @@ async function verdict() {
   $('#keep').textContent = store ? t('keep.text') : t('keep.nostore'); $('#again').textContent = V.ownFile && !Object.keys(OWN).length ? t('keep.again', { file: V.ownFile }) : '';
 }
 function words() {
-  const l = lang(), h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = t('app.title');
+  const l = lang(), h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; delete h.dataset.hold; document.title = t('app.title');
   $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.tLabel))); $$('[data-t-place]').forEach(e => e.placeholder = t(e.dataset.tPlace)); $$('[data-dir]').forEach(e => e.dir = h.dir); $('#lang').lang = l === 'ar' ? 'en' : 'ar';
   h.dataset.look = V.look || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
 }
@@ -480,7 +480,7 @@ function picture(c, o = {}) {
   x.fillStyle = col.l; x.font = '750 34px Aly'; x.fillText(t('app.name'), pad + 50, yb); const nw = x.measureText(t('app.name')).width; x.fillStyle = col.dim; x.font = '450 27px Aly'; x.fillText(t('app.line'), pad + 50 + nw + 20, yb);
   return c;
 }
-$('#save2').onclick = $('#save').onclick = () => { if (MIX.wait) return; const file = (S.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-font') + '.png'; picture(document.createElement('canvas')).toBlob(async b => { give(await b.arrayBuffer(), file, 'image/png'); toast(t('line.saved', { file })) }) };
+$('#save2').onclick = $('#save').onclick = () => { const file = (S.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-font') + '.png'; picture(document.createElement('canvas')).toBlob(async b => { give(await b.arrayBuffer(), file, 'image/png'); toast(t('line.saved', { file })) }) };
 
 /* ---- start ---- */
 addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash.includes('=')) { S = { ...DEF }; unpack(location.hash.slice(1)); change() } }); // a link pasted into a page that is open already

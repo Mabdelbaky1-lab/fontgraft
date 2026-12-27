@@ -15,13 +15,14 @@ const parts = [...fonts.map(f => ['f-' + f.id, f.bytes.toString('base64')]), ...
 
 const engine = text('engine/target/web/engine.js', top), css = text('app.css').replace(/@F:([\w./-]+)@/g, (_, n) => 'data:font/woff2;base64,' + read('fonts/alyamama/' + n).toString('base64'));
 const drawn = await names(read('engine/target/web/engine.wasm', top), fonts.filter(f => f.family && !/Icon|Symbols/.test(f.family + f.id)));
-const first = 'for(const k of ["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","WebTransport"])if(k in window)Object.defineProperty(window,k,{value:undefined,writable:false,configurable:false});';
+const first = text('first.js'), words = new Function(text('texts.js') + ';return TEXTS.en')(), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 // What the scripts of the page get from here. PARTS: name -> [checksum, bytes, bytes when packed], or null when everything is inside.
 const page = known => ['const PARTS = ' + JSON.stringify(known) + ';', 'const RESERVED = ' + JSON.stringify(list.reserved) + '.map(r => [new RegExp(r.family, "i"), r.words]);', 'const NAMES = ' + JSON.stringify(drawn) + ';', text('texts.js'), text('files.js'), text('app.js')].join('\n');
 function html(to, scripts, rule) { // to: which of the two; what stands between <!--other--> and <!--/other--> goes out
   const csp = `default-src 'none'; script-src ${rule.join(' ')} 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data: blob:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
   const fill = { CSP: csp, SIGN: 'data:image/svg+xml;base64,' + read('sign.svg').toString('base64'), CSS: css, FIRST: first, ADDRESS, SCRIPTS: scripts };
-  return text('index.html').replace(new RegExp(`<!--${to === 'web' ? 'one' : 'web'}-->[\\s\\S]*?<!--/\\w+-->\\n?|<!--/?${to}-->\\n?`, 'g'), '').replace(/@(CSP|SIGN|CSS|FIRST|ADDRESS|SCRIPTS)@/g, (_, k) => fill[k]);
+  return text('index.html').replace(new RegExp(`<!--${to === 'web' ? 'one' : 'web'}-->[\\s\\S]*?<!--/\\w+-->\\n?|<!--/?${to}-->\\n?`, 'g'), '').replace(/( data-t="([\w.]+)"[^>]*>)(?=<\/)/g, (_, tag, k) => tag + esc(words[k])) // the English words stand in the file: for the first moment, and for programs that only read
+    .replace(/@(CSP|SIGN|CSS|FIRST|ADDRESS|SCRIPTS)@/g, (_, k) => fill[k]);
 }
 rmSync(dist, { recursive: true, force: true }); mkdirSync(new URL('parts/', dist), { recursive: true });
 const inline = s => { if (/<\/script/i.test(s)) throw new Error('a script ends too early'); return `<script>${s}</script>` };
