@@ -94,7 +94,7 @@ const GIVES: &[&str] = &["licensed under", "licenced under", "released under", "
 const ONLY_FOR: &[&str] = &["for", "to", "but", "only", "provided", "unless", "when", "while", "as long as"];
 const GIVES_AWAY: &[&str] = &["is in", "are in", "released into", "released to", "dedicated to", "placed in", "placed into", "given to"];
 const NOT_THE_FONT: &[&str] = &["program", "programs", "tool", "tools", "editor", "hinting", "script", "scripts", "other", "others", "another", "some", "part", "parts", "portions", "icons", "documentation", "docs", "website", "site", "css", "examples", "tests",
-    "the code", "all code", "this code", "our code", "the source code", "source of", "sources", "which", "whose", "made with", "made using", "built with", "created with", "generated with", "contains", "includes", "glyphs from", "letters from", "characters from", "signs from", "taken from"];
+    "the code", "all code", "this code", "our code", "the source code", "source of", "sources", "which", "whose", "made with", "made using", "built with", "created with", "contains", "includes", "glyphs from", "letters from", "characters from", "signs from", "taken from"];
 
 /// Small letters, without changing the length of the text.
 fn low(s: &str) -> String {
