@@ -228,3 +228,4 @@ lic.unread,The tool does not know the licence of “{font}”. It says: {line},�
 link.own,A link cannot carry the font file that was used here. You see a free font instead. Do you have the file? Add it here.,لا يحمل الرابط ملف الخط المستعمل هنا، فترى خطًّا حرًّا مكانه. لديك الملف؟ أضفه هنا.,at the part; a link that was made with an own file
 get.icons,"The font only draws the icons. A program sends them, for example Starship or Oh My Posh for your prompt.",الخط يرسم الأيقونات فقط، أما إرسالها فيتولاه برنامج، مثل Starship أو Oh My Posh لموجّه الأوامر.,window; under the settings
 lic.strange,A licence that the tool does not know,رخصة لا تعرفها الأداة,list of licences
+arabic.single,"Right after an Arabic word, signs such as ⁦=>⁩ stay single in many programs, which read them from the right there.",وبعد كلمة عربية مباشرة تبقى رموز مثل ⁦=>⁩ منفصلة في كثير من البرامج، لأنها تقرؤها هناك من اليمين.,hint under Arabic; only while signs are joined

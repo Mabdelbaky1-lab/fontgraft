@@ -44,7 +44,7 @@ target/release/fontgraft make families/full.json OUT
 - The join always reaches 2 % over the edge of the cell, at the height of the tatweel of the same font.
 - `one`: 1 cell each. `auto`: 2 cells for letters that would lose more than about 30 %. `two`: 2 cells each. لا has always 2 cells. U+FE80 to FEFC and six Persian letters: always 1 cell, for terminals that ask for the old codes.
 - 13 vowel signs, width 0, sit where their own font puts them, also شدّة with a second sign.
-- Joined signs do not work inside Arabic text: `=>` would point the wrong way.
+- Joined signs do not work inside Arabic text: `=>` would point the wrong way. The same holds right after an Arabic word in a line of code, up to the next Latin letter: browsers and editors shape these signs together with the Arabic, from the right. Fira Code itself draws broken signs there; a font of this engine keeps them single and whole.
 - Refused: fonts whose letters climb (Aref Ruqaa), fonts without forms. Left out: long ligatures, الله as one drawing, Quran signs.
 - Upright also in the italic styles.
 - Letters with an Arabic of their own (Kawkab Mono, Cascadia) lose their rules for it: all forms come from the chosen font.
