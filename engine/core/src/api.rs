@@ -4,6 +4,7 @@ use crate::font::{count, Font};
 use crate::icons::Kind;
 use crate::joined;
 use crate::json::{list, q, Json};
+use crate::kept;
 use crate::licence::{self, copyrights, Answer, Licence};
 use crate::mix::{arabic_size, frame, mix, Arabic, Extra, Frame, How, Job, Joined, Report};
 use crate::outline::Move;
@@ -17,23 +18,53 @@ use alloc::{collections::{BTreeMap, BTreeSet}, format, string::{String, ToString
 struct Loaded {
     font: Font,
     file: String,
-    beside: String,
-    licence: Licence,
+    /// The licence text that lay beside it.
+    beside: Arc<String>,
+    licence: Arc<Licence>,
+    /// Which font of a collection it is, counted from 0.
+    index: usize,
 }
 impl Loaded {
     /// The owners named in the text beside the font, but not those of a text that belongs to another font.
-    fn owners(&self) -> Vec<String> {
-        if self.licence.place == "other_text" { Vec::new() } else { copyrights(&self.beside) }
+    fn owners(&self, x: &Taken) -> Vec<String> {
+        let mut v = if x.licence.place == "other_text" { Vec::new() } else { copyrights(&x.beside) };
+        if self.font.name(0).is_none() && !self.font.notice().is_empty() { v.insert(0, self.font.notice()); }
+        v
+    }
+    /// Was it made with the patcher of Nerd Fonts? Then it holds icons of many owners, and does not name them.
+    fn patched(&self) -> bool {
+        self.beside.trim().is_empty() && (self.font.family().contains("Nerd Font") || self.font.name(5).is_some_and(|v| v.contains("Nerd Fonts")))
+    }
+    /// Words that the maker keeps, from the list.
+    fn keep(&mut self, list: &[(String, Vec<String>)]) {
+        // A text with a part for each icon set says itself which words are kept, and for which set.
+        if !licence::sets(&self.beside).1.is_empty() { return; }
+        let (family, l) = (self.font.family(), Arc::make_mut(&mut self.licence));
+        for w in kept::words(list, &family) { if !l.reserved.contains(w) { l.reserved.push(w.clone()); } }
+        l.reserved.sort();
+        if l.answer == Answer::Allowed && !l.reserved.is_empty() { l.answer = Answer::NewName; }
     }
 }
+/// A font in one recipe: what it gives, and what counts for that of its licence text.
+struct Taken {
+    id: u32,
+    what: Vec<&'static str>,
+    beside: Arc<String>,
+    licence: Arc<Licence>,
+}
+type Cut = (Arc<String>, Arc<Licence>);
 #[derive(Default)]
 pub struct Session {
     /// The bytes for the next "open".
     pub input: Vec<u8>,
     fonts: BTreeMap<u32, Loaded>,
     last: u32,
+    /// Patterns for families, and the words that their makers keep.
+    kept: Vec<(String, Vec<String>)>,
     plans: BTreeMap<String, Arc<Result<Plan, &'static str>>>,
     rules: BTreeMap<String, Arc<Option<Rules>>>,
+    /// Licence texts with only the parts of some icon sets, and what they say.
+    cuts: BTreeMap<String, Cut>,
     /// What the last question made: names and contents.
     pub files: Vec<(String, Vec<u8>)>,
 }
@@ -53,7 +84,13 @@ impl Session {
         let Some(j) = Json::read(text) else { return wrong(&Fault { code: "bad_question", what: "JSON".into() }) };
         let a = match j.get("do").str().unwrap_or("") {
             "open" => self.open(&j),
-            "close" => { let id = j.get("font").uint().unwrap_or(0) as u32; self.fonts.remove(&id); let k = format!("{id} "); self.plans.retain(|x, _| !x.starts_with(&k)); self.rules.retain(|x, _| !x.starts_with(&k)); Ok("{}".into()) }
+            "close" => { let id = j.get("font").uint().unwrap_or(0) as u32; self.fonts.remove(&id); let k = format!("{id} "); self.plans.retain(|x, _| !x.starts_with(&k)); self.cuts.retain(|x, _| !x.starts_with(&k)); self.rules.retain(|x, _| !x.starts_with(&k)); Ok("{}".into()) }
+            "kept" => {
+                self.kept = j.get("list").list().iter().map(|x| (x.get("family").str().unwrap_or("").to_string(), x.get("words").list().iter().filter_map(|w| w.str().map(|w| w.to_string())).collect())).collect();
+                let kept = &self.kept;
+                self.fonts.values_mut().for_each(|f| f.keep(kept));
+                Ok("{}".into())
+            }
             "rights" => self.rights(j.get("recipe")).map(|r| r.text),
             "mix" => self.one(&j),
             "make" => self.make(&j),
@@ -65,13 +102,16 @@ impl Session {
     fn open(&mut self, j: &Json) -> Result<String, Fault> {
         let data = Arc::new(core::mem::take(&mut self.input));
         let many = count(&data);
-        let font = Font::open(data, j.get("index").uint().unwrap_or(0))?;
-        let beside = j.get("licence").str().unwrap_or("").to_string();
-        let l = licence::of(&font, &beside);
+        let index = j.get("index").uint().unwrap_or(0);
+        let font = Font::open(data, index)?;
+        let beside = Arc::new(j.get("licence").str().unwrap_or("").to_string());
+        let licence = Arc::new(licence::of(&font, &beside));
         let file = j.get("file").str().unwrap_or("").to_string();
         self.last += 1;
-        let text = self.about(self.last, &font, many, &l, &file);
-        self.fonts.insert(self.last, Loaded { font, file, beside, licence: l });
+        let mut l = Loaded { font, file, beside, licence, index };
+        l.keep(&self.kept);
+        let text = self.about(self.last, &l.font, many, &l.licence, &l.file);
+        self.fonts.insert(self.last, l);
         Ok(text)
     }
     fn about(&self, id: u32, f: &Font, many: usize, l: &Licence, file: &str) -> String {
@@ -185,10 +225,32 @@ impl Session {
         if v.is_empty() { return fault("no_such_font", "letters"); }
         Ok(v)
     }
-    fn rights(&self, r: &Json) -> Result<Rights, Fault> {
-        let used = self.used(r)?;
-        let all: Vec<&Loaded> = used.iter().map(|u| &self.fonts[&u.0]).collect();
-        let lic: Vec<&Licence> = all.iter().map(|l| &l.licence).collect();
+    /// The licence text of a font for this recipe. When it has a part for each icon set, only the parts stay whose signs the mix takes.
+    fn cut(&mut self, r: &Json, id: u32, what: &[&str]) -> Cut {
+        let l = &self.fonts[&id];
+        let (head, sets) = licence::sets(&l.beside);
+        if sets.is_empty() || what.iter().any(|w| !["icons", "signs"].contains(w)) { return (l.beside.clone(), l.licence.clone()); }
+        let drawn = |c: u32| r.get("draw").list().iter().any(|d| match d.str() { Some("prompt") => (0xE0A0..=0xE0BF).contains(&c), Some("lines") => (0x2500..=0x257F).contains(&c), Some("blocks") => (0x2580..=0x259F).contains(&c), Some("braille") => (0x2800..=0x28FF).contains(&c), _ => false }) && crate::draw::knows(c);
+        let asked: Vec<(u32, u32)> = r.get("groups").list().iter().filter(|g| { let one = [g.get("font").clone()]; let l = if let Json::List(v) = g.get("font") { &v[..] } else { &one }; l.iter().any(|x| x.uint().or(x.get("font").uint()) == Some(id as usize)) })
+            .flat_map(|g| ranges(g.get("chars").str().unwrap_or(ALL_ICONS)).unwrap_or_default()).collect();
+        let takes = |c: &Vec<(u32, u32)>| c.iter().any(|x| asked.iter().any(|a| { let (from, to) = (x.0.max(a.0), x.1.min(a.1)); from <= to && l.font.cmap.range(from..=to).any(|c| !drawn(*c.0)) }));
+        let stay: Vec<bool> = sets.iter().map(|s| s.chars.as_ref().is_none_or(&takes)).collect();
+        if stay.iter().all(|x| *x) { return (l.beside.clone(), l.licence.clone()); }
+        let key = format!("{id} {}", stay.iter().map(|x| if *x { '1' } else { '0' }).collect::<String>());
+        if let Some(x) = self.cuts.get(&key) { return x.clone(); }
+        let text = sets.iter().zip(&stay).filter(|x| *x.1).fold(String::from(head), |t, x| t + x.0.text);
+        let x = (Arc::new(text.clone()), Arc::new(licence::of(&l.font, &text)));
+        self.cuts.insert(key, x.clone());
+        x
+    }
+    fn rights(&mut self, r: &Json) -> Result<Rights, Fault> {
+        let mut used: Vec<Taken> = self.used(r)?.into_iter().map(|(id, what)| { let (beside, licence) = self.cut(r, id, &what); Taken { id, what, beside, licence } }).collect();
+        let all: Vec<&Loaded> = used.iter().map(|u| &self.fonts[&u.id]).collect();
+        // The licence of Bitstream Vera and one that wants the whole result: nobody can prove here that the mix may be passed on.
+        if used.iter().any(|u| ["OFL", "Ubuntu Font Licence", "GPL", "CC BY-SA"].contains(&u.licence.name)) {
+            for u in used.iter_mut().filter(|u| u.licence.name == "Bitstream Vera" && u.licence.answer < Answer::NotClear) { Arc::make_mut(&mut u.licence).answer = Answer::NotClear; }
+        }
+        let lic: Vec<&Licence> = used.iter().map(|u| &*u.licence).collect();
         let mut answer = lic.iter().map(|l| l.answer).max().unwrap_or(Answer::NotClear);
         let clash = licence::conflict(&lic);
         if clash.is_some() && answer < Answer::NotClear { answer = Answer::NotClear; }
@@ -201,27 +263,27 @@ impl Session {
         let result = if answer < Answer::NotClear { licence::result(&lic) } else { "" };
         let private = (answer >= Answer::NotClear).then(|| {
             let mut v: Vec<String> = Vec::new();
-            for l in all.iter().filter(|l| l.licence.answer >= Answer::NotClear || clash.is_some_and(|c| l.licence.name == c.0 || l.licence.name == c.1)) { let f = l.font.family(); if !v.contains(&f) { v.push(f); } }
+            for (l, _) in all.iter().zip(&lic).filter(|(_, l)| l.answer >= Answer::NotClear || clash.is_some_and(|c| l.name == c.0 || l.name == c.1)) { let f = l.font.family(); if !v.contains(&f) { v.push(f); } }
             v.join(", ")
         });
-        let parts = list(used.iter().zip(&all).map(|(u, l)| format!("{{\"font\":{},\"family\":{},\"for\":{},\"full_text\":{},\"licence\":{}}}", u.0, q(&l.font.family()), list(u.1.iter().map(|w| q(w))), l.licence.name == "OFL" || !l.beside.trim().is_empty(), licence_text(&l.licence))));
+        let parts = list(used.iter().zip(&all).map(|(u, l)| format!("{{\"font\":{},\"family\":{},\"for\":{},\"full_text\":{},\"licence\":{}}}", u.id, q(&l.font.family()), list(u.what.iter().map(|w| q(w))), u.licence.name == "OFL" || !u.beside.trim().is_empty(), licence_text(&u.licence))));
         let text = format!("{{\"answer\":{},\"licence\":{},\"clash\":{},\"name_ok\":{},\"name_problem\":{},\"forbidden_names\":{},\"parts\":{parts}}}",
             q(answer.code()), q(result), clash.map_or("null".into(), |c| list([q(c.0), q(c.1)])), bad.is_none(),
             bad.as_ref().map_or("null".into(), |b| format!("{{\"code\":{},\"word\":{}}}", q(b.0), q(&b.1))), list(words.iter().filter(|w| !w.is_empty()).map(|w| q(w))));
         Ok(Rights { text, answer, bad: bad.map(|b| b.0), used, result, private })
     }
     fn names(&self, r: &Json, rights: &Rights, bold: bool, italic: bool) -> Names {
-        let all: Vec<&Loaded> = rights.used.iter().map(|u| &self.fonts[&u.0]).collect();
+        let all: Vec<&Loaded> = rights.used.iter().map(|u| &self.fonts[&u.id]).collect();
         let lines = |id: u16| {
             let mut v: Vec<String> = Vec::new();
-            for l in &all {
-                for s in [l.font.name(id)].into_iter().flatten().chain(if id == 0 { l.owners() } else { vec![] }) {
+            for (l, u) in all.iter().zip(&rights.used) {
+                for s in [l.font.name(id)].into_iter().flatten().chain(if id == 0 { l.owners(u) } else { vec![] }) {
                     if !v.iter().any(|x| x.contains(&s)) { v.push(s); }
                 }
             }
             v
         };
-        let made = rights.used.iter().zip(&all).map(|(u, l)| format!("{} ({})", l.font.family(), u.1.join(", "))).collect::<Vec<_>>().join("; ");
+        let made = rights.used.iter().zip(&all).map(|(u, l)| format!("{} ({})", l.font.family(), u.what.join(", "))).collect::<Vec<_>>().join("; ");
         let family = r.get("name").str().unwrap_or("").trim();
         Names {
             family: if name_fault(family, &[]).is_some() { "Untitled Mono".into() } else { family.into() },
@@ -229,8 +291,17 @@ impl Session {
             bold, italic,
             copyright: lines(0).join("\n"),
             trademark: lines(7).join("\n"),
-            licence: rights.own_use().unwrap_or_else(|| lines(13).join("\n\n")),
-            address: if rights.private.is_some() { String::new() } else { lines(14).into_iter().next().unwrap_or_default() },
+            licence: rights.own_use().unwrap_or_else(|| {
+                let mut v = lines(13);
+                // The whole is under the OFL as soon as one part is, also when no part says it in this place.
+                if rights.result == "OFL" && !v.iter().any(|s| s.contains("Open Font Licen")) { v.insert(0, "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org".into()); }
+                v.join("\n\n")
+            }),
+            address: if rights.private.is_some() { String::new() } else {
+                let v = lines(14);
+                let ofl = |s: &&String| s.contains("openfontlicense.org") || s.contains("scripts.sil.org/OFL");
+                if rights.result == "OFL" { v.iter().find(ofl).cloned().unwrap_or_else(|| "https://openfontlicense.org".into()) } else { v.into_iter().next().unwrap_or_default() }
+            },
             about: format!("A changed version, made from parts of: {made}. Sizes and positions were changed."),
             version: "1.000".into(),
         }
@@ -278,7 +349,7 @@ impl Session {
         let mut extras: Vec<(Pick, Font, Vec<(u32, u32)>, How, bool)> = Vec::new();
         for g in r.get("groups").list() {
             let p = self.pick(g.get("font"), bold, italic)?;
-            let chars = ranges(g.get("chars").str().unwrap_or("E000-F8FF,F0000-10FFFD")).ok_or(Fault { code: "bad_question", what: "chars".into() })?;
+            let chars = ranges(g.get("chars").str().unwrap_or(ALL_ICONS)).ok_or(Fault { code: "bad_question", what: "chars".into() })?;
             let icons = g.get("icons").str();
             let how = match icons { Some("mono") => How::Icons(Kind::Mono), Some(_) => How::Icons(Kind::Normal), None => How::Rule(rule(g)) };
             let wins = g.get("wins").yes() || (icons.is_some() && g.get("wins").is_null());
@@ -296,7 +367,7 @@ impl Session {
             }
         }
         let strict = |v: u16| match v & 0xF { 2 => 3, 4..=7 => 2, 8.. => 1, _ => 0 };
-        let embedding = rights.used.iter().map(|u| self.fonts[&u.0].licence.embedding).max_by_key(|v| strict(*v)).unwrap_or(0);
+        let embedding = rights.used.iter().map(|u| u.licence.embedding).max_by_key(|v| strict(*v)).unwrap_or(0);
         let job = Job {
             letters: &letters.font, first: (k > 0).then_some(&first.font), fake_bold: letters.fake_bold, fake_italic: letters.fake_italic, names: self.names(r, rights, bold, italic), force: force.is_some(), frame: fr, new_line: r.get("line").num().is_some(),
             freeze: l.get("choices").list().iter().filter_map(|t| t.str()?.as_bytes().try_into().ok()).collect(),
@@ -357,6 +428,12 @@ impl Session {
         self.files.extend(files);
         Ok(format!("{{\"zip\":{},\"made\":{},\"files\":{inside},\"same_characters\":{},\"rights\":{}}}", q(&format!("{folder}.zip")), list(texts), chars.len() == 1, rights.text))
     }
+    /// Fonts of one family with the same licence text share one file.
+    fn licence_path(&self, rights: &Rights, u: &Taken) -> String {
+        let family = |u: &Taken| self.fonts[&u.id].font.family().chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>();
+        let n = rights.used.iter().position(|x| x.beside == u.beside && family(x) == family(u)).unwrap_or(0);
+        format!("licences/{}-{}.txt", n + 1, family(u))
+    }
     /// The choices as a file that the command line program reads again: fonts by their file names, counted from 1.
     fn recipe(&self, r: &Json, rights: &Rights) -> String {
         fn walk(j: &Json, font: bool, to: &dyn Fn(f64) -> f64) -> Json {
@@ -367,13 +444,15 @@ impl Session {
                 _ => j.clone(),
             }
         }
-        let to = |n: f64| rights.used.iter().position(|u| u.0 as f64 == n).map_or(n, |i| i as f64 + 1.0);
+        let to = |n: f64| rights.used.iter().position(|u| u.id as f64 == n).map_or(n, |i| i as f64 + 1.0);
         // With the licence text that lay beside the font: it can hold a reserved name and lines of owners that the font itself does not have.
-        let files = Json::List(rights.used.iter().enumerate().map(|(n, u)| {
-            let l = &self.fonts[&u.0];
+        let files = Json::List(rights.used.iter().map(|u| {
+            let l = &self.fonts[&u.id];
             let file = Json::Str(l.file.clone());
-            if l.beside.trim().is_empty() { return file; }
-            Json::Map(alloc::vec![("file".into(), file), ("licence".into(), Json::Str(licence_path(n, l)))].into_iter().collect())
+            let mut m = alloc::vec![(String::from("file"), file.clone())];
+            if l.index > 0 { m.push(("index".into(), Json::Num(l.index as f64))); }
+            if !u.beside.trim().is_empty() { m.push(("licence".into(), Json::Str(self.licence_path(rights, u)))); }
+            if m.len() == 1 { file } else { Json::Map(m) }
         }).collect());
         let mut m = alloc::vec![(String::from("fonts"), files)];
         if let Json::Map(x) = walk(r, false, &to) { m.extend(x); }
@@ -385,24 +464,27 @@ impl Session {
         let mut t = format!("{family}\n{}\n\nWhat is inside, and where it came from. Sizes and positions of all parts were changed.\nما بداخل هذا الخط، ومصدر كل جزء. تغيّرت أحجام الأجزاء ومواضعها.\n", "=".repeat(family.chars().count()));
         let mut out = Vec::new();
         for (n, u) in rights.used.iter().enumerate() {
-            let l = &self.fonts[&u.0];
-            let (en, ar): (Vec<_>, Vec<_>) = u.1.iter().map(|w| word(w)).unzip();
+            let l = &self.fonts[&u.id];
+            let (en, ar): (Vec<_>, Vec<_>) = u.what.iter().map(|w| word(w)).unzip();
             t.push_str(&format!("\n{}. {} {}\n   Used for / استُخدم في: {} / {}\n", n + 1, l.font.family(), l.font.style(), en.join(", "), ar.join("، ")));
-            if !l.file.is_empty() { t.push_str(&format!("   File / الملف: {}\n", l.file)); }
+            if !l.file.is_empty() { t.push_str(&format!("   File / الملف: {}{}\n", l.file, if l.index > 0 { format!(", {}", l.index + 1) } else { String::new() })); }
             t.push_str(&format!("   {}\n", l.font.name(5).unwrap_or_default()));
-            t.push_str(&format!("   Licence / الرخصة: {}\n", if l.licence.name.is_empty() { "not known / غير معروفة" } else { l.licence.name }));
+            t.push_str(&format!("   Licence / الرخصة: {}\n", if u.licence.name.is_empty() { "not known / غير معروفة" } else { u.licence.name }));
             let mut seen = Vec::new();
-            for s in [0, 7, 13, 14].iter().filter_map(|i| l.font.name(*i)).chain(l.owners()) {
+            for s in [0, 7, 13, 14].iter().filter_map(|i| l.font.name(*i)).chain(l.owners(u)) {
                 if !seen.contains(&s) { t.push_str(&format!("   {}\n", s.replace('\n', "\n   "))); seen.push(s); }
             }
-            if !l.beside.trim().is_empty() {
-                let path = licence_path(n, l);
-                t.push_str(&format!("   {}: {path}\n", if l.licence.place == "other_text" { "A text that was added and does not name this font / نص أُضيف ولا يذكر هذا الخط" } else { "Full text / النص الكامل" }));
-                out.push((path, l.beside.clone().into_bytes()));
+            if l.patched() { t.push_str("   With icons from many sets, each under its own licence / فيه أيقونات من مجموعات كثيرة، ولكل منها رخصتها: https://github.com/ryanoasis/nerd-fonts\n"); }
+            let sets: Vec<&str> = licence::sets(&u.beside).1.iter().filter(|s| s.chars.is_some()).map(|s| s.name).collect();
+            if !sets.is_empty() { t.push_str(&format!("   Sets / المجموعات: {}\n", sets.join(", "))); }
+            if !u.beside.trim().is_empty() {
+                let path = self.licence_path(rights, u);
+                t.push_str(&format!("   {}: {path}\n", if u.licence.place == "other_text" { "A text that was added and does not name this font / نص أُضيف ولا يذكر هذا الخط" } else { "Full text / النص الكامل" }));
+                if !out.iter().any(|x: &(String, Vec<u8>)| x.0 == path) { out.push((path, u.beside.as_bytes().to_vec())); }
             }
         }
         if let (Some(s), Some(f)) = (rights.own_use(), &rights.private) {
-            if rights.used.iter().any(|u| { let l = &self.fonts[&u.0]; l.licence.name == "OFL" && l.beside.trim().is_empty() }) {
+            if rights.used.iter().any(|u| u.licence.name == "OFL" && u.beside.trim().is_empty()) {
                 out.push(("licences/OFL.txt".into(), licence::OFL.as_bytes().to_vec()));
             }
             t.push_str(&format!("\n{s} Do not pass the result on.\nلاستعمالك الخاص فقط. حقوق {f} غير واضحة، فلا تشارك الناتج.\n"));
@@ -411,8 +493,8 @@ impl Session {
             t.push_str("\nThe result as a whole is under the SIL Open Font License 1.1 (file OFL.txt). It may be used, changed and passed on, but not sold by itself.\nالخط الناتج كله تحت رخصة SIL Open Font License 1.1 (الملف OFL.txt). يجوز استخدامه وتعديله وتوزيعه، ولا يجوز بيعه وحده.\n");
             let mut c: Vec<String> = Vec::new();
             for u in &rights.used {
-                let l = &self.fonts[&u.0];
-                for s in l.font.name(0).into_iter().chain(l.owners()) { if !c.iter().any(|x| x.contains(&s)) { c.push(s); } }
+                let l = &self.fonts[&u.id];
+                for s in l.font.name(0).into_iter().chain(l.owners(u)) { if !c.iter().any(|x| x.contains(&s)) { c.push(s); } }
             }
             out.push(("OFL.txt".into(), format!("{}\n\n{}", c.join("\n"), licence::OFL).into_bytes()));
         }
@@ -435,7 +517,7 @@ struct Rights {
     text: String,
     answer: Answer,
     bad: Option<&'static str>,
-    used: Vec<(u32, Vec<&'static str>)>,
+    used: Vec<Taken>,
     /// The licence of the whole, "" when there is none.
     result: &'static str,
     /// Set when the result is only for the person who makes it: the fonts whose rights are not clear.
@@ -447,9 +529,8 @@ impl Rights {
         self.private.as_ref().map(|f| format!("For your own use only. The rights of {f} are not clear."))
     }
 }
-fn licence_path(n: usize, l: &Loaded) -> String {
-    format!("licences/{}-{}.txt", n + 1, l.font.family().chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>())
-}
+/// What an icon group takes when it does not say it.
+const ALL_ICONS: &str = "E000-F8FF,F0000-10FFFD";
 fn v_is_font(j: &Json) -> bool {
     matches!(j, Json::Num(_) | Json::List(_) | Json::Map(_))
 }
@@ -486,7 +567,7 @@ fn name_fault_other(n: &str, words: &[String]) -> Option<(&'static str, String)>
     words.iter().find(|w| { let w = bare(w); w.chars().count() > 1 && b.contains(&w) }).map(|w| ("name_reserved", w.clone()))
 }
 /// "2190-21FF, E0A0" — hexadecimal, as Unicode writes them.
-fn ranges(s: &str) -> Option<Vec<(u32, u32)>> {
+pub(crate) fn ranges(s: &str) -> Option<Vec<(u32, u32)>> {
     s.split(',').map(|x| x.trim()).filter(|x| !x.is_empty()).map(|x| {
         let (a, b) = x.split_once('-').unwrap_or((x, x));
         let h = |t: &str| u32::from_str_radix(t.trim().trim_start_matches("U+"), 16).ok();

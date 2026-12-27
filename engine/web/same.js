@@ -10,7 +10,7 @@ for (const recipe of recipes) {
   const put = (b) => { const at = Number(e.room(b.length)); new Uint8Array(e.memory.buffer, at, b.length).set(b); };
   const ask = (q) => { put(enc(q)); e.ask(); return JSON.parse(dec(new Uint8Array(e.memory.buffer, Number(e.answer()), e.answer_bytes()))); };
   const text = dec(bytes(recipe)), r = JSON.parse(text);
-  for (const f of r.fonts) { const file = f.file ?? f; put(bytes(here + file)); e.font_is_in(); ask(JSON.stringify({ do: 'open', file: file.split('/').pop(), licence: f.licence ? dec(bytes(here + f.licence)) : '' })); }
+  for (const f of r.fonts) { const file = f.file ?? f; put(bytes(here + file)); e.font_is_in(); ask(JSON.stringify({ do: 'open', file: file.split('/').pop(), index: f.index ?? 0, licence: f.licence ? dec(bytes(here + f.licence)) : '' })); }
   const a = ask(`{"do":"make","checked":true,"recipe":${text}}`); let same = 0;
   if (!a.files) { bad++; say('BAD ', name, JSON.stringify(a).slice(0, 300)); continue; }
   a.files.forEach((f, i) => { const x = new Uint8Array(e.memory.buffer, Number(e.file(i + 1)), e.file_bytes(i + 1)), y = bytes(`${made}/${name}/${f}`); if (x.length === y.length && x.every((v, k) => v === y[k])) same++; else { bad++; say('BAD ', name, f, x.length, y.length); } });

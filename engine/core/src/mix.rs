@@ -284,6 +284,8 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
             none += 1;
             continue;
         }
+        // Empty and without a character, such as "NULL" in JetBrains Mono Bold: it is repaired, but nobody can ever see it, so nobody has to know it.
+        if o.is_empty() && !users.contains_key(g) { none += 1; }
         let n = if basic.contains(g) { 1.0 } else { round(a / cell).clamp(1.0, 16.0) };
         b.replace(*g, &press(&o, a, Cell { w: cell * n, ..c }), cell * n, false)?;
     }
@@ -294,7 +296,7 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
     if let (Some(first), false) = (j.first, force) {
         if let Some(w) = first.cell() {
             let mut fit: BTreeMap<u16, f32> = BTreeMap::new();
-            for (ch, g) in &b.cmap {
+            for (ch, g) in b.cmap.iter().filter(|x| !basic.contains(x.1)) {
                 let Some(o) = first.glyph(*ch) else { continue };
                 let (now, want) = (b.glyphs[*g as usize].adv as f32 / cell, round(first.adv(o as usize) / w));
                 if now >= 1.0 && want >= 1.0 && now != want.min(16.0) && !combining(*ch) { fit.insert(*g, want.min(16.0)); }
@@ -306,7 +308,11 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
             }
         }
     }
-    if odd.len() > none && !force { r.note("odd_widths", &format!("\"count\":{}", odd.len() - none)); }
+    if odd.len() > none && !force {
+        // Which ones: the first twelve that have a character of their own.
+        let signs: String = b.cmap.iter().filter(|x| odd.binary_search(x.1).is_ok() && !unseen.contains(x.1) && !combining(*x.0)).filter_map(|x| char::from_u32(*x.0)).take(12).collect();
+        r.note("odd_widths", &format!("\"count\":{},\"signs\":{}", odd.len() - none, q(&signs)));
+    }
 
     let read = |places: bool| Layout::read(f, places);
     let rules = read(false);

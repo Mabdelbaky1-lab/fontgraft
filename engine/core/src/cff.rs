@@ -91,6 +91,8 @@ pub struct Cff {
     /// For signs that are made of two others: which glyph stands at which place of the standard list.
     names: Vec<u16>,
     pub scale: f32,
+    /// What the owner says inside this table (the orders "Notice" and "Copyright"): place and length.
+    said: Vec<(usize, usize)>,
 }
 impl Cff {
     pub fn open(d: Data) -> Result<Cff, Fault> {
@@ -100,7 +102,7 @@ impl Cff {
         }
         let (_, at) = index(d, d.u8(2) as usize).ok_or_else(bad)?;
         let (tops, at) = index(d, at).ok_or_else(bad)?;
-        let (_, at) = index(d, at).ok_or_else(bad)?;
+        let (texts, at) = index(d, at).ok_or_else(bad)?;
         let (global, _) = index(d, at).ok_or_else(bad)?;
         let top = tops.0.first().ok_or_else(bad)?;
         let (mut cs, mut private, mut fda, mut fds, mut charset) = (0, (0, 0), 0, 0, 0);
@@ -109,6 +111,8 @@ impl Cff {
         dict(d.part(top.0, top.1), |op, s| {
             let l = s.last().copied().unwrap_or(0.0).max(0.0) as usize;
             match op {
+                // Texts are counted from 391: the ones before stand in no font, every program knows them.
+                1 | 0x0C00 => c.said.extend(l.checked_sub(391).and_then(|i| texts.0.get(i))),
                 15 => charset = l,
                 17 => cs = l,
                 18 if s.len() >= 2 => private = (s[0].max(0.0) as usize, l),
@@ -170,6 +174,9 @@ impl Cff {
             }
         }
         Ok(c)
+    }
+    pub fn said(&self, d: Data) -> alloc::string::String {
+        self.said.iter().map(|x| d.part(x.0, x.1).0.iter().map(|b| crate::font::mac(*b)).collect::<alloc::string::String>()).collect::<Vec<_>>().join("\n")
     }
     pub fn count(&self) -> usize {
         self.glyphs.0.len()

@@ -57,6 +57,13 @@ fn two_that_do_not_fit() {
 #[test]
 fn never_allowed_by_mistake() {
     let ofl = format!("Copyright 2020 The Oasis Mono Project Authors\n\n{OFL}");
+    let dune = format!("Copyright 2020 Halberd Type, with Reserved Font Name 'Dune'.\n\n{OFL}");
+    let yours = format!("Copyright 2020 The Halberd Mono Project Authors\n\n{OFL}");
+    let more = format!("{ofl}\n6) The font is free for one project of one person. Ask us before you change it.");
+    let mit = "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction";
+    let scripts = format!("Copyright 2024 Halberd Type.\n\nThe build scripts are licensed under the MIT License:\n\n{mit}");
+    let code = format!("Copyright 2024 Halberd Type.\n\nThe font files belong to Halberd Type. All code in this folder is under the MIT License:\n\n{mit}");
+    let clause = format!("Copyright 2020 The Halberd Mono Project Authors\n\n\"Commons Clause\" License Condition v1.0\n\nThe grant of rights under the License will not include, and the License does not grant to you, the right to Sell the Software.\n\nMIT License\n\n{mit}");
     let cases: &[(&str, &[(&'static str, &str)], u16)] = &[
         ("submit", &[("licence", "All rights reserved. To use this font you must submit license requests to Halberd Type.")], 0),
         ("permit", &[("licence", "All rights reserved. We do not permit licence transfers.")], 0),
@@ -89,6 +96,37 @@ fn never_allowed_by_mistake() {
         ("reserved, unread", &[("licence", "This Font Software is licensed under the SIL Open Font License, Version 1.1."), ("copyright", "Copyright 2024 Oasis, with Reserved Font Name")], 0),
         ("another address", &[("address", "https://halberd.example/scripts.sil.org/OFL")], 0),
         ("text of another font", &[("copyright", "Copyright 2024 Halberd Type."), ("text", &ofl)], 0),
+        // Fonts that people really drop: bought, patched, old
+        ("another font of the same owner", &[("copyright", "Copyright 1994 Halberd Type. All rights reserved."), ("address", "https://halberd.example/type/legal"), ("text", &dune)], 0),
+        ("the same owner, a text without a font", &[("copyright", "Copyright 2015 Halberd Type. All rights reserved."), ("text", "Copyright 2015 Halberd Type\n\nLicensed under the Apache License, Version 2.0")], 0),
+        ("a town with the same name", &[("copyright", "Copyright 2021 US Letterworks"), ("text", "Copyright 1990 The Regents of the University of Halberd. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that")], 0),
+        ("made with a free tool", &[("licence", "This font was made with FontForge, which is licensed under the BSD License.")], 0),
+        ("letters of another font", &[("licence", "This font contains glyphs from Oasis Mono, released under the MIT License.")], 0),
+        ("the source only", &[("licence", "The source code of this font is licensed under the MIT License. The font files are proprietary.")], 0),
+        ("the scripts beside it", &[("text", &scripts)], 0),
+        ("the code beside it", &[("text", &code)], 0),
+        ("must not be altered", &[("licence", "Licensed under the SIL Open Font License. The font must not be altered.")], 0),
+        ("no part may be changed", &[("licence", "MIT License. No part of this font may be modified.")], 0),
+        ("may not be passed on", &[("licence", "MIT License. This file may not be redistributed.")], 0),
+        ("some letters under the GPL", &[("licence", "Licensed under the SIL Open Font License. Some letters come from Oasis, which is under the GPL.")], 0),
+        ("to be bought", &[("licence", "Licensed under the SIL Open Font License. To use it in a product, purchase a licence.")], 0),
+        ("for customers", &[("licence", "Licensed under the SIL Open Font License for registered customers.")], 0),
+        ("an agreement", &[("licence", "MIT License. See also the licence agreement that came with your order.")], 0),
+        ("not all of it", &[("licence", "MIT License. This does not apply to the bold style.")], 0),
+        ("trial in the name", &[("licence", "Licensed under the SIL Open Font License."), ("name", "Halberd Mono Trial")], 0),
+        ("demo in the name", &[("licence", "Licensed under the SIL Open Font License."), ("name", "Halberd Mono DEMO")], 0),
+        ("personal use in the version", &[("licence", "Licensed under the SIL Open Font License."), ("name", "Version 1.0; PERSONAL USE ONLY")], 0),
+        ("two records, one no", &[("licence", "Licensed under the SIL Open Font License."), ("licence", "You may not modify this font.")], 0),
+        ("a secret", &[("licence", "SIL Open Font License"), ("trademark", "Unpublished work. Confidential.")], 0),
+        ("one more line in the free text", &[("copyright", "Copyright 2020 The Oasis Mono Project Authors"), ("text", &more)], 0),
+        ("a harmless sentence without its licence", &[("licence", "MIT License. You may not offer or impose any additional or different terms, and pay for each computer.")], 0),
+        ("for some people only", &[("licence", "This font is available under the SIL Open Font License for non-profit use.")], 0),
+        ("to some people only", &[("licence", "This font is licensed under the MIT License to the staff of Halberd Type.")], 0),
+        ("free, but", &[("licence", "Licensed under the SIL Open Font License, but ask first.")], 0),
+        ("free, and a price", &[("licence", "License: OFL. Use in products requires payment.")], 0),
+        ("half of it sold", &[("licence", "Licensed under the SIL Open Font License. Bold and italic are commercial.")], 0),
+        ("a clause on top", &[("copyright", "Copyright 2020 The Halberd Mono Project Authors"), ("text", &clause)], 0),
+        ("own use, from this tool", &[("licence", "For your own use only. The rights of Oasis are not clear."), ("text", &yours)], 0),
     ];
     let mut wrong = Vec::new();
     for (n, texts, bits) in cases {
@@ -132,4 +170,92 @@ fn names_kept_back_in_every_form() {
     let flat = OFL.replace('\n', " ");
     assert_eq!((names_kept(OFL), names_kept(&flat)), ((vec![], false), (vec![], false)), "the licence itself reserves nothing and is no riddle");
     assert!(names_kept("Copyright 2024 A, with Reserved Font Name").1);
+}
+
+/// How real free fonts speak whose text is longer than one sentence.
+#[test]
+fn free_ones_with_long_texts() {
+    let file = |n: &str| std::fs::read_to_string(format!("{}/tests/licences/{n}.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let vera = "Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this license (\"Fonts\") and associated documentation files (the \"Font Software\"), to reproduce and distribute the Font Software, including without limitation the rights to use, copy, merge, publish, distribute, and/or sell copies of the Font Software.\n\nThe Font Software may be modified, altered, or added to, and in particular the designs of glyphs or characters in the Fonts may be modified and additional glyphs or characters may be added to the Fonts, only if the fonts are renamed to names not containing either the words \"Bitstream\" or the word \"Vera\".\n\nThe Font Software may be sold as part of a larger software package but no copy of one or more of the Font Software typefaces may be sold by itself.";
+    let dejavu = format!("Fonts are (c) Bitstream (see below). Oasis changes are in public domain. Glyphs imported from Arbor fonts are (c) A. Person (see below)\n\nBitstream Vera Fonts Copyright\n------------------------------\n\n{vera}");
+    let halfway = format!("The work in the Oasis project is Copyright 2018 The Oasis Authors and licensed under the MIT License\n\nThe work in the older project was committed to the public domain.\n\nBitstream Vera Sans Mono Copyright 2003 Bitstream Inc. and licensed under the Bitstream Vera License with Reserved Font Names \"Bitstream\" and \"Vera\"\n\n{vera}");
+    let copied = format!("Copyright (c) 2009, A. Person (http://oasis.example, a@oasis.example),\nwith Reserved Font Name Oasis Mono.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n{OFL}");
+    let icons = "Pictures Free License\n---------------------\n\nThis icon collection is released as free, open source, and GPL friendly. You may use it for commercial projects, open source projects, or anything really.\n\n# Fonts: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)\nAll web and desktop fonts are distributed under the Apache 2.0 license.\n";
+    let by = "Attribution 4.0 International\n\nCreative Commons Attribution 4.0 International Public License\n\nBy exercising the Licensed Rights (defined below), You accept and agree to be bound by the terms and conditions of this Creative Commons Attribution 4.0 International Public License (\"Public License\").\n\n     a. reproduce and Share the Licensed Material, in whole or in part; and\n     b. produce, reproduce, and Share Adapted Material.\n\n     No downstream restrictions. You may not offer or impose any additional or different terms or conditions on, or apply any Effective Technological Measures to, the Licensed Material if doing so restricts exercise of the Licensed Rights by any recipient of the Licensed Material.\n\nThe text of the Creative Commons public licenses is dedicated to the public domain under the CC0 Public Domain Dedication.";
+    let old = "Created by A. Person using his own tools and FontForge. Copyright 2006 A. Person. Released under the SIL Open Font License, http://scripts.sil.org/OFL.";
+    for (n, place, l, answer, name) in [
+        ("Apache, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("Apache-2.0")), Allowed, "Apache 2.0"),
+        ("Apache, whole and inside", "licence", file("Apache-2.0"), Allowed, "Apache 2.0"),
+        ("BSD, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("BSD-2-Clause")), Allowed, "BSD"),
+        ("CC BY, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{by}"), Allowed, "CC BY"),
+        ("CC BY, the real text", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("CC-BY-SA-4.0").lines().filter(|l| !l.contains("BY-SA") && !l.contains("ShareAlike.")).collect::<Vec<_>>().join("\n").replace("-ShareAlike", "").replace("ShareAlike", "").replace(" and Creative", "\nCreative")), Allowed, "CC BY"),
+        ("CC BY-SA, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("CC-BY-SA-4.0")), NotClear, "CC BY-SA"),
+        ("GPL, whole", "text", format!("Copyright 2015 The Oasis Mono Project Authors\n{}", file("GPL-3.0-or-later")), NotClear, "GPL"),
+        ("Unlicense", "licence", "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nWe make this dedication for the benefit of the public at large and to the detriment of our heirs and successors.\n\nFor more information, please refer to <https://unlicense.org>".into(), Allowed, "Unlicense"),
+        ("old and with a tool", "copyright", old.into(), Allowed, "OFL"),
+        ("the text copied inside", "licence", copied, NewName, "OFL"),
+        ("friendly to the GPL", "licence", icons.into(), Allowed, "Apache 2.0"),
+        ("Vera", "licence", vera.into(), NewName, "Bitstream Vera"),
+        ("grown out of Vera", "licence", dejavu, NewName, "Bitstream Vera"),
+        ("half Vera, half MIT", "licence", halfway, NewName, "Bitstream Vera"),
+        ("a name with Code", "licence", "Oasis Code is licensed under the SIL Open Font License, Version 1.1.".into(), Allowed, "OFL"),
+    ] {
+        let r = read(&[(place, l), ("copyright", "Copyright 2015 The Oasis Mono Project Authors".into())], 0, "Oasis Mono");
+        assert_eq!((r.answer, r.name), (answer, name), "{n}: {r:?}");
+        if name == "Bitstream Vera" { assert!(["Bitstream", "Vera"].iter().all(|w| r.reserved.iter().any(|x| x == w)), "{n}: the licence itself keeps these two words: {:?}", r.reserved); }
+    }
+}
+/// A text beside the font counts when its owner speaks about this font. Lines as real files have them.
+#[test]
+fn whose_text_is_it() {
+    for (line, family, copyright, want) in [
+        ("Copyright 2020 The Oasis Mono Project Authors (https://oasis.example)", "Oasis Mono", "Copyright 2020 Somebody", true),
+        ("Copyright 2015-2022 The Oasis Kufi Project Authors, with Reserved Font Name \"Dune Sans\".", "Oasis Kufi", "", true),
+        ("Copyright \u{a9} 2017 Oasis Corp. with Reserved Font Name \"Reed\"", "Oasis Reed Mono", "Copyright \u{a9} 2017 Oasis Corp. All rights reserved.", true),
+        ("Copyright (c) 2019 Oasis Corporation, with Reserved Font Name Dune Code", "Dune Mono", "", true),
+        ("Copyright (c) 2015, A. Person (a@oasis.example). Copyright 2010 Dune Systems, with Reserved Font Name 'Reed'.", "Palm Mono", "Copyright (c) 2015, A. Person", true),
+        ("Copyright (c) 2019 Oasis Corporation, with Reserved Font Name Dune Code", "Consul", "\u{a9} 2018 Oasis Corporation", false),
+        ("Copyright 2015 Oasis Inc.", "Merchant Sans", "Copyright Oasis Inc. All rights reserved.", false),
+        ("Copyright (c) 2014 Ryan L Oasis", "Symbols Mono", "Copyright (c) 2016, Ryan Oasis", true),
+        ("Copyright 2020 The Oasis Mono Project Authors", "Palm Mono", "Copyright 2020 Palm", false),
+    ] {
+        let r = read(&[("copyright", copyright.into()), ("text", format!("{line}\n\n{OFL}"))], 0, family);
+        assert_eq!(r.answer < NotClear, want, "{line} | {family} | {copyright}: {r:?}");
+    }
+}
+/// Every font of the page with the licence text that lies beside it: free, and with the words that its maker keeps.
+#[test]
+fn the_fonts_of_the_page() {
+    use fontgraft_core::{font::Font, json::Json, licence::of};
+    let top = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
+    let list = Json::read(&std::fs::read_to_string(format!("{top}/page/fonts/fonts.json")).unwrap()).unwrap();
+    let mut seen = 0;
+    for f in list.get("files").list() {
+        // A stand-in lies only on the computer of the makers.
+        let Some(file) = f.get("file").str() else { continue };
+        let folder = file.split('/').next().unwrap();
+        let text = list.get("licences").list().iter().filter_map(|l| l.get("file").str()).find(|l| l.starts_with(&format!("{folder}/"))).unwrap_or_else(|| panic!("{file} has no licence text"));
+        let font = Font::open(std::sync::Arc::new(std::fs::read(format!("{top}/page/fonts/{file}")).unwrap()), 0).unwrap();
+        let l = of(&font, &std::fs::read_to_string(format!("{top}/page/fonts/{text}")).unwrap());
+        assert!(l.answer < NotClear, "{file}: {l:?}");
+        for (family, word) in [("Kawkab", "Source"), ("Symbols Nerd", "Font Awesome"), ("Reem", "Josefin Sans"), ("Readex", "RevReading Lexend"), ("Source", "Source"), ("IBM Plex", "Plex")] {
+            if font.family().starts_with(family) { assert!(l.reserved.iter().any(|w| w == word), "{file} keeps {word}: {:?}", l.reserved); }
+        }
+        seen += 1;
+    }
+    assert!(seen > 10);
+}
+/// Texts that somebody cut, mixed and filled with signs of all lengths: any answer is good, but never a stop.
+#[test]
+fn torn_texts_never_stop_the_reader() {
+    let words = ["Copyright ", "copyright ©", "©", "(c)", "with Reserved Font Name ", "RFN", "\"", "\u{201C}", "\u{201D}", "'", "<", ">", "not containing either the words \"", "is a", ". ", "\n", "\n\n", "# ", "==== A ==== E000-F8FF ====\n", "==== ", " ====", "Licence: MIT", "licensed under the ", "MIT", "OFL", "SIL Open Font License", "GPL", "public domain", "خط", "é", "ﬁ", "\u{1F600}", "İ", "ß", "n't change", "no part ", "St. ", "2.0", ";", ",", " and ", " or ", " ", "Halberd", "all rights reserved", "https://", "you may not", "You may not use this file except in compliance with the License", "n\u{2019}t", "modify"];
+    let mut x = 7u32;
+    let mut next = |n: usize| { x ^= x << 13; x ^= x >> 17; x ^= x << 5; x as usize % n };
+    for _ in 0..20000 {
+        let mut text = |n: usize| (0..n).map(|_| words[next(words.len())]).collect::<String>();
+        let t = vec![("licence", text(9)), ("copyright", text(9)), ("text", text(25)), ("name", text(3))];
+        read(&t, 0, &t[3].1);
+        let (head, all) = fontgraft_core::licence::sets(&t[2].1);
+        assert_eq!(head.to_string() + &all.iter().map(|s| s.text).collect::<String>(), t[2].1, "cutting a text into its parts loses nothing");
+    }
 }
