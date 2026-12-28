@@ -300,3 +300,43 @@ fn every_owner_once() {
     let r = Json::read(&String::from_utf8(of("RECIPE.json")).unwrap()).unwrap();
     assert!(r.get("fonts").list().iter().all(|f| f.get("licence").str() == Some("licences/1-ProofLetters.txt")));
 }
+
+/// Bold and italic are found by what the font says about itself, not only by a number that is often wrong.
+#[test]
+fn a_bold_with_a_wrong_number_is_still_bold() {
+    let look = |weight: Option<u16>, mac: u16, style: &str| {
+        let mut t = tables(&named(&read(L), &[(3, 0x409, 1, "Finch Mono"), (3, 0x409, 2, style), (3, 0x409, 13, OFL)]));
+        t.get_mut(b"head").unwrap()[44..46].copy_from_slice(&mac.to_be_bytes());
+        match weight {
+            None => { t.remove(b"OS/2"); }
+            Some(w) => { let o = t.get_mut(b"OS/2").unwrap(); o[4..6].copy_from_slice(&w.to_be_bytes()); o[62..64].copy_from_slice(&[0, 0]); }
+        }
+        let j = open(&mut Session::default(), pack(&t, 0), "");
+        (j.get("weight").uint().unwrap(), *j.get("bold") == Json::Bool(true), *j.get("italic") == Json::Bool(true))
+    };
+    for (weight, mac, style, want) in [
+        (None, 0, "Regular", (400, false, false)), (None, 1, "Bold", (700, true, false)), (None, 2, "Oblique", (400, false, true)), (None, 3, "Bold Oblique", (700, true, true)),
+        (Some(558), 1, "Bold", (700, true, false)), (Some(400), 1, "Bold", (700, true, false)), (Some(400), 0, "Bold Italic", (700, true, true)), (Some(4), 0, "Regular", (400, false, false)), (Some(7), 0, "Bold", (700, true, false)),
+        (Some(300), 0, "Light", (300, false, false)), (Some(500), 0, "Medium", (500, false, false)), (Some(600), 0, "SemiBold", (600, true, false)), (Some(800), 1, "ExtraBold", (800, true, false)),
+    ] {
+        assert_eq!(look(weight, mac, style), want, "{weight:?} {mac} {style}");
+    }
+}
+/// The page says how high the line of the font itself is: 1.02 + 0.3 of the em in this one.
+#[test]
+fn the_line_of_the_font_itself() {
+    let mut t = tables(&read(L));
+    let em = Data(&t[b"head"]).u16(18) as f32;
+    let (up, down) = ((em * 1.02) as i16, (em * -0.3) as i16);
+    let h = t.get_mut(b"hhea").unwrap();
+    h[4..6].copy_from_slice(&up.to_be_bytes()); h[6..8].copy_from_slice(&down.to_be_bytes()); h[8..10].copy_from_slice(&[0, 0]);
+    t.remove(b"OS/2");
+    assert_eq!(open(&mut Session::default(), pack(&t, 0), "").get("line").num().map(|x| (x * 100.0 + 0.5) as i32), Some(132));
+}
+/// A point of a list that begins with "(c)" is no owner.
+#[test]
+fn a_point_of_a_list_is_no_owner() {
+    use fontgraft_core::licence::copyrights;
+    let text = "(a) You must give any other recipients a copy\n(c) You must retain, in the Source form of any Derivative Works\n(c) the original notices\n(c) 2016 Rook Lane\n(c) Rook Lane\n(c) by the Heron people\nCopyright 2020 Finch";
+    assert_eq!(copyrights(text), ["(c) 2016 Rook Lane", "(c) Rook Lane", "(c) by the Heron people", "Copyright 2020 Finch"]);
+}

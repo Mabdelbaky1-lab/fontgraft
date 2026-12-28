@@ -262,7 +262,7 @@ impl Font {
                 return v.user[i] >= 600.0;
             }
         }
-        self.table(b"head").u16(44) & 1 != 0 || self.table(b"OS/2").u16(4) >= 600
+        self.weight() >= 600
     }
     pub fn weight(&self) -> u16 {
         if let Some(v) = &self.var {
@@ -270,10 +270,17 @@ impl Font {
                 return v.user[i] as u16;
             }
         }
-        self.table(b"OS/2").u16(4)
+        // The number is often wrong: missing, counted from 1 to 9, 400 in every style, or 558 in the bold of a well known family. What the font calls itself counts more.
+        let w = match self.table(b"OS/2").u16(4) { 0 => 400, w @ 1..=9 => w * 100, w => w };
+        let says = self.table(b"head").u16(44) & 1 != 0 || self.table(b"OS/2").u16(62) & 0x20 != 0 || w == 400 && self.style_says(&["bold"]);
+        if says && w < 600 { 700 } else { w }
     }
     pub fn italic(&self) -> bool {
-        self.table(b"head").u16(44) & 2 != 0 || self.table(b"OS/2").u16(62) & 1 != 0
+        self.table(b"head").u16(44) & 2 != 0 || self.table(b"OS/2").u16(62) & 1 != 0 || self.style_says(&["italic", "oblique"])
+    }
+    /// Is one of these words in the name of the style, as a whole word?
+    fn style_says(&self, words: &[&str]) -> bool {
+        self.style().split(|c: char| !c.is_alphanumeric()).any(|w| words.iter().any(|x| w.eq_ignore_ascii_case(x)))
     }
     pub fn name(&self, id: u16) -> Option<String> {
         self.names(id).into_iter().next()

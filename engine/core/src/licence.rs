@@ -362,7 +362,10 @@ pub fn copyrights(s: &str) -> Vec<String> {
     s.lines().map(|l| l.trim()).filter(|l| {
         let c = low(l);
         let named = c.strip_prefix("copyright ").is_some_and(|r| !["holder", "notice", "and ", "owner", "statement", "license", "law", "<", "[", "(c) <", "or "].iter().any(|w| r.starts_with(w)));
-        named || ["(c) ", "© ", "digitized data copyright"].iter().any(|w| c.starts_with(w))
+        // "(c) You must retain ..." is the third point of a list in the Apache licence, not an owner.
+        let year = l.as_bytes().windows(4).any(|w| (w.starts_with(b"19") || w.starts_with(b"20")) && w.iter().all(u8::is_ascii_digit));
+        let point = c.starts_with("(c) ") && !year && !c.starts_with("(c) by ") && (c.starts_with("(c) you ") || l[4..].trim_start().starts_with(char::is_lowercase));
+        named || !point && ["(c) ", "© ", "digitized data copyright"].iter().any(|w| c.starts_with(w))
     }).map(|l| if l.len() > 2000 { l.chars().take(1000).collect() } else { l.to_string() }).collect()
 }
 /// Words that many owners and fonts share. They prove nothing.
