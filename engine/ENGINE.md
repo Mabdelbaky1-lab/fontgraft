@@ -150,14 +150,12 @@ Apple M5, with other programs running at the same time.
 - 33 ms are two frames of the screen, so nothing is gained below that. The aim of 100 ms holds with every sign inside.
 - `only` leaves out icons and other signs that the text does not need. Use it above 10,000 signs, else it changes little.
 - Four styles and the .zip: 43 ms, with 27,000 signs 361 ms. Opening a font: 1 to 7 ms.
-- Memory of the module: 11 to 14 MB; with 27,000 signs 163 MB (simple allocator of the proof).
-- Module (28 December, trial): 1.34 MB, 426 KB packed. As one script file: 1.80 MB. Start mix in Node: checking the rights 1 ms, then nothing; one style with 12,000 icons 28 ms, only the signs of a text 4 ms; four styles and the .zip 157 ms, 130 MB.
+- Memory of the module: 11 to 14 MB; with 27,000 signs 163 MB (measured with the simple allocator of the first proof; the real module needs about a third).
+- Module (28 December): 1.23 MB, 406 KB packed, 32-bit memory. Start mix in Node: checking the rights 29 ms the first time, then nothing; one style with 12,000 icons 31 ms, only the signs of a text 4 ms; four styles and the .zip 170 to 250 ms, 49 MB.
 
 ## 6. The web module
 
-`web/build.sh` holds the one switch, `MODULE`:
-- **`trial`** (today): 64-bit memory, made by a detour (`web/build-trial.sh`, only on a Mac). Works in Chrome 159 and in the script engine of Safari (M). **Not for the public:** older browsers cannot run it.
-- **`real`**: 32-bit memory, for every browser of today. Not run yet: the Rust part is missing. After the switch: `web/try.mjs 20000` (size, times, memory, damaged fonts, and what happens when memory is full), then `../check.sh`. With it go `web/build-trial.sh`, `web/src/bare.rs`, `tools/retarget.c` and `tools/base.c`.
+`web/build.sh` makes it, with 32-bit memory, for every browser of today. `web/try.mjs 20000` looks at size, times, memory, damaged fonts, and at what happens when the browser gives no more memory (the page then says so). It ran through on 28 December: 20,000 damaged fonts, 26,535 mixes, 0 stops.
 
 | Needed | Version | Address | Size | Licence |
 |---|---|---|---|---|
@@ -181,7 +179,8 @@ No crate, no npm package. The table in `icons.rs` follows the public description
 | Damaged fonts, with a stop at every overflow of a number | 60,000 | 40,597 fonts, 0 stops, slowest 30 ms |
 | Tests in Rust | 45: 14 for licences (about 100 texts that must never be allowed), 13 for fonts as people drop them, 18 for mixes | good |
 | The licence reader against all fonts of one Mac | 1,013 fonts, only their words | 345 allowed (OFL, Bitstream Vera, Apache), as many as before the reader wanted to know every sentence |
-| The module itself (`web/try.mjs`) | 1,000 damaged fonts at every check | 0 stops |
+| The module itself (`web/try.mjs`) | 20,000 damaged fonts once, 1,000 at every check | 0 stops |
+| The page in Safari's engine and in Chrome (`check.sh safari`) | one mix and one with a dropped font, both .zip files | byte for byte the same |
 | "Nothing is sent" | the module imports no function; no request in Chrome, `connect-src 'none'` | good |
 
 **Faults that the proofs found, all repaired:** a stop with a font whose cell is nearly 0; three kinds of single wrong bytes for which Chrome refuses a whole font; a wrong box around a glyph; Arabic letters with other widths in bold than in regular; a font wrongly called free because it is "based upon" a free one; the web module asked for a function from outside.
