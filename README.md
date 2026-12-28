@@ -32,7 +32,7 @@ rustup target add wasm32-unknown-unknown   # once: the part of Rust for the web
 ./check.sh     # all checks: words, licences, engine, finished fonts, the page in Chrome
 ```
 
-The engine is also a program for the command line. Put the original fonts beside the `RECIPE.json` of a download, and it makes the same fonts, byte for byte:
+The engine is also a program for the command line. Put the original fonts beside the `RECIPE.json` of a download, and it makes the same fonts, byte for byte. It reads .ttf and .otf files, no .woff yet:
 
 ```sh
 cd engine && cargo build --release
