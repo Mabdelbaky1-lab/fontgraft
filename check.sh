@@ -6,7 +6,7 @@
 #   families  finished families: an own checker, CoreText glyph by glyph, page and command line give the same bytes (CoreText only on a Mac). A small download with every font of the page holds exactly the licence texts of its parts
 #   page      builds the page and uses it in Chrome like a person   (parts: first names files rights back sends download phone looks steps disk slider)
 #   hands     the page with the keyboard alone, and what a screen reader hears
-#   safari    the page in the engine of this Mac's Safari (only on a Mac)
+#   safari    the page in the engine of this Mac's Safari (only on a Mac): both languages, computer and phone, one mix and one dropped font. Chrome has to give the same bytes
 #   public    what is still missing before anything may go public. Red on purpose until then
 # Ends with 0: all good.  1: something is broken.  3: all good, only "public" is still red.
 # On GitHub the same checks run in Firefox, WebKit, Chromium and Edge too: .github/workflows/check-and-publish.yml, tests/browser.mjs
@@ -22,8 +22,10 @@ safari() {
   [ "$(uname)" = Darwin ] || { echo "only on a Mac"; return 0; }
   mkdir -p "$T/tools"; [ "$T/tools/webkit" -nt tests/webkit.swift ] || "$H" swiftc -O tests/webkit.swift -o "$T/tools/webkit" || return 1
   [ -f .tmp/files/Halberd-1.0.zip ] || python3 -I tests/files.py; [ -f dist/fontgraft.html ] || ./build.sh || return 1
-  "$H" "$T/tools/webkit" dist/fontgraft.html .tmp/safari.png > .tmp/safari.txt; cat .tmp/safari.txt
-  for x in '^ready: 1 ' '"fault":""' '"closed":false' '^joined signs drawn: \(true\|1\)' '^send: refused' '^own .zip: Halberd Mono ' '| download: [1-9]'; do grep -q "$x" .tmp/safari.txt || { echo "BAD  $x"; return 1; }; done
+  "$H" "$T/tools/webkit" dist/fontgraft.html .tmp/safari > .tmp/safari.txt; cat .tmp/safari.txt
+  for x in '^ready: 1 ' '"fault":""' '"closed":false' '^joined signs drawn: \(true\|1\)' '^joined on the Arabic page: true' '^send: refused' '^own .zip: Halberd Mono ' '^mix.zip: Orchard Mono is ready | [1-9]' '^dropped.zip: Orchard Mono is ready | [1-9]'; do grep -q "$x" .tmp/safari.txt || { echo "BAD  $x"; return 1; }; done
+  [ "$(grep -c '^start .*: 1 | .* | sideways 0 | fault  | ' .tmp/safari.txt)" = 4 ] || { echo "BAD  one of the four start pages"; return 1; }
+  "$H" "$NODE" tests/same-zip.mjs .tmp/safari
 }
 public() { python3 -I page/fonts/check.py public; }
 if [ $# -gt 0 ]; then "$@"; exit $?; fi

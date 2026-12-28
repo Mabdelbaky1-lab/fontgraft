@@ -34,7 +34,8 @@ main{flex:1;display:grid;grid-template-columns:446px minmax(0,1fr);grid-template
  background:var(--bg);color:var(--tx);display:flex;flex-direction:column;min-width:0;min-height:0;border-start-start-radius:10px}
 .stage[data-theme=grey]{--bg:#1F2023;--bar:#292A2E;--tx:#E2E3E6;--dim:#A3A6AD;--rule:#3C3E44;--co:#9A9DA5;--sel:#5A6A8080;--blk:#4A5568;--blk2:#383F4C}
 .stage[data-theme=day]{--bg:#FFF;--bar:#EEF3F6;--tx:#12293D;--dim:#536B7E;--rule:#CCD9E2;--kw:#174EA6;--st:#1C6A55;--nu:#7C4E00;--fn:#6B3FA0;--co:#567083;--gi:#8A5700;--gs:#B3164F;--ga:#0F6E3A;--sel:#A9CDF080;--ok:#1C6A55;--no:#A3123A;--blk:#BBD6EA;--blk2:#D8E8F3;--focus:#1565D8}
-.mix{font-family:var(--fam),monospace}.nojoin{font-variant-ligatures:none}bdo{unicode-bidi:bidi-override}
+/* -webkit-locale: on an Arabic page Safari takes signs that stand alone, such as =>, for Arabic ones, and leaves them single */
+.mix{font-family:var(--fam),monospace;-webkit-locale:"en"}.nojoin{font-variant-ligatures:none}bdo{unicode-bidi:bidi-override}
 .miss{display:inline-block;overflow:hidden;height:.62em;width:1ch;vertical-align:baseline;box-shadow:inset 0 0 0 1px currentColor;transform:scaleX(.72);opacity:.7}
 .line{position:relative;padding:22px 24px 10px;border-bottom:1px solid var(--rule)}
 #line{font-size:var(--big);line-height:1.62;white-space:pre;height:1.62em;color:var(--tx);
