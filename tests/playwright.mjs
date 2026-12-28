@@ -7,7 +7,9 @@ export async function start(run, { w, h, scale, dark, motion }) {
   try {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion ? 'no-preference' : 'reduce', acceptDownloads: true, locale: 'en-US' }), page = await c.newPage();
     await c.route(/^https?:/, r => { const u = r.request().url(), a = answer(u); if (!u.startsWith(base)) { net.push(u); return r.abort() } ours.push(u); if (process.env.LIVE) return r.continue(); return r.fulfill({ status: a.status, contentType: a.type, body: a.body }) });
-    page.on('console', m => log.push('LOG ' + m.text())); page.on('pageerror', e => log.push('EXC ' + e.stack)); page.on('download', d => got.push(d));
+    // Firefox speaks about its own work, and about what is wrong inside of the invented fonts that somebody "drops". Neither is said about our page.
+    const own = t => kind === 'firefox' && (/microtasks on this page was reordered/.test(t) || /downloadable font: .*font-family: "Own\d+"/.test(t));
+    page.on('console', m => own(m.text()) || log.push('LOG ' + m.text())); page.on('pageerror', e => log.push('EXC ' + e.stack)); page.on('download', d => got.push(d));
     const js = e => page.evaluate(e), key = (k, shift) => page.keyboard.press((shift ? 'Shift+' : '') + (k === ' ' ? 'Space' : k));
     const drop = async (files, s, at) => { // a browser takes no files from a test by itself, so the page gets the same three events that a hand makes
       const F = files.map(f => [path.basename(f), fs.readFileSync(f).toString('base64')]);
