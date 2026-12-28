@@ -343,7 +343,8 @@ impl Session {
             if let Err(code) = &*x { note(&mut notes, "arabic_not_possible", format!(",\"why\":{}", q(code))); }
             let wide = match ar.get("cells").str() { Some("auto") => Wide::Auto, Some("two") => Wide::Two, _ => Wide::One };
             let first = self.pick(ar.get("font"), false, false)?;
-            if let Ok(p) = &*self.plan(&first) { arab_size = arabic_size(p, fr, ar.get("scale").num().unwrap_or(1.0).clamp(0.3, 3.0), wide); }
+            let thick = self.pick(ar.get("font"), true, false)?;
+            if let Ok(p) = &*self.plan(&first) { arab_size = arabic_size(p, self.plan(&thick).as_ref().as_ref().ok(), fr, ar.get("scale").num().unwrap_or(1.0).clamp(0.3, 3.0), wide); }
             arab = Some(x);
         }
         let mut extras: Vec<(Pick, Font, Vec<(u32, u32)>, How, bool)> = Vec::new();

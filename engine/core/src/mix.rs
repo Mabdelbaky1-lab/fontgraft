@@ -581,13 +581,16 @@ fn graft(b: &mut Build, x: &Joined, c: Cell, size: f32, users: &BTreeMap<u16, u1
     Ok(Some((t.lookups, t.features, to)))
 }
 
-/// The size of the Arabic letters as a part of their drawn size, and which of them get two cells. Asked once, for the first style.
-pub fn arabic_size(p: &Plan, f: Frame, scale: f32, wide: Wide) -> (f32, BTreeSet<(u32, u8)>) {
+/// The size of the Arabic letters as a part of their drawn size, and which of them get two cells. Asked for the first style; `bold` only
+/// says how much room its letters need, because all styles get one size and the bold ones hang a little lower.
+pub fn arabic_size(p: &Plan, bold: Option<&Plan>, f: Frame, scale: f32, wide: Wide) -> (f32, BTreeSet<(u32, u8)>) {
     // Designers draw Arabic to fit their own Latin letters: the same small letters, the same Arabic.
     let like = match (f.x, p.x_height) { (Some(x), Some(y)) if y > 0.0 => x / (y / p.upem), _ => f.cap.map_or(1.0, |h| h / (p.alef / p.upem)) }.clamp(0.85, 1.15);
     // The basic letters stay inside the line when they get only a little smaller by that.
-    let core = p.letters.iter().filter(|l| (0x620..0x64B).contains(&l.0)).flat_map(|l| l.1.iter().flatten()).chain(p.pairs.iter().flat_map(|x| x.1.iter())).filter_map(|s| s.out.bounds()).reduce(Bounds::with);
-    let room = core.map_or(like, |k| if k.y1 > 0.0 && k.y0 < 0.0 { (f.top * p.upem / k.y1).min(f.bottom * p.upem / k.y0) } else { like });
+    let room = [Some(p), bold].into_iter().flatten().map(|p| {
+        let core = p.letters.iter().filter(|l| (0x620..0x64B).contains(&l.0)).flat_map(|l| l.1.iter().flatten()).chain(p.pairs.iter().flat_map(|x| x.1.iter())).filter_map(|s| s.out.bounds()).reduce(Bounds::with);
+        core.map_or(like, |k| if k.y1 > 0.0 && k.y0 < 0.0 { (f.top * p.upem / k.y1).min(f.bottom * p.upem / k.y0) } else { like })
+    }).fold(f32::MAX, f32::min);
     let size = like.min(room.max(like * 0.88)) * scale;
     let c = Cell { w: f.cell * p.upem, top: f.top * p.upem, bottom: f.bottom * p.upem, upem: p.upem };
     let mut two = BTreeSet::new();
