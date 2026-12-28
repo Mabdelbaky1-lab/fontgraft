@@ -1,11 +1,7 @@
 //! The engine for a browser worker. Bytes and one text (JSON) go in, one text and some files come out.
 //! The module imports nothing: there is no function that it could call to send anything anywhere.
-#![cfg_attr(feature = "bare", no_std)]
 extern crate alloc;
 
-#[cfg(feature = "bare")]
-mod bare;
-#[cfg(not(feature = "bare"))]
 mod watched;
 
 use alloc::{string::String, vec::Vec};

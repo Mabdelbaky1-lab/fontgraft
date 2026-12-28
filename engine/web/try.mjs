@@ -1,4 +1,4 @@
-// Is the module fit for the page?     node web/try.mjs [COUNT]        (after web/build.sh; run it again when the switch in build.sh was changed)
+// Is the module fit for the page?     node web/try.mjs [COUNT]        (after web/build.sh)
 // Size, times, memory; COUNT damaged fonts, none may stop it; and what happens when the browser gives no more memory.
 import { readFileSync, readdirSync } from 'node:fs'; import { gzipSync } from 'node:zlib';
 const here = new URL('..', import.meta.url), read = (p) => new Uint8Array(readFileSync(new URL(p, here))), count = +(process.argv[2] ?? 3000);
@@ -9,8 +9,8 @@ const start = () => {
   return { e, ask(q, font) { if (font) { put(font); e.font_is_in(); } put(new TextEncoder().encode(JSON.stringify(q))); const n = e.ask(); return [JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer, Number(e.answer()), e.answer_bytes()))), n]; } };
 };
 check(WebAssembly.Module.imports(module).length === 0, 'the module asks for nothing from outside');
-const wide = (() => { const e = start().e; return typeof e.room(1) === 'bigint'; })();
-console.log('     ' + (wide ? '64-bit memory: NOT for the public' : '32-bit memory'), '|', wasm.length, 'bytes,', gzipSync(wasm, { level: 9 }).length, 'packed');
+check(typeof start().e.room(1) === 'number', '32-bit memory, for every browser of today');
+console.log('    ', wasm.length, 'bytes,', gzipSync(wasm, { level: 9 }).length, 'packed');
 // The start mix, as the page asks for it.
 const s = start(), texts = Object.fromEntries(['jetbrains-mono/OFL.txt', 'kawkab-mono/OFL.txt', 'nerd-fonts/icon-sets.txt'].map((f) => [f, new TextDecoder().decode(read(P + f))]));
 for (const [f, l] of [['jetbrains-mono/JetBrainsMono-Regular', 'jetbrains-mono/OFL.txt'], ['jetbrains-mono/JetBrainsMono-Bold', 'jetbrains-mono/OFL.txt'], ['jetbrains-mono/JetBrainsMono-Italic', 'jetbrains-mono/OFL.txt'], ['jetbrains-mono/JetBrainsMono-BoldItalic', 'jetbrains-mono/OFL.txt'], ['kawkab-mono/KawkabMono-Regular', 'kawkab-mono/OFL.txt'], ['kawkab-mono/KawkabMono-Bold', 'kawkab-mono/OFL.txt'], ['nerd-fonts/SymbolsNerdFontMono-Regular', 'nerd-fonts/icon-sets.txt']]) s.ask({ do: 'open', file: f, licence: texts[l] }, read(P + f + '.ttf'));
@@ -29,7 +29,6 @@ for (let i = 0; i < count; i++) {
   catch (e) { stops++; if (stops < 4) console.log('     stop', i, String(e).slice(0, 200)); d = start(); }
 }
 check(stops === 0, `${count} damaged fonts: ${made} mixes made, ${stops} stops, memory ${(d.e.memory.buffer.byteLength / 1e6).toFixed(0)} MB`);
-// More than there is: it has to stop, and to say why.
-if (!wide) { const e = start().e; let said = 'no stop'; try { for (let i = 0; i < 9; i++) { e.room(1e9); e.font_is_in(); } } catch { said = e.memory_is_full() ? 'memory is full' : 'stopped without a reason'; } check(said === 'memory is full', `too much memory asked for: ${said}`); }
-else console.log('     memory full: only tried with 32-bit memory');
+// No more memory: the test takes nearly all of it itself (untouched, so it costs nothing). Then the module has to stop, and to say why.
+{ const e = start().e; e.memory.grow(65536 - e.memory.buffer.byteLength / 65536 - 200); let said = 'no stop'; try { e.room(50e6); } catch { said = e.memory_is_full() ? 'memory is full' : 'stopped without a reason'; } check(said === 'memory is full', `the browser gives no more memory: ${said}`); }
 process.exit(bad ? 1 : 0);
