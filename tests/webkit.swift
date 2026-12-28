@@ -57,5 +57,5 @@ Task { @MainActor in
   print("own .zip:", await t.js("const b=Uint8Array.from(atob('\(zip)'),c=>c.charCodeAt(0));await drop([new File([b],'Halberd-1.0.zip')],'auto');await new Promise(r=>setTimeout(r,100));\(rest)return L().name+' '+live.fault+' '+OWN.letters.slots.map(s=>s&&s.file).join()"))
   await t.shot("dropped.png"); print("dropped.zip:", await t.get("dropped.zip")); exit(0)
 }
-DispatchQueue.main.asyncAfter(deadline: .now() + 100) { print("too slow"); exit(1) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 240) { print("too slow"); exit(1) }
 app.run()

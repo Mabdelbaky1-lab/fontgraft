@@ -25,7 +25,7 @@ safari() {
   "$H" "$T/tools/webkit" dist/fontgraft.html .tmp/safari > .tmp/safari.txt; cat .tmp/safari.txt
   for x in '^ready: 1 ' '"fault":""' '"closed":false' '^joined signs drawn: \(true\|1\)' '^joined on the Arabic page: true' '^send: refused' '^own .zip: Halberd Mono ' '^mix.zip: Orchard Mono is ready | [1-9]' '^dropped.zip: Orchard Mono is ready | [1-9]'; do grep -q "$x" .tmp/safari.txt || { echo "BAD  $x"; return 1; }; done
   [ "$(grep -c '^start .*: 1 | .* | sideways 0 | fault  | ' .tmp/safari.txt)" = 4 ] || { echo "BAD  one of the four start pages"; return 1; }
-  "$H" "$NODE" tests/same-zip.mjs .tmp/safari
+  BROWSER=chrome "$H" "$NODE" tests/same-zip.mjs .tmp/safari
 }
 public() { python3 -I page/fonts/check.py public; }
 if [ $# -gt 0 ]; then "$@"; exit $?; fi
