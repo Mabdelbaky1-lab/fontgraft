@@ -7,11 +7,11 @@ const part = (name, raw, files, licence, more) => ({ name, raw, files, licence, 
 const LETTERS = {
   jb: part('JetBrains Mono', 'RawJB', ['JetBrainsMono-Regular', 'JetBrainsMono-Bold', 'JetBrainsMono-Italic', 'JetBrainsMono-BoldItalic'], 'JetBrains'),
   fira: part('Fira Code', 'RawFira', ['FiraCode-Regular', 'FiraCode-Bold'], 'FiraCode'),
-  scp: part('Source Code Pro', 'RawSCP', ['SourceCodePro-Regular', 'SourceCodePro-Semibold', 'SourceCodePro-It'], 'Source-Code-Pro'),
+  scp: part('Source Code Pro', 'RawSCP', ['SourceCodePro-Regular', 'SourceCodePro-Bold', 'SourceCodePro-It', 'SourceCodePro-BoldIt'], 'Source-Code-Pro'),
 };
 const ARABIC = {
   kawkab: part('Kawkab Mono', 'RawKawkab', ['KawkabMono-Regular', 'KawkabMono-Bold'], 'Kawkab', { code: true }),
-  plex: part('Plex Sans Arabic', 'RawPlex', ['IBMPlexSansArabic-Regular', 'IBMPlexSansArabic-SemiBold'], 'IBM-Plex'), readex: part('Readex Pro', 'RawReadex', ['readex-arabic'], 'Readex-Pro', { wide: true }),
+  plex: part('Plex Sans Arabic', 'RawPlex', ['IBMPlexSansArabic-Regular', 'IBMPlexSansArabic-Bold'], 'IBM-Plex'), readex: part('Readex Pro', 'RawReadex', ['readex-arabic'], 'Readex-Pro', { wide: true }),
   aly: part('Alyamama', 'RawAly', ['alyamama-arabic'], 'Alyamama', { wide: true }), reem: part('Reem Kufi', 'RawReem', ['reem-kufi-arabic'], 'Reem-Kufi', { wide: true }),
 };
 const ICONS = { nerd: part('Nerd Fonts', '', ['SymbolsNerdFontMono-Regular'], 'Nerd'), ours: part('Fontgraft Icons', '', ['fontgraft-icons'], 'Fontgraft-Icons') };
@@ -60,7 +60,7 @@ let engine = null, starting = null;
 const GIVEN = new Map(), given = (id, s) => GIVEN.set(id, s), coming = new Map(); // every script of a part calls given()
 // A part lies inside the page (the one file) or is a script beside it, from the same address.
 function script(id) {
-  const e = document.getElementById(id); if (e) return Promise.resolve(e.textContent);
+  const e = document.getElementById(id); if (e) return Promise.resolve(JSON.parse(e.textContent));
   if (!coming.has(id)) coming.set(id, new Promise((ok, no) => { const s = document.createElement('script'), end = () => { s.remove(); coming.delete(id) }; s.onload = () => { end(); ok(GIVEN.get(id)); GIVEN.delete(id) }; s.onerror = () => { end(); no('net') }; s.src = `parts/${id}.js?v=${PARTS[id][0]}`; document.head.append(s) }));
   return coming.get(id);
 }
@@ -364,7 +364,7 @@ async function verdict() {
   const no = R?.answer === 'forbidden' ? R.parts.find(p => p.licence.answer === 'forbidden') : null, cl = !no && R?.clash, ask = !no && !cl && R?.answer === 'not_clear' ? [...new Set(R.parts.filter(p => p.licence.answer === 'not_clear').map(p => p.family))] : null, box = $('#lic');
   if (ask) { if (!ask.every(f => live.mineFor?.includes(f))) live.mine = false; live.asked = ask } // a tick counts for the fonts that were named beside it, not for one that comes later
   box.className = 'lic' + (!R ? ' wait' : no || cl ? ' no' : ask ? ' ask' : ''); // the green mark stands only behind a proof
-  const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t(S.icons !== 'none' && S.iconset === 'nerd' ? 'lic.trial' : 'lic.ok') : live.lost || live.old ? '' : t('lic.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
+  const hl = no || cl ? `${esc(no ? t('lic.forbidden', { font: no.family }) : t('lic.conflict', { one: cl[0], two: cl[1] }))}<button type="button" id="other">${t('lic.other')}</button>` : ask ? `${esc(unclear(R.parts.filter(p => p.licence.answer === 'not_clear')))}<label><input type="checkbox" id="mine"${live.mine ? ' checked' : ''}><span>${t('lic.mine')}</span></label>` : R ? t('lic.ok') : live.lost || live.old ? '' : t('lic.wait'); box.hidden = !hl; if (box.dataset.h !== hl) { box.innerHTML = hl; box.dataset.h = hl }
   const seen = new Set(); $('#licparts').innerHTML = (R?.parts || []).filter(p => !seen.has(p.family) && seen.add(p.family)).map(p => `<p><b><bdi>${esc(p.family)}</bdi></b>: ${esc(p.licence.answer === 'forbidden' ? t('lic.forbid') : p.licence.name === 'OFL' ? 'SIL Open Font License 1.1' : p.licence.name || t(['licence', 'text', 'other_text'].includes(p.licence.place) ? 'lic.strange' : 'lic.none'))}${p.licence.proof ? `<q dir="auto">${esc(p.licence.proof.slice(0, 220))}</q>` : ''}${p.full_text ? '' : `<br>${t('lic.fulltext')}`}</p>`).join('') + (S.signs === 'drawn' ? `<p><b>${t('part.signs')}</b>: ${t('lic.drawn')}</p>` : '') + `<p>${ask ? esc(own(ask)) + ' ' : no || cl ? '' : (R?.licence === 'OFL' ? t('lic.nosell') + ' ' : '') + t('lic.keep') + ' '}${t('lic.advice')}</p>`;
   const notes = MIX.raw || MIX.part || live.fault ? [] : MIX.notes; $('#known').hidden = !notes.length; $('#known summary').textContent = notes.length === 1 ? t('known.one') : t('known.title', { n: notes.length }); $('#knownlist').innerHTML = notes.map(n => `<li>${esc(noteText(n))}</li>`).join('');
   say($('#fault'), live.fault); $('#retry').hidden = !live.lost; const g = $('#get'); say(g, live.making ? t('get.wait') : late && !live.lost && !live.old ? t('get.loading', { font: late.name }) : t('get.button')); g.disabled = !!(!R || nf || no || cl || ask && !live.mine || live.old || live.fault || live.making || MIX.part || MIX.raw || !MIX.made.length);

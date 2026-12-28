@@ -1,0 +1,64 @@
+{
+ "fonts": [
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-Regular.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  },
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-Bold.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  },
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-It.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  },
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-BoldIt.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  },
+  {
+   "file": "../../page/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.ttf",
+   "licence": "../../page/fonts/ibm-plex-sans-arabic/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.ttf",
+   "licence": "../../page/fonts/ibm-plex-sans-arabic/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/nerd-fonts/SymbolsNerdFontMono-Regular.ttf",
+   "licence": "../../page/fonts/nerd-fonts/icon-sets.txt"
+  }
+ ],
+ "name": "Harbour Five",
+ "line": 1.6,
+ "letters": {
+  "font": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "joined": {
+  "from": "drawn"
+ },
+ "arabic": {
+  "font": [
+   5,
+   6
+  ],
+  "cells": "one"
+ },
+ "groups": [
+  {
+   "font": 7,
+   "icons": "mono",
+   "chars": "E000-F8FF,F0000-10FFFD,23FB-23FE,2B58,2665,26A1,2630"
+  }
+ ],
+ "draw": [
+  "prompt",
+  "lines",
+  "blocks"
+ ]
+}

@@ -12,10 +12,11 @@ from sfnt import R, cmap, tables
 import importlib; sets = importlib.import_module('icon-sets')
 L = json.load(open(here + 'fonts.json', encoding='utf-8')); bad = []; know = []
 FILES, ALSO, LIC, SETS, MISS = L['files'], L['also_served'], {l['id']: l for l in L['licences']}, L['icon_sets'], L['missing']
+MORE = [s['also'] for s in SETS if 'also' in s]  # a licence text that a set only names by its address
 def data(p): return open(p, 'rb').read()
 def sha(b): return hashlib.sha256(b).hexdigest()
 def blob(b): return hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()  # the checksum that Git and the GitHub interface use
-def path(f): return here + f['file'] if 'file' in f else top + 'stand-in/' + f['stand_in']
+def path(f): return here + f['file']
 def text(l): return data(here + LIC[l]['file']).decode('utf-8')
 def codes(s): return {c for r in s.split(',') for a, z in [(r.split('-') * 2)[:2]] for c in range(int(a, 16), int(z, 16) + 1)}
 def names(T):
@@ -67,9 +68,11 @@ def files():
         if not s['home'].startswith('https://') or not s['licence']: bad.append(f"icon set {s['name']}: no licence or address")
         if os.path.exists(here + s['text']) and (blob(data(here + s['text'])) != s['git_blob_sha1'] or len(data(here + s['text'])) != s['bytes']): bad.append(f"icon set {s['name']}: its text has another checksum or size than in the list")
         if not os.path.exists(here + s['text']) and s['text'] not in [m['file'] for m in MISS]: bad.append(f"icon set {s['name']}: its text is neither here nor in the list of what is missing")
+    for s in MORE:
+        if blob(data(here + s['text'])) != s['git_blob_sha1'] or len(data(here + s['text'])) != s['bytes']: bad.append(f"{s['text']}: another checksum or size than in the list")
     if data(here + LIC['Nerd']['file']) != sets.make(L, sets.get).encode(): bad.append('icon-sets.txt is old: python3 -I page/fonts/nerd-fonts/icon-sets.py')
     # Nothing lies here that the list does not know.
-    known = {os.path.normpath(here + x) for x in [f['file'] for f in FILES + ALSO if 'file' in f] + [l['file'] for l in LIC.values()] + [s['text'] for s in SETS] + [m['file'] for m in MISS]}
+    known = {os.path.normpath(here + x) for x in [f['file'] for f in FILES + ALSO] + [l['file'] for l in LIC.values()] + [s['text'] for s in SETS + MORE] + [m['file'] for m in MISS]}
     for d in (here, top + 'icons/'):
         for r, _, fs in os.walk(d):
             for x in fs:
@@ -84,7 +87,7 @@ def files():
             elif f['licence'] != l: bad.append(f'page/app.js takes the licence {l} for {i}, fonts.json says {f["licence"]}')
 
 def page():
-    fs = [p for p in glob.glob(top + 'dist/**/*', recursive=True) if os.path.isfile(p)]; found = {}; rest = ''
+    fs = [p for p in glob.glob(top + 'dist/**/*', recursive=True) if os.path.isfile(p)]; found = {}
     if not fs: bad.append('dist/ is empty: ./build.sh'); return
     good = {f['sha256']: f['id'] for f in FILES + ALSO}; font = (b'\0\1\0\0', b'OTTO', b'ttcf', b'true', b'wOFF', b'wOF2')
     for p in fs:
@@ -97,14 +100,16 @@ def page():
             try: x = zlib.decompress(x)  # build.mjs packs every font before it becomes text
             except zlib.error: pass
             if x[:4] in font: found.setdefault(sha(x), n)
-        rest += re.sub(r'[A-Za-z0-9+/]{1000,}={0,2}', '', t) + '\n'
     for h, n in found.items():
         if h not in good: bad.append(f'{n}: a font whose checksum is not in fonts.json')
     for h, i in good.items():
         if h not in found: bad.append(f'dist/: the font {i} is not there')
-    plain = rest.replace('\\n', '\n').replace('\\"', '"').replace('\\r', '')
+    # Both pages, the one file and the one with parts, hold every licence text to the letter, also its line ends.
+    one = {m[1]: m[2] for m in re.finditer(r'id="l-([\w-]+)">(".*?")</script>', data(top + 'dist/fontgraft.html').decode())}
     for l in LIC:
-        if text(l).strip() not in plain: bad.append(f'dist/: the licence text {l} is not there, or was changed')
+        web = data(top + f'dist/parts/l-{l}.js').decode() if os.path.exists(top + f'dist/parts/l-{l}.js') else ''
+        if l not in one or json.loads(one[l]) != text(l): bad.append(f'dist/fontgraft.html: the licence text {l} is not there, or was changed')
+        if not web.startswith(f'given("l-{l}",') or json.loads(web[len(f'given("l-{l}",'):-1]) != text(l): bad.append(f'dist/parts/l-{l}.js: the licence text is not there, or was changed')
     print(f'dist/: {len(fs)} files, {len(found)} fonts, {len(LIC)} licence texts')
 
 def downloads():
@@ -150,15 +155,12 @@ def downloads():
     print(f'downloads: {len(mixes)} mixes made and compared')
 
 def public():
-    for f in FILES:
-        if 'stand_in' in f: bad.append(f"{f['id']}: only a stand-in is here. Its maker reserves the name, so the page needs the original file")
     for m in MISS:
         p = here + m['file']
         if not os.path.exists(p): bad.append(f"page/fonts/{m['file']}: missing ({m['why']}; {m['bytes']:,} bytes, {m['from']})"); continue
         if len(data(p)) != m['bytes'] or blob(data(p)) != m['git_blob_sha1']: bad.append(f"page/fonts/{m['file']}: not the file that the list names")
     if 'THE FULL TEXT IS NOT HERE YET' in text('Nerd'): bad.append('icon-sets.txt: parts without their full text')
-    if not re.search(r'^MODULE=real$', data(top + 'engine/web/build.sh').decode(), re.M): bad.append('engine/web/build.sh: the module still has 64-bit memory (MODULE=trial). Older browsers cannot run it')
-    c = [f['id'] for f in FILES if 'changed' in f and 'stand_in' not in f]
+    c = [f['id'] for f in FILES if 'changed' in f]
     if c: know.append("unpacked from web fonts, allowed because their licence does not reserve the name they carry, but not the makers' files: " + ', '.join(c))
 
 what = sys.argv[1] if len(sys.argv) > 1 else 'files'

@@ -3,7 +3,7 @@
 /.tmp/
 /engine/target/
 /page/texts.js
-# changed copies of fonts with a reserved name, only for trying (page/fonts/fonts.json says which)
+# only needed to make the test fonts again (engine/tools/testfonts.py)
 /stand-in
 # settings of one computer, see check.sh
 /local.sh

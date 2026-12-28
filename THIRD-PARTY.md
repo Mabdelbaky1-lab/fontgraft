@@ -6,7 +6,7 @@ The program is under the [MIT licence](LICENSE). These parts belong to others an
 |---|---|---|
 | JetBrains Mono | SIL Open Font License 1.1 | [OFL.txt](page/fonts/jetbrains-mono/OFL.txt) |
 | Fira Code | SIL Open Font License 1.1 | [LICENSE](page/fonts/fira-code/LICENSE) |
-| Source Code Pro (reserved name: Source) | SIL Open Font License 1.1 | [OFL.txt](page/fonts/source-code-pro/OFL.txt) |
+| Source Code Pro (reserved name: Source) | SIL Open Font License 1.1 | [LICENSE.md](page/fonts/source-code-pro/LICENSE.md) |
 | Kawkab Mono (reserved name: Source) | SIL Open Font License 1.1 | [OFL.txt](page/fonts/kawkab-mono/OFL.txt) |
 | IBM Plex Sans Arabic (reserved name: Plex) | SIL Open Font License 1.1 | [OFL.txt](page/fonts/ibm-plex-sans-arabic/OFL.txt) |
 | Readex Pro (reserved name: RevReading Lexend) | SIL Open Font License 1.1 | [OFL.txt](page/fonts/readex-pro/OFL.txt) |

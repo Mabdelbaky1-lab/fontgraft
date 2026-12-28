@@ -231,8 +231,7 @@ fn the_fonts_of_the_page() {
     let list = Json::read(&std::fs::read_to_string(format!("{top}/page/fonts/fonts.json")).unwrap()).unwrap();
     let mut seen = 0;
     for f in list.get("files").list() {
-        // A stand-in lies only on the computer of the makers.
-        let Some(file) = f.get("file").str() else { continue };
+        let file = f.get("file").str().unwrap();
         let folder = file.split('/').next().unwrap();
         let text = list.get("licences").list().iter().filter_map(|l| l.get("file").str()).find(|l| l.starts_with(&format!("{folder}/"))).unwrap_or_else(|| panic!("{file} has no licence text"));
         let font = Font::open(std::sync::Arc::new(std::fs::read(format!("{top}/page/fonts/{file}")).unwrap()), 0).unwrap();

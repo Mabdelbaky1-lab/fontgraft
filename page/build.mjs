@@ -8,8 +8,8 @@ const here = new URL('.', import.meta.url), top = new URL('../', here), dist = n
 const sum = (s, how = 'base64') => createHash('sha256').update(s).digest(how), this_one = s => `'sha256-${sum(s)}'`;
 
 // The fonts and their licences: page/fonts/fonts.json is the only list.
-const list = JSON.parse(text('fonts/fonts.json')), at = f => f.file ? new URL('fonts/' + f.file, here) : new URL('stand-in/' + f.stand_in, top);
-for (const f of list.files) if (!existsSync(at(f))) { console.error(`The font ${f.id} is not here. ${f.stand_in ? 'It is a stand-in that is not part of the project: put the original file into page/fonts and change fonts.json.' : ''}`); process.exit(1) }
+const list = JSON.parse(text('fonts/fonts.json')), at = f => new URL('fonts/' + f.file, here);
+for (const f of list.files) if (!existsSync(at(f))) { console.error(`The font ${f.id} is not here.`); process.exit(1) }
 const fonts = [...list.files.map(f => ({ id: f.id, family: f.family, bytes: readFileSync(at(f)) })), { id: 'fontgraft-icons', family: '', bytes: read('icons/fontgraft-icons.ttf', top) }];
 // Fonts and the module are packed first and turned into text then: a quarter less to load than text that the server packs. The page unpacks them (unzipped in app.js).
 const packed = b => deflateSync(b, { level: 9 }).toString('base64');
@@ -31,7 +31,7 @@ new Script(engine + '\n' + page(null)); // a slip of the pen stops the build her
 const inline = s => { if (/<\/script/i.test(s)) throw new Error('a script ends too early'); return `<script>${s}</script>` };
 
 { // the one file
-  const js = [engine, page(null)], data = parts.map(([id, s]) => { if (/<\/script/i.test(s)) throw new Error(id); return `<script type="text/plain" id="${id}">${s}</script>` });
+  const js = [engine, page(null)], data = parts.map(([id, s]) => `<script type="application/json" id="${id}">${JSON.stringify(s).replaceAll('</', '<\\/')}</script>`); // as JSON: raw text would lose the line ends of Windows, and a licence has to stay unchanged
   writeFileSync(new URL('fontgraft.html', dist), html('one', [...data, ...js.map(inline)].join('\n'), [first, ...js].map(this_one)));
 }
 { // the page with its parts beside it

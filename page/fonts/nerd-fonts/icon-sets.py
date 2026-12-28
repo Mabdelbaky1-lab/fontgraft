@@ -14,6 +14,7 @@ def make(L, get):
         t = get(s['text'])
         out += f"\n{head(s)}\n" + (f"Made by: {s['owner']}\n" if s['owner'] else '') + f"Licence: {s['licence']}" + ''.join(f', with Reserved Font Name "{r}"' for r in s.get('reserved', [])) + f"\nFrom: {s['home']}\nChanged: size and position of the icons.\n\n"
         out += words(t) + '\n' if t is not None else f"THE FULL TEXT IS NOT HERE YET ({s['text'].split('/')[-1]}). Do not pass a font with these icons on before it is.\n"
+        if 'also' in s: out += '\n' + words(get(s['also']['text'])) + '\n'  # the makers only give the address of this licence, and it wants its full text to go along
     return out
 def get(p): return open(fonts + p, 'rb').read() if os.path.exists(fonts + p) else None
 def write():

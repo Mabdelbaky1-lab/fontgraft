@@ -113,7 +113,6 @@ view.noorder,This program does not put Arabic in order by itself.,هذا الب�
 view.nojoin,This program shows no joined signs.,هذا البرنامج لا يعرض الرموز الموصولة.,preview; beside the terminal and in the window; facts of 27 December 2026
 view.nojoindefault,Joined signs are off until you switch them on.,الرموز الموصولة معطّلة حتى تفعّلها.,preview; terminal of VS Code
 part.ownhint,"Drop a font anywhere on the page: .ttf, .otf, .woff, or the .zip from its makers.",أفلت خطًّا في أي مكان من الصفحة: ‎.ttf أو ‎.otf أو ‎.woff، أو ملف ‎.zip كما نزّلته من موقع الخط.,under the letters
-letters.missing,"Not inside yet: Cascadia Code, IBM Plex Mono, Iosevka. Do you have one? Drop it here.",ليست هنا بعد: Cascadia Code وIBM Plex Mono وIosevka. لديك أحدها؟ أفلته هنا.,under the letters; first trial version
 letters.same,Its own,من الخط نفسه,choices; the font has a real italic
 letters.slant,Slanted by the tool,تُميله الأداة,choices; the font has no italic
 icons.ours,Ours ({n}),أيقوناتنا ({n}),choices; the small set of the tool
@@ -132,7 +131,7 @@ arabic.autohint,Letters such as س and ض take two cells. For editors: in a term
 arabic.twohint,Every letter takes two cells. For editors: in a terminal letters cover each other.,كل حرف في خانتين. يصلح هذا للمحرّرات، أما في الطرفية فتتراكب الحروف.,hint
 arabic.size,Size of the Arabic,حجم العربية,slider
 arabic.nogrid,"The joins of {font} rise and fall, so its letters cannot stand in cells. Choose another font.",وصلات خط {font} تعلو وتهبط، فلا تصلح حروفه للخانات. اختر خطًّا آخر.,message at Arabic
-arabic.missing,"This is a font for text, fitted into cells by the tool. Kawkab Mono is made for code.",هذا خط نصوص تضعه الأداة في خانات. أما Kawkab Mono فمصنوع للبرمجة.,hint under Arabic; first trial version
+arabic.missing,"This is a font for text, fitted into cells by the tool. Kawkab Mono is made for code.",هذا خط نصوص تضعه الأداة في خانات. أما Kawkab Mono فمصنوع للبرمجة.,hint under Arabic
 detail.zero.font,as it is,كما هو,choices; the zero
 detail.zero.slash,slashed,مشطوب,choices; the zero
 detail.zero.dot,dotted,منقوط,choices; the zero
@@ -202,12 +201,10 @@ note.otf_becomes_ttf,This .otf font becomes a .ttf. On old screens small text ca
 note.rules_damaged,The rules inside this font are damaged. Its own joined signs and variants are left out.,القواعد داخل هذا الخط تالفة، فاستُبعدت رموزه الموصولة وأشكاله الأخرى.,note; letters
 note.broken_glyphs,Signs that could not be read and are left out: {count},رموز تعذّرت قراءتها فاستُبعدت: {count},note; letters
 note.fewer,The italic font has fewer characters than the upright one. Rare letters are missing in italic.,رموز الخط المائل أقل من رموز الخط العادي، فقد تغيب منه حروف نادرة.,note; styles
-trial.note,First trial version. Only free fonts are inside. Drop your own to see it with yours.,نسخة تجريبية أولى. فيها خطوط حرّة فقط. أفلت خطك لتراه بحروفك.,end of the choices; first trial version
 part.dropitalic,Use it for the italic,استعمله للمائل,drop field
 part.dropsigns,Use its joined signs,استعمل رموزه الموصولة,drop field
 lic.check,"“{font}” names the licence {licence}, but the tool cannot tell what it allows here. Read it first. It says: {line}",يذكر ”{font}“ رخصة {licence}، لكن الأداة لا تستطيع الجزم بما تسمح به هنا. اقرأها أولًا. ورد فيها: {line},licence line; a licence with conditions
 icons.nerdhint,"Over 10,000 icons. Many show marks of companies: their licences cover the drawing, not the mark.","أكثر من 10,000 أيقونة. كثير منها علامات تجارية لشركات، والرخصة تشمل الرسم لا العلامة.",hint under the icons
-lic.trial,Allowed: change and use. Do not share this trial yet: the licence texts of the icon sets are not all inside.,مسموح لك بالتعديل والاستعمال. لا تشارك هذه النسخة التجريبية بعد: لم تُضف إليها كل رخص مجموعات الأيقونات.,licence line; first trial version with the large icon set
 lic.private,For your own use only. The rights of “{font}” are not clear.,لاستعمالك الخاص فقط. حقوق ”{font}“ غير واضحة.,end of the list of licences and window after the download; a part with unclear rights
 lic.othertext,The licence text you added does not name “{font}”. It begins: {line},نص الرخصة الذي أضفته لا يذكر ”{font}“. يبدأ هكذا: {line},licence line; a text that belongs to another font
 get.wtpath,"Settings › Defaults › Appearance › Font face, then choose:",‏Settings › Defaults › Appearance › Font face ثم اختر:,window; Windows Terminal; check the words on a real Windows

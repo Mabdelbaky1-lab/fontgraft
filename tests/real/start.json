@@ -1,0 +1,77 @@
+{
+ "fonts": [
+  {
+   "file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf",
+   "licence": "../../page/fonts/jetbrains-mono/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Bold.ttf",
+   "licence": "../../page/fonts/jetbrains-mono/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/jetbrains-mono/JetBrainsMono-Italic.ttf",
+   "licence": "../../page/fonts/jetbrains-mono/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/jetbrains-mono/JetBrainsMono-BoldItalic.ttf",
+   "licence": "../../page/fonts/jetbrains-mono/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.ttf",
+   "licence": "../../page/fonts/ibm-plex-sans-arabic/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.ttf",
+   "licence": "../../page/fonts/ibm-plex-sans-arabic/OFL.txt"
+  },
+  {
+   "file": "../../page/fonts/nerd-fonts/SymbolsNerdFontMono-Regular.ttf",
+   "licence": "../../page/fonts/nerd-fonts/icon-sets.txt"
+  },
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-It.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  },
+  {
+   "file": "../../page/fonts/source-code-pro/SourceCodePro-BoldIt.ttf",
+   "licence": "../../page/fonts/source-code-pro/LICENSE.md"
+  }
+ ],
+ "name": "Harbour Six",
+ "line": 1.6,
+ "letters": {
+  "font": [
+   1,
+   2,
+   8,
+   9
+  ]
+ },
+ "joined": {
+  "from": [
+   1,
+   2,
+   1,
+   2
+  ]
+ },
+ "arabic": {
+  "font": [
+   5,
+   6
+  ],
+  "cells": "auto"
+ },
+ "groups": [
+  {
+   "font": 7,
+   "icons": "mono",
+   "chars": "E000-F8FF,F0000-10FFFD,23FB-23FE,2B58,2665,26A1,2630"
+  }
+ ],
+ "draw": [
+  "prompt",
+  "lines",
+  "blocks"
+ ]
+}
