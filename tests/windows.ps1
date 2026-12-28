@@ -7,7 +7,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 public static class FontCheck {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Metric {
     public int Height, Ascent, Descent, Internal, External, Average, Widest, Weight, Overhang, AspectX, AspectY;
-    public char First, Last, Default, Break; public byte Italic, Underlined, Struck, Pitch, CharSet; }
+    public char First, Last, Default, Break; public byte Italic, Underlined, Struck, Pitch, Signs; }
   [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern int AddFontResourceExW(string file, uint how, IntPtr zero);
   [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern bool RemoveFontResourceExW(string file, uint how, IntPtr zero);
   [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
