@@ -177,6 +177,19 @@ fn arrows_do_not_work_inside_arabic() {
     let r = Rules::read(&f).unwrap();
     assert!(r.swap.of(&[*b"arab"], &[*b"calt"]).is_empty() && !r.swap.of(&[*b"latn"], &[*b"calt"]).is_empty());
 }
+/// Without an Arabic part another font of the system draws the Arabic words, but the signs beside them still come from this one.
+#[test]
+fn signs_after_an_arabic_word_never_turn_into_others() {
+    let mut s = session(&[L, "test-joins.ttf"]);
+    for joined in ["", ",\"joined\":{\"from\":\"drawn\",\"rows\":[\"=>\",\">=\"]}", ",\"joined\":{\"from\":2}"] {
+        let (f, _, _) = mix(&mut s, &format!("{{\"name\":\"Palm\",\"letters\":{{\"font\":1}}{joined}}}"), "regular");
+        let r = Rules::read(&f).unwrap();
+        for t in [*b"arab", *b"hebr"] {
+            assert!(r.swap.of(&[t, *b"DFLT"], &[*b"calt", *b"liga", *b"clig"]).is_empty(), "{joined} {}", String::from_utf8_lossy(&t));
+        }
+        assert!(row_of(&f, "=>").1, "{joined}");
+    }
+}
 #[test]
 fn nothing_comes_out_without_right_and_name() {
     let mut s = session(&[L, "test-joins.ttf"]);

@@ -10,7 +10,7 @@ How the engine works, and the contract between it and the page (chapter 3). 28 D
 | Letters, icons, other signs, joined signs, Arabic, zero, built-in choices | done |
 | Joined signs, lines, blocks, Braille, edges of a prompt drawn by the engine itself | done, new: no licence of others needed |
 | Four styles, names, licences, .zip, recipe | done |
-| Command line, web module, worker | done; the web module has 64-bit memory until the switch is changed, see 6 |
+| Command line, web module, worker | done, see 6 |
 | WOFF, WOFF2, CFF2 (variable OTF), color glyphs | version 1.1, see 8 |
 
 `core` 6,000 lines Rust without any dependency, without `unsafe`, without the standard library: it cannot open a file or a connection. `cli` and `web` are thin.
@@ -44,7 +44,7 @@ target/release/fontgraft make families/full.json OUT
 - The join always reaches 2 % over the edge of the cell, at the height of the tatweel of the same font.
 - `one`: 1 cell each. `auto`: 2 cells for letters that would lose more than about 30 %. `two`: 2 cells each. لا has always 2 cells. U+FE80 to FEFC and six Persian letters: always 1 cell, for terminals that ask for the old codes.
 - 13 vowel signs, width 0, sit where their own font puts them, also شدّة with a second sign.
-- Joined signs do not work inside Arabic text: `=>` would point the wrong way. The same holds right after an Arabic word in a line of code, up to the next Latin letter: browsers and editors shape these signs together with the Arabic, from the right. Fira Code itself draws broken signs there; a font of this engine keeps them single and whole.
+- Joined signs do not work inside Arabic text: `=>` would point the wrong way. The same holds right after an Arabic word in a line of code, up to the next Latin letter: browsers and editors shape these signs together with the Arabic, from the right. Fira Code itself draws broken signs there; a font of this engine keeps them single and whole. This holds without an Arabic part too: then another font of the system draws the word, but the signs beside it still come from ours, and by the general rules `=>` came out as "greater or equal". So the scripts `arab` and `hebr` are always in the table of rules, without joined signs.
 - Refused: fonts whose letters climb (Aref Ruqaa), fonts without forms. Left out: long ligatures, الله as one drawing, Quran signs.
 - Upright also in the italic styles.
 - Letters with an Arabic of their own (Kawkab Mono, Cascadia) lose their rules for it: all forms come from the chosen font.
@@ -87,14 +87,14 @@ Every answer: `{ answer, files, ms, memory }`; only `open` gives the answer itse
 
 **`open` gives**
 ```json
-{ "font": 1, "file": "", "fonts_in_file": 1, "family": "", "style": "", "version": "", "bytes": 0, "units": 1000, "cell": 600,
+{ "font": 1, "file": "", "fonts_in_file": 1, "family": "", "style": "", "version": "", "bytes": 0, "units": 1000, "cell": 600, "line": 1.32,
   "weight": 400, "bold": false, "italic": false, "outlines": "ttf|otf", "variable": null, "glyphs": 0, "characters": 0, "rules_ok": true,
   "counts": { "latin": 0, "arabic": 0, "cyrillic": 0, "greek": 0, "lines": 0, "asian": 0, "icons": 0 },
   "arabic": "yes|none|no_forms|not_level", "joined": ["=>"], "choices": [{ "tag": "ss01", "name": "", "signs": "ag" }],
   "licence": { "answer": "", "name": "OFL", "proof": "", "place": "licence|copyright|address|trademark|description|name|text|other_text|embedding", "reserved": [],
                "embedding": { "value": 0, "word": "free|restricted|print_only|editable" } } }
 ```
-`cell` is null when the font is not a coding font; a slip of rounding (0.3 % of the cell) is repaired and noted as `odd_widths`. `variable`: `{ "axes": [{tag,min,default,max}], "named": [{name,at}] }`.
+`line` is the height of the line that the font has itself, as a part of the em. `weight` is corrected where the number in the file cannot be right: none, 1 to 9, or a bold below 600 (JetBrains Mono Bold says 558). `cell` is null when the font is not a coding font; a slip of rounding (0.3 % of the cell) is repaired and noted as `odd_widths`. `variable`: `{ "axes": [{tag,min,default,max}], "named": [{name,at}] }`.
 
 **Recipe.** Everything except `letters.font` may be missing. A font is its number, `{ "font": 3, "at": { "wght": 350 } }`, or a list [regular, bold, italic, bold italic] with `null` for what is missing.
 ```json
@@ -177,7 +177,7 @@ No crate, no npm package. The table in `icons.rs` follows the public description
 | Web module against command line, in Node and in the script engine of Safari | 38 files each | byte for byte the same |
 | Random mixes | 8,000 | 6,225 fonts, the rest refused with a reason, 0 stops |
 | Damaged fonts, with a stop at every overflow of a number | 60,000 | 40,597 fonts, 0 stops, slowest 30 ms |
-| Tests in Rust | 45: 14 for licences (about 100 texts that must never be allowed), 13 for fonts as people drop them, 18 for mixes | good |
+| Tests in Rust | 49: 14 for licences (about 100 texts that must never be allowed), 16 for fonts as people drop them, 19 for mixes | good |
 | The licence reader against all fonts of one Mac | 1,013 fonts, only their words | 345 allowed (OFL, Bitstream Vera, Apache), as many as before the reader wanted to know every sentence |
 | The module itself (`web/try.mjs`) | 20,000 damaged fonts once, 1,000 at every check | 0 stops |
 | The page in Safari's engine and in Chrome (`check.sh safari`) | one mix and one with a dropped font, both .zip files | byte for byte the same |

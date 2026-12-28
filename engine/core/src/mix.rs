@@ -491,6 +491,15 @@ pub fn mix(j: &Job) -> Result<(Vec<u8>, Report), Fault> {
             }
         }
     }
+    // Signs right after an Arabic or Hebrew word are read with the rules of that script, from the right. A font without rules for it falls back on the general ones,
+    // and "=>" then came out as "greater or equal". So these scripts are always there, without joined signs. A script that the letters bring themselves stays as it is.
+    if swap.scripts.iter().any(|s| s.1.iter().any(|l| l.1.iter().any(|x| all_joined.contains(&x.0)))) {
+        for t in [*b"arab", *b"hebr"] {
+            if swap.scripts.iter().any(|s| s.0 == t) { continue; }
+            swap.need(t);
+            swap.scripts.iter_mut().filter(|s| s.0 == t).for_each(|s| s.1.iter_mut().for_each(|x| x.1.retain(|f| !all_joined.contains(&f.0))));
+        }
+    }
 
     kinds.kind.0 = kind.into_iter().filter(|k| k.1 != 0 && (k.0 as usize) < b.count()).collect();
     let slant = if j.fake_italic { SLANT } else if j.names.italic { let a = f.table(b"post").u32(4) as i32 as f32 / 65536.0; if a < -1.0 && a > -30.0 { let x = -a / 57.29578; x + x * x * x / 3.0 } else { SLANT } } else { 0.0 };
