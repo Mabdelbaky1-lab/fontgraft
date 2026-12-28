@@ -41,6 +41,7 @@ def ttc(fonts):
         body += b
     return h+b''.join(struct.pack('>I', x) for x in o)+body
 put('Halberd.ttc', ttc([open(out+'HalberdMono-%s.ttf' % s, 'rb').read() for s in ('Regular', 'Bold')]))
+put('Hidden.ttc', ttc([open(out+'HalberdMono-Regular.ttf', 'rb').read(), named(rd('test-icons.ttf'), '.Halberd Signs', licence=ofl)])); put('ShopVariable.ttf', named(rd('test-letters-variable.ttf'), 'Shop Flex', licence='You may not modify this font.'))
 put('OFL-Quiet.txt', ('Copyright 2026 The Halberd people\n\n'+OFL.split('\n\n', 2)[2]).encode())
 put('SubmitMono.ttf', named(reg, 'Submit Mono', licence='All rights reserved. To use this font you must submit license requests to the Halberd people.')); put('TrialMono.ttf', named(reg, 'Trial Mono', licence='Trial version. Unlike fonts under the SIL Open Font License, this font must be bought.'))
 # A free text beside the font, and the papers of a shop beside both. And the same family as an unpacked folder: Safari unpacks what it loads.

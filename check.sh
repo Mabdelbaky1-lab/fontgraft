@@ -23,7 +23,7 @@ safari() {
   mkdir -p "$T/tools"; [ "$T/tools/webkit" -nt tests/webkit.swift ] || "$H" swiftc -O tests/webkit.swift -o "$T/tools/webkit" || return 1
   [ -f .tmp/files/Halberd-1.0.zip ] || python3 -I tests/files.py; [ -f dist/fontgraft.html ] || ./build.sh || return 1
   "$H" "$T/tools/webkit" dist/fontgraft.html .tmp/safari > .tmp/safari.txt; cat .tmp/safari.txt
-  for x in '^ready: 1 ' '"fault":""' '"closed":false' '^joined signs drawn: \(true\|1\)' '^joined on the Arabic page: true' '^send: refused' '^own .zip: Halberd Mono ' '^mix.zip: Orchard Mono is ready | [1-9]' '^dropped.zip: Orchard Mono is ready | [1-9]'; do grep -q "$x" .tmp/safari.txt || { echo "BAD  $x"; return 1; }; done
+  for x in '^ready: 1 ' '"fault":""' '"closed":false' '^joined signs drawn: \(true\|1\)' '^joined on the Arabic page: true' '^send: refused' '^link: fira,slash,plex,false jb,dot,none,true 1.32' '^own mix again: fira,slash,plex,false $' '^own .zip: Halberd Mono ' '^mix.zip: Orchard Mono is ready | [1-9]' '^dropped.zip: Orchard Mono is ready | [1-9]'; do grep -q "$x" .tmp/safari.txt || { echo "BAD  $x"; return 1; }; done
   [ "$(grep -c '^start .*: 1 | .* | sideways 0 | fault  | ' .tmp/safari.txt)" = 4 ] || { echo "BAD  one of the four start pages"; return 1; }
   BROWSER=chrome "$H" "$NODE" tests/same-zip.mjs .tmp/safari
 }

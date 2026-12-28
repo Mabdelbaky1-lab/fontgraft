@@ -53,6 +53,11 @@ Task { @MainActor in
   print("click:", await t.js("$('input[name=letters][value=fira]').click(); await new Promise(r=>setTimeout(r,100)); \(rest) return $('#legend .g-l').textContent + ' ' + MIX.fam + ' ' + live.fault"))
   print("send:", await t.js("try { await fetch('https://example.org/x'); return 'SENT' } catch { return 'refused' }"))
   print("mix.zip:", await t.get("mix.zip"))
+  // A link of somebody else in the open page, a mix without Arabic, and back to the own mix. link.png: "=>" after an Arabic word has to stay two single signs.
+  let l = Tab(1440, 900); _ = await l.open("?fresh&lang=en")
+  let says = "\(rest)o.push([S.letters,S.zero,S.arabic,!$('#linked').hidden].join());"
+  print("link:", await l.js("const o=[];$('input[name=letters][value=fira]').click();$('input[name=zero][value=slash]').click();\(says)location.hash='letters=jb&arabic=none&zero=dot';await new Promise(r=>setTimeout(r,200));\(says)$('#lineown button').click();\(rest)o.push(S.lh);V.sample='own';V.code='print(\"صباح الخير\", \"=>\", x)\\nx = \"سلام\" => y >= z';draw();return o.join(' ')"))
+  await l.shot("link.png"); print("own mix again:", await l.js("const o=[];$('#mineback').click();\(says)return o.join(' ')+' '+live.fault"))
   let zip = (try? Data(contentsOf: page.deletingLastPathComponent().appendingPathComponent("../.tmp/files/Halberd-1.0.zip")))?.base64EncodedString() ?? ""
   print("own .zip:", await t.js("const b=Uint8Array.from(atob('\(zip)'),c=>c.charCodeAt(0));await drop([new File([b],'Halberd-1.0.zip')],'auto');await new Promise(r=>setTimeout(r,100));\(rest)return L().name+' '+live.fault+' '+OWN.letters.slots.map(s=>s&&s.file).join()"))
   await t.shot("dropped.png"); print("dropped.zip:", await t.get("dropped.zip")); exit(0)

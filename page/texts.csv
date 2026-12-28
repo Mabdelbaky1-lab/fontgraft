@@ -112,7 +112,7 @@ view.every,An ideal terminal,طرفية مثالية,preview; shows everything
 view.noorder,This program does not put Arabic in order by itself.,هذا البرنامج لا يرتّب الحروف العربية من تلقاء نفسه.,preview; beside the terminal; facts of 27 December 2026
 view.nojoin,This program shows no joined signs.,هذا البرنامج لا يعرض الرموز الموصولة.,preview; beside the terminal and in the window; facts of 27 December 2026
 view.nojoindefault,Joined signs are off until you switch them on.,الرموز الموصولة معطّلة حتى تفعّلها.,preview; terminal of VS Code
-part.ownhint,"Drop a font anywhere on the page: .ttf, .otf, .woff, or the .zip from its makers.",أفلت خطًّا في أي مكان من الصفحة: ‎.ttf أو ‎.otf أو ‎.woff، أو ملف ‎.zip كما نزّلته من موقع الخط.,under the letters
+part.ownhint,"“Your file” takes .ttf, .otf, .woff, or the .zip from its makers. You can also drop it anywhere on the page.",يقبل زر ”ملفك“ ملفات ‎.ttf و‎.otf و‎.woff، وملف ‎.zip كما نزّلته من موقع الخط. ويمكنك أيضًا إفلاته في أي مكان من الصفحة.,under the letters
 letters.same,Its own,من الخط نفسه,choices; the font has a real italic
 letters.slant,Slanted by the tool,تُميله الأداة,choices; the font has no italic
 icons.ours,Ours ({n}),أيقوناتنا ({n}),choices; the small set of the tool
@@ -226,3 +226,7 @@ link.own,A link cannot carry the font file that was used here. You see a free fo
 get.icons,"The font only draws the icons. A program sends them, for example Starship or Oh My Posh for your prompt.",الخط يرسم الأيقونات فقط، أما إرسالها فيتولاه برنامج، مثل Starship أو Oh My Posh لموجّه الأوامر.,window; under the settings
 lic.strange,A licence that the tool does not know,رخصة لا تعرفها الأداة,list of licences
 arabic.single,"Right after an Arabic word, signs such as ⁦=>⁩ stay single in many programs, which read them from the right there.",وبعد كلمة عربية مباشرة تبقى رموز مثل ⁦=>⁩ منفصلة في كثير من البرامج، لأنها تقرؤها هناك من اليمين.,hint under Arabic; only while signs are joined
+detail.lineown,{font} itself has {line}. Terminals take this height from the font.,ارتفاع السطر الأصلي في خط {font} هو {line}. تأخذ الطرفيات هذا الارتفاع من الخط نفسه.,under the line height; only when another height is chosen
+link.mix,This mix came with a link. Your own mix is kept.,هذه التوليفة من الرابط الذي فتحته. توليفتك ما زالت محفوظة.,bar at the top; a link was opened by somebody who has choices of his own
+link.back,Back to my mix,ارجع إلى توليفتي,button in the bar above
+link.stay,Go on with this one,أكمل بهذه,button in the bar above; the own mix is forgotten
